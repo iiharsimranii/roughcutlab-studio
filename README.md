@@ -105,3 +105,20 @@ password `demo-studio-2026`, or just click a person on the sign-in page.
 Use 127.0.0.1 (not localhost) for the demo: browsers share sign-in cookies across ports on the
 same name, so the demo would otherwise sign you out of your real studio. Delete
 `../studio-data/demo.db` to reset the demo.
+
+## Review notes (timecoded)
+
+Open any task and use **Review notes** (above the brief):
+
+- Type a note and press Enter. Start it with a timecode (`0:12`, `12:04`, `1:02:03`) to pin it to
+  a moment in the cut, e.g. `0:12 hold the product turn longer`. Without one it is a general note.
+- Each note is a checkbox. The editor ticks it when fixed; it records the version
+  ("Done in v2 by Rohan") and moves under **Show N done**.
+- Open notes are sorted by timecode. Notes from an earlier version that are still open show
+  "From v1 · still open", so nothing gets lost when a new version is submitted.
+- The person doing the work is notified when notes arrive (one notice per 15 minutes of
+  adding), and the reviewer(s) are notified when the last open note is ticked.
+- Anyone who can fully see the task can add and tick notes; only the author can edit or
+  delete their own. Clients who only see delivered work cannot see internal review notes.
+
+Files: `rcl-review.js`, styles in `rcl-glass.css`, `api/lib/review_notes.php` (table `review_notes`).

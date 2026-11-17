@@ -166,6 +166,20 @@ CREATE TABLE IF NOT EXISTS notifications (
   read INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS review_notes (
+  id INTEGER PRIMARY KEY,
+  task_id INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+  submission_id INTEGER REFERENCES submissions(id) ON DELETE SET NULL,   -- version the note was made on
+  author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  timecode REAL,                                                         -- seconds; NULL = general note
+  body TEXT NOT NULL,
+  resolved INTEGER NOT NULL DEFAULT 0,
+  resolved_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  resolved_at TEXT,
+  resolved_submission_id INTEGER REFERENCES submissions(id) ON DELETE SET NULL,  -- latest version when ticked
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_review_notes_task ON review_notes(task_id);
 CREATE TABLE IF NOT EXISTS conversations (
   id INTEGER PRIMARY KEY,
   kind TEXT NOT NULL,                -- 'team' (everyone), 'direct' (two people) or 'group'
@@ -243,10 +257,10 @@ CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, read);
 SQL;
 
 // Bumped whenever SCHEMA or the column checks below change.
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 7;
 
 // Every table that holds workspace data, children first.
-const DATA_TABLES = ['reviews', 'deliveries', 'submissions', 'approval_steps', 'comments', 'activity', 'notifications', 'notes', 'messages', 'conversation_members', 'conversations',
+const DATA_TABLES = ['review_notes', 'reviews', 'deliveries', 'submissions', 'approval_steps', 'comments', 'activity', 'notifications', 'notes', 'messages', 'conversation_members', 'conversations',
   'saved_items', 'saved_folders', 'tasks', 'sessions', 'password_resets', 'users', 'projects', 'clients', 'roles'];
 
 function database_path(): string {

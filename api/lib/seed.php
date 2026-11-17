@@ -120,6 +120,20 @@ function seed_demo(): void {
     $task(['title' => 'Trail Series ep. 4 assembly', 'project' => $pTrail, 'priority' => 'medium', 'stage' => 'planned', 'creator' => $aanya, 'assignee' => $rohan, 'delivery' => $kabir,
       'due' => $date(13), 'steps' => [['Creative Head', $aanya]], 'createdDays' => -1]);
 
+    // Sample timecoded review notes. Aurora cut-downs: three notes on v1, two fixed in v2,
+    // plus a new one on v2. Trail Series ep. 3: general and timecoded notes, all still open.
+    $v1 = (int) one("SELECT id FROM submissions WHERE task_id = ? AND version = 'v1'", $t1)['id'];
+    $v2 = (int) one("SELECT id FROM submissions WHERE task_id = ? AND version = 'v2'", $t1)['id'];
+    $rn = fn ($task, $sub, $by, $tc, $text, $days, $done = null) => run('INSERT INTO review_notes (task_id, submission_id, author_id, timecode, body, resolved, resolved_by, resolved_at, resolved_submission_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
+      $task, $sub, $by, $tc, $text, $done ? 1 : 0, $done ? $done['by'] : null, $done ? $at($done['days']) : null, $done ? $done['sub'] : null, $at($days));
+    $rn($t1, $v1, $aanya, 2, 'Open on the close-up, not the room wide.', -3.5, ['by' => $rohan, 'days' => -0.9, 'sub' => $v2]);
+    $rn($t1, $v1, $aanya, 6, 'Product turn is too fast. Hold it a beat longer.', -3.5, ['by' => $rohan, 'days' => -0.9, 'sub' => $v2]);
+    $rn($t1, $v1, $aanya, 13, 'End card text is clipped on the 9:16 version.', -3.5);
+    $rn($t1, $v2, $aanya, 8, 'Music hit lands late; nudge it two frames earlier.', -0.3);
+    $rn($t2, null, $aanya, null, 'Overall pacing is good. Keep the silence before the summit.', -1.8);
+    $rn($t2, null, $aanya, 252, 'Drone shot is too long here, trim by about 6 seconds.', -1.8);
+    $rn($t2, null, $aanya, 421, 'Swap the temp music for the quieter cue.', -1.8);
+
     // Sample notes. Kabir's kickoff notes are shared with the team; the rest are private.
     $note = fn ($by, $title, $body, $opts = []) => run('INSERT INTO notes (user_id, task_id, title, body, shared, pinned, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)',
       $by, $opts['task'] ?? null, $title, $body, !empty($opts['shared']) ? 1 : 0, !empty($opts['pinned']) ? 1 : 0, $at($opts['days'] ?? -1), $at($opts['days'] ?? -1));
