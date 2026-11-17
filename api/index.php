@@ -41,7 +41,8 @@ function phrase_hash(string $p): string { return hash('sha256', "rcl-reset:$p");
 
 function boot(): void {
   $phrase = reset_phrase();
-  if ($phrase !== '' && setting('reset_applied') !== phrase_hash($phrase)) {
+  // Never in demo mode: a setup phrase left in the settings must not wipe the sample data.
+  if ($phrase !== '' && !demo_mode() && setting('reset_applied') !== phrase_hash($phrase)) {
     tx(function () use ($phrase) {
       if (setting('reset_applied') === phrase_hash($phrase)) return;
       foreach (DATA_TABLES as $t) run("DELETE FROM $t");
@@ -544,6 +545,8 @@ route('POST', '/invite/:token', function ($p) {
 // Live updates (polled)
 route('GET', '/changes', function () {
   $u = auth();
+  // Deadline reminders are checked (at most every 30 minutes) whenever someone has the studio open.
+  after_response(function () { run_reminders(); });
   json_out(['seq' => (int) (setting('change_seq') ?? 0), 'notification' => (int) (one('SELECT MAX(id) AS m FROM notifications WHERE user_id = ?', $u['id'])['m'] ?? 0)]);
 });
 
@@ -1230,6 +1233,7 @@ route('POST', '/admin/demo/remove', function () {
 require __DIR__ . '/lib/notes.php';
 require __DIR__ . '/lib/messages.php';
 require __DIR__ . '/lib/review_notes.php';
+require __DIR__ . '/lib/reminders.php';
 
 // ---------- dispatch ----------
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';

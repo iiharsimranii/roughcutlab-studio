@@ -122,3 +122,25 @@ Open any task and use **Review notes** (above the brief):
   delete their own. Clients who only see delivered work cannot see internal review notes.
 
 Files: `rcl-review.js`, styles in `rcl-glass.css`, `api/lib/review_notes.php` (table `review_notes`).
+
+## Deadline reminders
+
+The studio creates notifications (bell + computer pop-up) so nothing slips:
+
+- **Due dates:** "is due tomorrow", "is due today", and "is overdue by N days" at 1, 3 and 7
+  days late. They go to whoever has to act next on the task (the editor, the approver, the
+  person delivering...). The task's creator is also told the first time it goes overdue.
+- **Approvals:** the current approver is nudged after a version has waited 1, 2 and 4 days, and
+  again when a review deadline arrives or passes.
+- Each reminder is sent once, and only the latest applicable step is sent, so a task ignored
+  for a week produces one message, not a pile. Delivered and backlog tasks are never reminded.
+- Reminders only go out between 8:00 and 21:00 in the studio's timezone.
+
+Settings in `api/config.php` (see `config.sample.php`): `TIMEZONE` (default UTC, so set yours,
+e.g. `Asia/Kolkata`), `REMINDER_HOURS` (default `8-21`) and an optional `CRON_KEY`.
+
+It checks automatically (at most every 30 minutes) while anyone has the studio open. To also send
+reminders when nobody is online, set `CRON_KEY` to a long random string and add a cPanel cron job
+(every 30 minutes) that fetches `https://YOUR-DOMAIN/api/cron/reminders?key=THE-KEY`.
+
+Heads-up: `RESET_WORKSPACE` wipes all data when its value changes, except in demo mode.

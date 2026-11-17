@@ -29,6 +29,15 @@ return [
   // Optional: checks whether submitted Drive links are shared publicly.
   'GOOGLE_DRIVE_API_KEY' => '',
 
+  // Deadline reminders: the studio's timezone (https://www.php.net/timezones) and the hours
+  // reminders may be sent, as "from-until" in 24h time.
+  'TIMEZONE' => 'Asia/Kolkata',
+  'REMINDER_HOURS' => '8-21',
+  // Optional: lets a cron job send reminders even when nobody has the studio open. Choose a long
+  // random string, then add a cron job in cPanel that opens
+  // https://YOUR-DOMAIN/api/cron/reminders?key=THAT-STRING every 30 minutes. Leave empty to turn off.
+  'CRON_KEY' => '',
+
   // One-time wipe of ALL data, then a setup screen for the first administrator.
   // Leave empty unless you really want to start over.
   'RESET_WORKSPACE' => '',
