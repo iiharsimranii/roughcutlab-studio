@@ -71,6 +71,12 @@ table is created automatically on first use).
 - **Link tasks**: type a task number (RCL-12) anywhere in a message, or use **Link task** to
   browse every task you can see (grouped by stage, scrollable) or search by name or number. Linked tasks show as cards with their stage; clicking opens the task.
   People only see a card for tasks they are allowed to see.
+- **From a task**: open any task and click **Message** (next to Save). Choose:
+  - **Task chat**: one chat per task with everyone working on it (creator, assignee, approvers,
+    delivery owner). It is created the first time and reopened after that, so its history stays
+    together. People who join the task later are added when the chat is next opened.
+  - **Everyone**, any existing chat, or any person.
+  Messages opens with the task number already typed, so it shows as a task card when sent.
 - New messages in private and group chats notify the people in them (and pop up on their
   computer if they turned that on). One notification per burst of messages.
 - Delete your own messages with the × next to them. Enter sends, Shift+Enter adds a new line.

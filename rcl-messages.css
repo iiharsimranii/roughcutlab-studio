@@ -226,3 +226,4 @@
 .msg-picker-empty { display: flex; flex-direction: column; gap: 4px; align-items: center; }
 .msg-picker-empty b { color: var(--text); font-weight: 600; }
 .msg-picker-empty a { color: var(--accent); font-weight: 500; margin-top: 4px; }
+.msg-avatar.task { background: var(--accent-soft); color: var(--accent); border-radius: 11px; }

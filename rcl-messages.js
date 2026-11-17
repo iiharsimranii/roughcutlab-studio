@@ -68,6 +68,12 @@
       return node;
     }
     var others = c.members.filter(function (p) { return p.id !== me.id; });
+    if (c.task_id) {
+      node.classList.add('task');
+      node.innerHTML = '<svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="3.4" height="11" rx="1"/><rect x="6.3" y="2.5" width="3.4" height="7" rx="1"/><rect x="10.6" y="2.5" width="3.4" height="9" rx="1"/></svg>';
+      node.title = 'Task chat';
+      return node;
+    }
     if (c.kind === 'group') {
       node.classList.add('group');
       node.textContent = String(others.length + 1);
@@ -180,7 +186,8 @@
       c.unread = 0;
       avatarFor(c, $('chat-avatar'));
       $('chat-name').textContent = c.name;
-      $('chat-sub').textContent = c.kind === 'team' ? 'Everyone in the studio'
+      $('chat-sub').textContent = c.task_id ? 'Task chat · ' + c.members.map(function (p) { return p.id === me.id ? 'You' : p.name.split(' ')[0]; }).join(', ')
+        : c.kind === 'team' ? 'Everyone in the studio'
         : c.kind === 'group' ? c.members.map(function (p) { return p.id === me.id ? 'You' : p.name.split(' ')[0]; }).join(', ')
         : (c.members.find(function (p) { return p.id !== me.id; }) || {}).title || '';
     }
@@ -350,6 +357,21 @@
     t.style.height = Math.min(t.scrollHeight, 180) + 'px';
   }
   function updateSend() { $('send').disabled = !$('input').value.trim(); }
+
+  function setDraft(text) {
+    var t = $('input');
+    if (t.value.indexOf(text) === -1) t.value = (t.value ? t.value.replace(/\s*$/, ' ') : '') + text + ' ';
+    t.focus();
+    t.setSelectionRange(t.value.length, t.value.length);
+    grow(); updateSend();
+    // Show the task card right away, before the message is sent.
+    var m = /^RCL-(\d+)$/i.exec(text.trim());
+    if (m && !tasks[m[1]]) {
+      api('GET', '/tasks/' + m[1]).then(function (t) {
+        tasks[t.id] = { id: t.id, title: t.title, stage: t.stage, stage_label: STAGE_NAMES[t.stage] || t.stage, client: t.client && t.client.name };
+      }).catch(function () {});
+    }
+  }
 
   function insertAtCursor(text) {
     var t = $('input');
@@ -536,9 +558,25 @@
     }).then(function () {
       $('app').hidden = false;
       renderConvs();
-      var to = /^#to=(\d+)$/.exec(location.hash || '');
-      var id = parseInt((location.hash || '').slice(1), 10);
-      if (to) openPerson(parseInt(to[1], 10));
+      // Links from elsewhere in the studio:
+      //   #12                      open conversation 12
+      //   #to=5&draft=RCL-7        chat with person 5, with "RCL-7" typed in
+      //   #c=12&draft=RCL-7        conversation 12, with "RCL-7" typed in
+      //   #task=7                  the task's own chat, with "RCL-7" typed in
+      var hash = (location.hash || '').slice(1);
+      var params = hash.indexOf('=') !== -1 ? new URLSearchParams(hash) : null;
+      var id = params ? 0 : parseInt(hash, 10);
+      if (params) {
+        var draft = params.get('draft') || '';
+        var go;
+        if (params.get('task')) {
+          var taskId = parseInt(params.get('task'), 10);
+          draft = draft || 'RCL-' + taskId;
+          go = api('POST', '/messages/task/' + taskId).then(function (c) { return loadConvs().then(function () { open(c.id); }); });
+        } else if (params.get('to')) go = openPerson(parseInt(params.get('to'), 10));
+        else if (params.get('c')) { open(parseInt(params.get('c'), 10)); go = Promise.resolve(); }
+        if (go) go.then(function () { if (draft) setDraft(draft); }).catch(function (e) { toast(e.message, true); });
+      }
       else if (id && convs.some(function (c) { return c.id === id; })) open(id);
       else if (window.matchMedia('(min-width: 901px)').matches && convs.length) open(convs[0].id);
     }).catch(function (e) {

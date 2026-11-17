@@ -35,6 +35,10 @@ function conversation_out(array $c, array $me, ?int $lastRead = null): array {
   $others = array_values(array_filter($people, fn ($p) => (int) $p['id'] !== (int) $me['id']));
   $name = $c['name'];
   if ($c['kind'] === 'direct') $name = $others ? $others[0]['name'] : 'Just you';
+  if (!empty($c['task_id'])) {
+    $t = one('SELECT title FROM tasks WHERE id = ?', $c['task_id']);
+    $name = 'RCL-' . $c['task_id'] . ' · ' . ($t['title'] ?? 'Task');
+  }
   if ($c['kind'] === 'group' && $name === '') $name = implode(', ', array_map(fn ($p) => explode(' ', $p['name'])[0], $others));
   $last = one('SELECT m.*, u.name AS author FROM messages m LEFT JOIN users u ON u.id = m.user_id WHERE m.conversation_id = ? ORDER BY m.id DESC LIMIT 1', $c['id']);
   if ($lastRead === null) $lastRead = (int) (one('SELECT last_read_id FROM conversation_members WHERE conversation_id = ? AND user_id = ?', $c['id'], $me['id'])['last_read_id'] ?? 0);
@@ -53,6 +57,7 @@ function conversation_out(array $c, array $me, ?int $lastRead = null): array {
       'at' => $last['created_at'],
     ] : null,
     'unread' => $unread,
+    'task_id' => !empty($c['task_id']) ? (int) $c['task_id'] : null,
     'updated_at' => $c['last_message_at'] ?: $c['created_at'],
   ];
 }
@@ -130,7 +135,7 @@ route('POST', '/messages/conversations', function () {
 route('PATCH', '/messages/conversations/:id', function ($p) {
   $me = auth();
   [$c] = member_row($me, $p['id']);
-  if ($c['kind'] !== 'group') bad('Only group chats can be renamed.');
+  if ($c['kind'] !== 'group' || !empty($c['task_id'])) bad('Only group chats can be renamed.');
   run('UPDATE conversations SET name = ? WHERE id = ?', str(body()['name'] ?? '', 80), $c['id']);
   json_out(conversation_out(one('SELECT * FROM conversations WHERE id = ?', $c['id']), $me));
 });
@@ -191,4 +196,25 @@ route('DELETE', '/messages/:id', function ($p) {
   if ((int) $m['user_id'] !== (int) $me['id']) forbid('You can only delete your own messages.');
   run("UPDATE messages SET deleted = 1, body = '' WHERE id = ?", $m['id']);
   json_out(['ok' => true]);
+});
+
+// A task's own chat: one per task, for the people working on it (creator, assignee, approvers,
+// delivery owner) plus whoever opens it from the task. Found or created on demand, and its
+// members are topped up as people join the task. Client recipients are not added.
+route('POST', '/messages/task/:id', function ($p) {
+  $me = auth();
+  [$task, $steps] = require_view($me, $p['id']);
+  $ids = array_merge([(int) $me['id'], (int) $task['creator_id'], (int) $task['assignee_id'], (int) $task['delivery_owner_id']],
+    array_map(fn ($s) => (int) $s['approver_id'], $steps));
+  $ids = array_values(array_unique(array_filter($ids)));
+  $id = tx(function () use ($task, $me, $ids) {
+    $c = one('SELECT id FROM conversations WHERE task_id = ? ORDER BY id LIMIT 1', $task['id']);
+    $id = $c ? (int) $c['id'] : run("INSERT INTO conversations (kind, name, created_by, created_at, task_id) VALUES ('group', '', ?, ?, ?)", $me['id'], now(), $task['id'])['id'];
+    foreach ($ids as $uid) {
+      $u = get_user($uid);
+      if ($u && can_message($u)) run('INSERT OR IGNORE INTO conversation_members (conversation_id, user_id) VALUES (?, ?)', $id, $uid);
+    }
+    return $id;
+  });
+  json_out(conversation_out(one('SELECT * FROM conversations WHERE id = ?', $id), $me));
 });

@@ -121,6 +121,142 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
+// Rough Cut Lab extras: a "Message" button in the task panel (next to Save). It opens a small
+// chooser: the task's own chat, Everyone, a recent chat, or anyone in the studio. Picking one
+// opens Messages with the task number already typed, so the task shows as a card.
+(function () {
+  var onStudio = location.pathname === '/' || location.pathname === '/index.html';
+  if (!onStudio) return;
+  var ICON = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/></svg>';
+  var pop = null;
+
+  function taskIdOf(head) {
+    var key = head.querySelector('.key');
+    var m = key && /(\d+)/.exec(key.textContent);
+    return m ? parseInt(m[1], 10) : null;
+  }
+
+  function add() {
+    document.querySelectorAll('.panel .panel-head').forEach(function (head) {
+      var id = taskIdOf(head);
+      var btn = head.querySelector('.rcl-task-msg');
+      if (!id) { if (btn) btn.remove(); return; }
+      if (btn) { btn.dataset.task = id; return; }
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn sm rcl-task-msg';
+      btn.dataset.task = id;
+      btn.title = 'Talk about this task in Messages';
+      btn.innerHTML = ICON + '<span>Message</span>';
+      btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(btn); });
+      var spacer = Array.prototype.find.call(head.children, function (c) { return c.tagName === 'SPAN' && c.style.flex && c.style.flex.indexOf('1') === 0; });
+      if (spacer) spacer.insertAdjacentElement('afterend', btn); else head.appendChild(btn);
+    });
+    if (pop && !document.body.contains(pop.anchor)) close();
+  }
+
+  function close() { if (pop) { pop.el.remove(); pop = null; } }
+
+  function api(path, method) {
+    return fetch('/api' + path, { method: method || 'GET', credentials: 'same-origin', headers: { 'X-Requested-With': 'rcl-studio' } })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }); });
+  }
+
+  function initials(name) { return (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (p) { return p[0].toUpperCase(); }).join(''); }
+
+  function row(icon, title, sub, href) {
+    var a = document.createElement('a');
+    a.className = 'rcl-share-row';
+    a.href = href;
+    var i = document.createElement('span');
+    i.className = 'rcl-share-icon';
+    if (icon.html) i.innerHTML = icon.html; else { i.textContent = icon.text; i.style.background = icon.color || '#8e8e93'; i.classList.add('person'); }
+    a.appendChild(i);
+    var mid = document.createElement('span');
+    mid.className = 'rcl-share-mid';
+    var b = document.createElement('b'); b.textContent = title; mid.appendChild(b);
+    if (sub) { var s = document.createElement('span'); s.textContent = sub; mid.appendChild(s); }
+    a.appendChild(mid);
+    return a;
+  }
+
+  function toggle(btn) {
+    if (pop && pop.anchor === btn) { close(); return; }
+    close();
+    var id = parseInt(btn.dataset.task, 10);
+    var el = document.createElement('div');
+    el.className = 'rcl-share-pop';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', 'Send this task to a chat');
+    el.innerHTML = '<div class="rcl-share-head">Send RCL-' + id + ' to…</div>' +
+      '<input class="rcl-share-search" placeholder="Search chats and people" aria-label="Search chats and people">' +
+      '<div class="rcl-share-list"><div class="rcl-share-empty">Loading…</div></div>';
+    document.body.appendChild(el);
+    pop = { el: el, anchor: btn };
+    place();
+    el.addEventListener('click', function (e) { e.stopPropagation(); });
+    var search = el.querySelector('.rcl-share-search');
+    search.focus();
+    var draft = encodeURIComponent('RCL-' + id);
+    var BOARD = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="3.4" height="11" rx="1"/><rect x="6.3" y="2.5" width="3.4" height="7" rx="1"/><rect x="10.6" y="2.5" width="3.4" height="9" rx="1"/></svg>';
+    Promise.all([api('/messages/conversations'), api('/people'), api('/auth/me')]).then(function (r) {
+      var convs = r[0], me = r[2].user;
+      var people = r[1].filter(function (p) { return p.id !== me.id && p.status === 'active'; });
+      function render() {
+        var q = search.value.trim().toLowerCase();
+        var list = el.querySelector('.rcl-share-list');
+        list.innerHTML = '';
+        var match = function (t) { return !q || t.toLowerCase().indexOf(q) !== -1; };
+        var section = function (label) { var h = document.createElement('div'); h.className = 'rcl-share-section'; h.textContent = label; list.appendChild(h); };
+        if (match('task chat this task')) {
+          var own = convs.find(function (c) { return c.task_id === id; });
+          list.appendChild(row({ html: BOARD }, 'Task chat', own ? 'Open the chat for this task' : 'Start a chat with everyone working on this task', '/messages#task=' + id));
+        }
+        var chats = convs.filter(function (c) { return c.task_id !== id && match(c.name); });
+        if (chats.length) {
+          section('Chats');
+          chats.slice(0, 8).forEach(function (c) {
+            var icon = c.kind === 'team' ? { html: '<img src="/rcl-icon.png" alt="">' }
+              : c.task_id ? { html: BOARD }
+              : c.kind === 'group' ? { text: String(c.member_count), color: '#636366' }
+              : (function () { var o = c.members.find(function (p) { return p.id !== me.id; }) || {}; return { text: initials(o.name), color: o.color }; })();
+            list.appendChild(row(icon, c.name, c.kind === 'team' ? 'Everyone in the studio' : c.kind === 'group' ? c.member_count + ' people' : 'Private chat', '/messages#c=' + c.id + '&draft=' + draft));
+          });
+        }
+        var ppl = people.filter(function (p) { return match(p.name + ' ' + (p.title || '')); });
+        if (ppl.length) {
+          section('People');
+          ppl.forEach(function (p) { list.appendChild(row({ text: initials(p.name), color: p.color }, p.name, p.title || '', '/messages#to=' + p.id + '&draft=' + draft)); });
+        }
+        if (!list.children.length) { var e = document.createElement('div'); e.className = 'rcl-share-empty'; e.textContent = 'Nothing matches.'; list.appendChild(e); }
+      }
+      search.oninput = render;
+      search.onkeydown = function (e) {
+        if (e.key === 'Enter') { var first = el.querySelector('.rcl-share-row'); if (first) first.click(); }
+      };
+      render();
+    }).catch(function (e) { el.querySelector('.rcl-share-list').innerHTML = '<div class="rcl-share-empty"></div>'; el.querySelector('.rcl-share-empty').textContent = e.message; });
+  }
+
+  function place() {
+    if (!pop) return;
+    var r = pop.anchor.getBoundingClientRect();
+    var w = Math.min(340, window.innerWidth - 24);
+    pop.el.style.width = w + 'px';
+    pop.el.style.top = (r.bottom + 6) + 'px';
+    pop.el.style.left = Math.max(12, Math.min(r.right - w, window.innerWidth - w - 12)) + 'px';
+  }
+
+  function start() {
+    new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+    add();
+    document.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop) { e.stopPropagation(); close(); } }, true);
+    window.addEventListener('resize', place);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
 // Rough Cut Lab extras: pop-up notifications on the computer (macOS Notification Center,
 // Windows notifications). Everything the studio already notifies about (assigned to you,
 // waiting for your approval, approved, changes requested, comments, blocked/unblocked,
