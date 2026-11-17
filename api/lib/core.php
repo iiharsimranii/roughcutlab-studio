@@ -166,6 +166,30 @@ CREATE TABLE IF NOT EXISTS notifications (
   read INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS conversations (
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL,                -- 'team' (everyone), 'direct' (two people) or 'group'
+  name TEXT NOT NULL DEFAULT '',
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL,
+  last_message_at TEXT
+);
+CREATE TABLE IF NOT EXISTS conversation_members (
+  conversation_id INTEGER NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  last_read_id INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (conversation_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY,
+  conversation_id INTEGER NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  body TEXT NOT NULL,
+  deleted INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_messages_conv ON messages(conversation_id, id);
+CREATE INDEX IF NOT EXISTS idx_members_user ON conversation_members(user_id);
 CREATE TABLE IF NOT EXISTS notes (
   id INTEGER PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -218,10 +242,10 @@ CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, read);
 SQL;
 
 // Bumped whenever SCHEMA or the column checks below change.
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 
 // Every table that holds workspace data, children first.
-const DATA_TABLES = ['reviews', 'deliveries', 'submissions', 'approval_steps', 'comments', 'activity', 'notifications', 'notes',
+const DATA_TABLES = ['reviews', 'deliveries', 'submissions', 'approval_steps', 'comments', 'activity', 'notifications', 'notes', 'messages', 'conversation_members', 'conversations',
   'saved_items', 'saved_folders', 'tasks', 'sessions', 'password_resets', 'users', 'projects', 'clients', 'roles'];
 
 function database_path(): string {

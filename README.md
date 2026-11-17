@@ -56,3 +56,20 @@ computer notification, from `rcl-extras.js`:
 
 Files: `notes.html`, `rcl-notes.js`, `rcl-notes.css`, and `api/lib/notes.php` (the `notes`
 table is created automatically on first use).
+
+## Messages
+
+`/messages` (also **Messages** in the sidebar, with an unread badge) is team chat:
+
+- **Everyone**: one channel for the whole studio. It shows an unread badge but doesn't send notifications.
+- **Private chats and groups**: click **New message**, pick one person for a private chat or
+  several for a group (with an optional name). Starting a chat with someone you already talk
+  to reopens that chat.
+- **Link tasks**: type a task number (RCL-12) anywhere in a message, or use **Link task** to
+  search tasks by name. Linked tasks show as cards with their stage; clicking opens the task.
+  People only see a card for tasks they are allowed to see.
+- New messages in private and group chats notify the people in them (and pop up on their
+  computer if they turned that on). One notification per burst of messages.
+- Delete your own messages with the × next to them. Enter sends, Shift+Enter adds a new line.
+
+Files: `messages.html`, `rcl-messages.js`, `rcl-messages.css`, `api/lib/messages.php`.

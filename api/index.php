@@ -1228,6 +1228,7 @@ route('POST', '/admin/demo/remove', function () {
 });
 
 require __DIR__ . '/lib/notes.php';
+require __DIR__ . '/lib/messages.php';
 
 // ---------- dispatch ----------
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';

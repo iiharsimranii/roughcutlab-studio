@@ -66,24 +66,57 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
-// Rough Cut Lab extras: a "Notes" link in the studio sidebar, under Saved. It is a plain
-// link to the separate /notes page, so the studio app itself is not changed.
+// Rough Cut Lab extras: "Notes" and "Messages" links in the studio sidebar (under Saved), and
+// an unread badge on Messages on every page. They are plain links to the separate /notes and
+// /messages pages, so the studio app itself is not changed.
 (function () {
-  if (location.pathname.indexOf('/notes') === 0) return;   // the Notes page has its own sidebar
-  var ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.8h5.5L13 5.3v8.9H4z"/><path d="M9.3 1.8v3.6H13M6.2 8.3h4.6M6.2 10.8h3.2"/></svg>';
+  var NOTES = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.8h5.5L13 5.3v8.9H4z"/><path d="M9.3 1.8v3.6H13M6.2 8.3h4.6M6.2 10.8h3.2"/></svg>';
+  var MSGS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/></svg>';
+  var unread = 0;
+
+  function link(cls, href, icon, label) {
+    var a = document.createElement('a');
+    a.className = 'nav-item ' + cls;
+    a.href = href;
+    a.innerHTML = icon + ' ' + label;
+    return a;
+  }
+
   function add() {
     var saved = document.querySelector('.sidebar a.nav-item[href="#/saved"]');
-    if (!saved || saved.parentNode.querySelector('.rcl-notes-link')) return;
-    var a = document.createElement('a');
-    a.className = 'nav-item rcl-notes-link';
-    a.href = '/notes';
-    a.setAttribute('data-tour', 'notes');
-    a.innerHTML = ICON + ' Notes';
-    saved.insertAdjacentElement('afterend', a);
+    if (saved && !saved.parentNode.querySelector('.rcl-notes-link')) {
+      var notes = link('rcl-notes-link', '/notes', NOTES, 'Notes');
+      saved.insertAdjacentElement('afterend', notes);
+      notes.insertAdjacentElement('afterend', link('rcl-messages-link', '/messages', MSGS, 'Messages'));
+    }
+    badge();
   }
+
+  function badge() {
+    document.querySelectorAll('a.rcl-messages-link').forEach(function (a) {
+      var b = a.querySelector('.count');
+      if (!unread) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement('span'); b.className = 'count hot'; a.appendChild(b); }
+      var text = unread > 99 ? '99+' : String(unread);
+      if (b.textContent !== text) b.textContent = text;
+    });
+  }
+
+  function poll() {
+    if (document.visibilityState !== 'visible') return;
+    fetch('/api/messages/unread', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : { unread: 0 }; })
+      .then(function (j) { unread = j.unread || 0; badge(); })
+      .catch(function () {});
+  }
+
   function start() {
-    new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+    var onStudio = location.pathname === '/' || location.pathname === '/index.html';
+    if (onStudio) new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
     add();
+    poll();
+    setInterval(poll, 10000);
+    document.addEventListener('visibilitychange', poll);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
@@ -118,7 +151,9 @@
     });
     note.onclick = function () {
       window.focus();
-      location.hash = n.task_id ? '#/board?task=' + n.task_id : '#/my-work';
+      if (n.task_id) location.href = '/#/board?task=' + n.task_id;
+      else if (/ sent you a message/.test(n.message)) location.href = '/messages';
+      else location.href = '/#/my-work';
       note.close();
     };
   }

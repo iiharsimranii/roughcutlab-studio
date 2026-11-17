@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Messages · Rough Cut Lab</title>
+    <script>
+      // Same theme and text size as the studio (saved by its Settings page).
+      (function () {
+        var get = function (k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+        var t = get('rcl-theme', 'system');
+        var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var scale = { small: .92, 'default': 1, large: 1.1, xlarge: 1.22 }[get('rcl-text-size', 'default')] || 1;
+        var root = document.documentElement;
+        root.dataset.theme = dark ? 'dark' : 'light';
+        root.dataset.font = get('rcl-font', 'inter');
+        root.style.setProperty('--text-scale', String(scale));
+      })();
+    </script>
+    <link rel="stylesheet" href="/assets/index-rcl1.css">
+    <link rel="stylesheet" href="/rcl-glass.css?v=9">
+    <link rel="stylesheet" href="/rcl-notes.css?v=3">
+    <link rel="stylesheet" href="/rcl-messages.css?v=2">
+    <meta name="theme-color" content="#ff5a36">
+    <script defer src="/rcl-extras.js?v=9"></script>
+    <script defer src="/rcl-messages.js?v=2"></script>
+  </head>
+  <body>
+    <div class="app" id="app" hidden>
+      <aside class="sidebar" aria-label="Studio">
+        <div class="brand">
+          <img src="/rcl-logo.svg" alt="Rough Cut Lab">
+          <span class="workspace-label">Creative production</span>
+        </div>
+        <a class="nav-item" href="/#/my-work"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5l1.6-6h8.8L14 9.5V13H2z"/><path d="M2 9.5h3.5l1 1.5h3l1-1.5H14"/></svg> My Work</a>
+        <a class="nav-item" href="/#/approvals"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Approvals</a>
+        <div class="nav-section">Workspace</div>
+        <a class="nav-item" href="/#/board"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="3.4" height="11" rx="1"/><rect x="6.3" y="2.5" width="3.4" height="7" rx="1"/><rect x="10.6" y="2.5" width="3.4" height="9" rx="1"/></svg> Team Board</a>
+        <a class="nav-item" href="/#/planner"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.8v2.4M10.5 1.8v2.4"/></svg> Weekly Planner</a>
+        <a class="nav-item" href="/#/saved"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5h8v11L8 10.8 4 13.5z"/></svg> Saved</a>
+        <a class="nav-item" href="/notes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.8h5.5L13 5.3v8.9H4z"/><path d="M9.3 1.8v3.6H13M6.2 8.3h4.6M6.2 10.8h3.2"/></svg> Notes</a>
+        <a class="nav-item active rcl-messages-link" href="/messages" aria-current="page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/></svg> Messages</a>
+        <div class="sidebar-spacer"></div>
+        <a class="nav-item" href="/#/settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/></svg> Settings</a>
+        <div class="me">
+          <span class="avatar lg" id="me-avatar"></span>
+          <div class="who"><b id="me-name"></b><span id="me-title"></span></div>
+        </div>
+      </aside>
+
+      <main class="main msg-main">
+        <section class="msg-list-pane" aria-label="Conversations">
+          <a class="notes-home" href="/#/my-work">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+            Studio
+          </a>
+          <header class="notes-head">
+            <h1>Messages</h1>
+            <button class="btn primary" id="compose" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+              New message
+            </button>
+          </header>
+          <div class="notes-tools">
+            <input class="input search notes-search" id="search" type="search" placeholder="Search conversations" aria-label="Search conversations">
+          </div>
+          <div class="msg-convs" id="convs" role="list"></div>
+        </section>
+
+        <section class="msg-chat-pane" id="chat-pane" aria-label="Conversation">
+          <div class="notes-empty" id="empty">
+            <svg viewBox="0 0 16 16" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/></svg>
+            <p>Pick a conversation, or start a new one.</p>
+            <p class="notes-hint">Type a task number like RCL-12, or use “Link task”, to share a task.</p>
+          </div>
+
+          <div class="msg-chat" id="chat" hidden>
+            <header class="msg-chat-head">
+              <button class="icon-btn notes-back" id="back" type="button" aria-label="All conversations">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+              </button>
+              <span class="msg-avatar" id="chat-avatar"></span>
+              <div class="msg-chat-title">
+                <b id="chat-name"></b>
+                <span id="chat-sub"></span>
+              </div>
+            </header>
+            <div class="msg-scroll" id="scroll">
+              <div class="msg-thread" id="thread" role="log" aria-live="polite"></div>
+            </div>
+            <form class="msg-composer" id="composer" autocomplete="off">
+              <div class="msg-picker-wrap">
+                <button class="msg-tool" id="link-task" type="button" aria-haspopup="listbox" aria-expanded="false" title="Link a task">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="3.4" height="11" rx="1"/><rect x="6.3" y="2.5" width="3.4" height="7" rx="1"/><rect x="10.6" y="2.5" width="3.4" height="9" rx="1"/></svg>
+                  <span>Link task</span>
+                </button>
+                <div class="pop msg-picker" id="picker" hidden>
+                  <input class="msg-picker-search" id="picker-search" placeholder="Search tasks by name or number" aria-label="Search tasks">
+                  <div class="msg-picker-list" id="picker-list" role="listbox"></div>
+                </div>
+              </div>
+              <textarea id="input" rows="1" placeholder="Message" aria-label="Message"></textarea>
+              <button class="msg-send" id="send" type="submit" aria-label="Send" disabled>
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+              </button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-wrap" id="new-wrap" hidden>
+      <div class="modal msg-new" role="dialog" aria-modal="true" aria-labelledby="new-title">
+        <div class="modal-head"><b id="new-title">New message</b>
+          <button class="icon-btn" id="new-close" type="button" aria-label="Close" style="margin-left:auto">✕</button>
+        </div>
+        <div class="msg-new-body">
+          <input class="input" id="people-search" placeholder="Search people" aria-label="Search people">
+          <div class="msg-people" id="people" role="listbox" aria-multiselectable="true"></div>
+          <input class="input" id="group-name" placeholder="Group name (optional)" aria-label="Group name" hidden>
+        </div>
+        <div class="msg-new-foot">
+          <span class="msg-new-count" id="new-count">Choose one person for a private chat, or several for a group.</span>
+          <button class="btn primary" id="start" type="button" disabled>Start chat</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast-wrap" id="toast-wrap" aria-live="assertive"></div>
+  </body>
+</html>
