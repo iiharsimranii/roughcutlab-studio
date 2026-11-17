@@ -62,11 +62,14 @@ table is created automatically on first use).
 `/messages` (also **Messages** in the sidebar, with an unread badge) is team chat:
 
 - **Everyone**: one channel for the whole studio. It shows an unread badge but doesn't send notifications.
+- **People**: everyone in the studio is listed under the conversations. Click a person to open
+  your chat with them (with its full history) or start one. A link like `/messages#to=12`
+  opens a chat with person 12 directly.
 - **Private chats and groups**: click **New message**, pick one person for a private chat or
   several for a group (with an optional name). Starting a chat with someone you already talk
   to reopens that chat.
 - **Link tasks**: type a task number (RCL-12) anywhere in a message, or use **Link task** to
-  search tasks by name. Linked tasks show as cards with their stage; clicking opens the task.
+  browse every task you can see (grouped by stage, scrollable) or search by name or number. Linked tasks show as cards with their stage; clicking opens the task.
   People only see a card for tasks they are allowed to see.
 - New messages in private and group chats notify the people in them (and pop up on their
   computer if they turned that on). One notification per burst of messages.

@@ -105,6 +105,53 @@
       b.onclick = function () { open(c.id); };
       list.appendChild(b);
     });
+    renderDirectory(list, q);
+  }
+
+  // Everyone in the studio, so you can open a chat with anyone in one click. If you already
+  // have a private chat with them it opens with its full history; otherwise a new one starts.
+  function directChatWith(personId) {
+    return convs.find(function (c) {
+      return c.kind === 'direct' && c.members.some(function (p) { return p.id === personId; });
+    });
+  }
+  function renderDirectory(list, q) {
+    if (!people) return;
+    var head = el('div', 'msg-section', 'People');
+    list.appendChild(head);
+    var shown = people.filter(function (p) { return !q || (p.name + ' ' + (p.title || '')).toLowerCase().indexOf(q) !== -1; });
+    if (!people.length) {
+      var e = el('div', 'msg-dir-empty');
+      e.appendChild(document.createTextNode('Nobody else is in the studio yet. '));
+      var a = el('a', '', 'Invite teammates in Settings');
+      a.href = '/#/settings';
+      e.appendChild(a);
+      list.appendChild(e);
+      return;
+    }
+    if (!shown.length) { list.appendChild(el('div', 'msg-dir-empty', 'Nobody matches.')); return; }
+    shown.forEach(function (p) {
+      var existing = directChatWith(p.id);
+      var b = el('button', 'msg-conv msg-person-row' + (existing && existing.id === current ? ' on' : ''));
+      b.type = 'button';
+      var av = el('span', 'msg-avatar', initials(p.name));
+      av.style.background = p.color || '#8e8e93';
+      b.appendChild(av);
+      var mid = el('span', 'msg-conv-mid');
+      mid.appendChild(el('b', 'msg-person-name', p.name));
+      mid.appendChild(el('span', 'msg-conv-preview', p.title || ''));
+      b.appendChild(mid);
+      b.appendChild(el('span', 'msg-person-action', existing ? 'Open chat' : 'Message'));
+      b.onclick = function () { openPerson(p.id); };
+      list.appendChild(b);
+    });
+  }
+  function openPerson(personId) {
+    var existing = directChatWith(personId);
+    if (existing) { open(existing.id); return Promise.resolve(); }
+    return api('POST', '/messages/conversations', { people: [personId] }).then(function (c) {
+      return loadConvs().then(function () { open(c.id); });
+    }).catch(function (e) { toast(e.message, true); });
   }
 
   function loadConvs() {
@@ -329,17 +376,50 @@
     $('picker').hidden = true;
     $('link-task').setAttribute('aria-expanded', 'false');
   }
+  var STAGE_ORDER = ['in_progress', 'in_review', 'changes_requested', 'ready_to_deliver', 'planned', 'backlog', 'delivered'];
+  var STAGE_NAMES = { backlog: 'Backlog', planned: 'Planned', in_progress: 'In Progress', in_review: 'In Review',
+    changes_requested: 'Changes Requested', ready_to_deliver: 'Ready to Deliver', delivered: 'Delivered' };
+
+  // Every task you can see, grouped by stage (active work first). Scroll to browse, or type to narrow.
   function renderPicker() {
-    var q = $('picker-search').value.trim().toLowerCase().replace(/^rcl-?/, '');
+    var raw = $('picker-search').value.trim().toLowerCase();
+    var q = raw.replace(/^rcl-?/, '');
     var list = $('picker-list');
     list.innerHTML = '';
-    var items = (allTasks || []).filter(function (t) {
+    $('picker-count').textContent = '';
+    if (!allTasks) { list.appendChild(el('div', 'msg-picker-empty', 'Loading tasks…')); return; }
+    if (!allTasks.length) {
+      var e = el('div', 'msg-picker-empty');
+      e.appendChild(el('b', '', 'No tasks yet'));
+      e.appendChild(el('span', '', 'Tasks you create on the Team Board show up here.'));
+      var a = el('a', '', 'Go to the Team Board');
+      a.href = '/#/board';
+      e.appendChild(a);
+      list.appendChild(e);
+      return;
+    }
+    var items = allTasks.filter(function (t) {
       if (!q) return true;
-      return String(t.id) === q || (t.title || '').toLowerCase().indexOf(q) !== -1
-        || ((t.client && t.client.name) || '').toLowerCase().indexOf(q) !== -1;
-    }).slice(0, 40);
-    if (!items.length) { list.appendChild(el('div', 'msg-picker-empty', allTasks ? 'No tasks match.' : 'Loading…')); return; }
-    items.forEach(function (t) {
+      return String(t.id) === q || String(t.id).indexOf(q) === 0 || (t.title || '').toLowerCase().indexOf(raw) !== -1
+        || ((t.client && t.client.name) || '').toLowerCase().indexOf(raw) !== -1
+        || ((t.project && t.project.name) || '').toLowerCase().indexOf(raw) !== -1;
+    });
+    if (!items.length) { list.appendChild(el('div', 'msg-picker-empty', 'No tasks match “' + $('picker-search').value.trim() + '”.')); return; }
+    var groups = {};
+    items.forEach(function (t) { (groups[t.stage] = groups[t.stage] || []).push(t); });
+    STAGE_ORDER.concat(Object.keys(groups).filter(function (s) { return STAGE_ORDER.indexOf(s) === -1; })).forEach(function (stage) {
+      if (!groups[stage]) return;
+      var head = el('div', 'msg-picker-group');
+      head.appendChild(el('span', '', STAGE_NAMES[stage] || stage));
+      head.appendChild(el('span', 'msg-picker-group-n', String(groups[stage].length)));
+      list.appendChild(head);
+      groups[stage].forEach(addPickerItem);
+    });
+    $('picker-count').textContent = items.length === allTasks.length ? allTasks.length + ' tasks' : items.length + ' of ' + allTasks.length + ' tasks';
+  }
+
+  function addPickerItem(t) {
+    var list = $('picker-list');
       var b = el('button', 'menu-item msg-picker-item');
       b.type = 'button';
       b.setAttribute('role', 'option');
@@ -350,27 +430,28 @@
       if (sub) mid.appendChild(el('span', 'msg-picker-sub', sub));
       b.appendChild(mid);
       b.onclick = function () {
-        var STAGES = { backlog: 'Backlog', planned: 'Planned', in_progress: 'In Progress', in_review: 'In Review',
-          changes_requested: 'Changes Requested', ready_to_deliver: 'Ready to Deliver', delivered: 'Delivered' };
-        tasks[t.id] = tasks[t.id] || { id: t.id, title: t.title, stage: t.stage, stage_label: STAGES[t.stage] || t.stage, client: t.client && t.client.name };
+        tasks[t.id] = tasks[t.id] || { id: t.id, title: t.title, stage: t.stage, stage_label: STAGE_NAMES[t.stage] || t.stage, client: t.client && t.client.name };
         closePicker();
         insertAtCursor('RCL-' + t.id);
       };
       list.appendChild(b);
-    });
   }
 
   // ---------- new conversation ----------
+  function loadPeople() {
+    if (people) return Promise.resolve();
+    return api('GET', '/people').then(function (p) {
+      people = p.filter(function (x) { return x.id !== me.id && x.status === 'active'; });
+    });
+  }
+
   function openNew() {
     chosen = [];
     $('people-search').value = '';
     $('group-name').value = '';
     $('new-wrap').hidden = false;
     $('people-search').focus();
-    var load = people ? Promise.resolve() : api('GET', '/people').then(function (p) {
-      people = p.filter(function (x) { return x.id !== me.id && x.status === 'active'; });
-    });
-    load.then(renderPeople).catch(function (e) { toast(e.message, true); });
+    loadPeople().then(renderPeople).catch(function (e) { toast(e.message, true); });
   }
   function closeNew() { $('new-wrap').hidden = true; }
   function renderPeople() {
@@ -451,11 +532,14 @@
       $('me-title').textContent = me.title || '';
       $('me-avatar').textContent = initials(me.name);
       if (me.color) $('me-avatar').style.background = me.color;
-      return loadConvs();
+      return Promise.all([loadConvs(), loadPeople()]);
     }).then(function () {
       $('app').hidden = false;
+      renderConvs();
+      var to = /^#to=(\d+)$/.exec(location.hash || '');
       var id = parseInt((location.hash || '').slice(1), 10);
-      if (id && convs.some(function (c) { return c.id === id; })) open(id);
+      if (to) openPerson(parseInt(to[1], 10));
+      else if (id && convs.some(function (c) { return c.id === id; })) open(id);
       else if (window.matchMedia('(min-width: 901px)').matches && convs.length) open(convs[0].id);
     }).catch(function (e) {
       if (e.message !== 'signed out') { $('app').hidden = false; toast(e.message, true); }
