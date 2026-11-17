@@ -578,17 +578,10 @@
   // Template
   // ====================================================================================
   function downloadTemplate() {
-    var csv = '﻿' + [
-      ['Deadline', 'Client', 'Project', 'Task title', 'Task type', 'Brief', 'Assigned to', 'Priority', 'Approver'],
-      ['2026-12-01', 'Halden Audio', 'Aurora headphones launch', 'Unboxing reel', 'Reel', '15s vertical reel that opens on the product turn', '', 'High', ''],
-      ['2026-12-03', 'Saffron & Sage', 'Winter menu campaign', 'Menu carousel', 'Carousel', '5 slides, one dish per slide', '', 'Medium', ''],
-      ['2026-12-05', 'Northpeak Outdoors', 'Trail Series', 'Behind the scenes', 'Story', 'Quick cuts from the ridge shoot', '', '', ''],
-    ].map(function (r) { return r.map(function (c) { return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'content-calendar-template.csv';
+    a.href = '/templates/content-calendar.xlsx';
+    a.download = 'content-calendar.xlsx';
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
 
   // ====================================================================================
