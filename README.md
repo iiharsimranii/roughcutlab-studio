@@ -144,3 +144,19 @@ reminders when nobody is online, set `CRON_KEY` to a long random string and add 
 (every 30 minutes) that fetches `https://YOUR-DOMAIN/api/cron/reminders?key=THE-KEY`.
 
 Heads-up: `RESET_WORKSPACE` wipes all data when its value changes, except in demo mode.
+
+## @mentions
+
+Type `@` in the Messages box or in a task comment box and pick a person (↑ ↓, Enter or Tab to
+choose, Esc to close). The person gets a notification and pop-up, even in a busy channel such as
+Everyone:
+
+- In messages: "Kabir mentioned you in Everyone: …". It replaces the normal message notice, so
+  nobody gets two. Mentions show highlighted in the chat (yours stands out more).
+- In task comments: "Kabir mentioned you in a comment on …". Only people who can see the task
+  are notified; mentioning someone who can't (for example a client on unfinished work) does
+  nothing.
+- A first name works when only one person has it (`@Rohan`); otherwise use the full name.
+  Email-like text (`a@b.com`) is never treated as a mention.
+
+Files: `rcl-mentions.js` (the picker), `api/lib/mentions.php`.

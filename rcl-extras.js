@@ -288,7 +288,7 @@
     note.onclick = function () {
       window.focus();
       if (n.task_id) location.href = '/#/board?task=' + n.task_id;
-      else if (/ sent you a message/.test(n.message)) location.href = '/messages';
+      else if (/ (sent you a message|mentioned you)/.test(n.message)) location.href = '/messages';
       else location.href = '/#/my-work';
       note.close();
     };

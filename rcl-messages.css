@@ -227,3 +227,8 @@
 .msg-picker-empty b { color: var(--text); font-weight: 600; }
 .msg-picker-empty a { color: var(--accent); font-weight: 500; margin-top: 4px; }
 .msg-avatar.task { background: var(--accent-soft); color: var(--accent); border-radius: 11px; }
+
+/* ---------- @mentions in messages ---------- */
+.msg-mention { font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 0 4px; white-space: nowrap; }
+.msg-mention.me { background: rgba(255, 90, 54, .28); }
+.msg-row.mine .msg-mention { color: #fff; background: rgba(255, 255, 255, .25); }

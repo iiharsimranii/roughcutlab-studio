@@ -168,10 +168,22 @@ route('POST', '/messages/conversations/:id', function ($p) {
   run('UPDATE conversation_members SET last_read_id = ? WHERE conversation_id = ? AND user_id = ?', $id, $c['id'], $me['id']);
   // One notification per burst: only people who had read everything before this message.
   // The "Everyone" channel shows an unread badge instead, so it never floods the bell.
+  // @mentions always notify (even in Everyone, and even mid-conversation), and replace the
+  // general notice for that person.
+  $snippet = mb_substr(preg_replace('/\s+/', ' ', $text), 0, 90);
+  $chatName = conversation_out($c, $me)['name'];
+  $members = array_map('intval', array_column(all('SELECT user_id FROM conversation_members WHERE conversation_id = ?', $c['id']), 'user_id'));
+  if ($c['kind'] === 'team') $members = array_map('intval', array_column(all("SELECT id FROM users WHERE status = 'active'"), 'id'));
+  $mentioned = array_values(array_intersect(mentioned_ids($text, (int) $me['id']), $members));
+  foreach ($mentioned as $uid) {
+    $u = get_user($uid);
+    $in = $c['kind'] === 'direct' ? '' : " in $chatName";
+    if ($u && can_message($u)) notify($uid, null, "{$me['name']} mentioned you$in: \"$snippet\"", $me['id']);
+  }
   if ($c['kind'] !== 'team') {
-    $snippet = mb_substr(preg_replace('/\s+/', ' ', $text), 0, 90);
-    $where = $c['kind'] === 'group' ? ' in ' . (conversation_out($c, $me)['name']) : '';
+    $where = $c['kind'] === 'group' ? ' in ' . $chatName : '';
     foreach (all('SELECT user_id FROM conversation_members WHERE conversation_id = ? AND user_id != ? AND last_read_id >= ?', $c['id'], $me['id'], $prevLast) as $r) {
+      if (in_array((int) $r['user_id'], $mentioned, true)) continue;
       notify($r['user_id'], null, "{$me['name']} sent you a message$where: \"$snippet\"", $me['id']);
     }
   }

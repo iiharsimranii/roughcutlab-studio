@@ -412,3 +412,17 @@ input[data-rcl-pw] { padding-right: 42px !important; }
 .rcl-review-row:hover .rcl-review-del, .rcl-review-del:focus-visible { opacity: 1; }
 .rcl-review-del:hover { background: var(--hover); color: #ff3b30; }
 @media (hover: none) { .rcl-review-del { opacity: .6; } }
+
+/* ---------- @mention picker ---------- */
+.rcl-mention-pop {
+  position: fixed; z-index: 2100; width: 280px; max-height: 280px; overflow-y: auto; padding: 6px;
+  background: var(--chrome); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  border-radius: 14px; box-shadow: var(--shadow-pop); color: var(--text); font-family: var(--font-ui);
+}
+:root:not([data-theme=dark]) .rcl-mention-pop { background: rgba(255, 255, 255, .94); }
+.rcl-mention-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 10px; cursor: pointer; }
+.rcl-mention-row.on { background: var(--hover); }
+.rcl-mention-av { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 600; }
+.rcl-mention-mid { display: flex; flex-direction: column; min-width: 0; }
+.rcl-mention-mid b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rcl-mention-mid span { color: var(--muted); font-size: .85em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -219,19 +219,43 @@
   }
   function scrollDown() { var s = $('scroll'); s.scrollTop = s.scrollHeight; }
 
-  // Message text with RCL-12 turned into links (only for tasks this reader can see).
+  // Message text with RCL-12 turned into links (only for tasks this reader can see) and
+  // @Name highlighted when it matches a person (full name, or a first name only one person has).
+  function mentionNames() {
+    var list = (people || []).concat(me ? [me] : []).filter(function (p) { return p && p.name; });
+    var firsts = {};
+    list.forEach(function (p) { var f = p.name.split(' ')[0].toLowerCase(); firsts[f] = (firsts[f] || 0) + 1; });
+    var names = [];
+    list.forEach(function (p) {
+      names.push({ text: p.name, id: p.id });
+      var f = p.name.split(' ')[0];
+      if (firsts[f.toLowerCase()] === 1 && f !== p.name) names.push({ text: f, id: p.id });
+    });
+    return names.sort(function (a, b) { return b.text.length - a.text.length; });
+  }
+  function esc(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
   function richText(body, node) {
-    var re = /\bRCL-(\d{1,7})\b/gi, i = 0, m;
+    var names = mentionNames();
+    var alt = names.map(function (n) { return esc(n.text); }).join('|');
+    var re = new RegExp((alt ? '(?<![\\w@])@(' + alt + ')(?![\\w])|' : '') + '\\bRCL-(\\d{1,7})\\b', 'giu');
+    var i = 0, m;
     while ((m = re.exec(body))) {
       if (m.index > i) node.appendChild(document.createTextNode(body.slice(i, m.index)));
-      var t = tasks[m[1]];
-      if (t) {
-        var a = el('a', 'msg-ref', 'RCL-' + t.id);
-        a.href = '/#/board?task=' + t.id;
-        a.title = t.title;
-        node.appendChild(a);
+      if (alt && m[1] !== undefined) {
+        var hit = names.find(function (n) { return n.text.toLowerCase() === m[1].toLowerCase(); });
+        node.appendChild(el('span', 'msg-mention' + (hit && me && hit.id === me.id ? ' me' : ''), m[0]));
       } else {
-        node.appendChild(el('span', 'msg-ref-plain', m[0]));
+        var id = alt ? m[2] : m[1];
+        var t = tasks[id];
+        if (t) {
+          var a = el('a', 'msg-ref', 'RCL-' + t.id);
+          a.href = '/#/board?task=' + t.id;
+          a.title = t.title;
+          node.appendChild(a);
+        } else {
+          node.appendChild(el('span', 'msg-ref-plain', m[0]));
+        }
       }
       i = re.lastIndex;
     }

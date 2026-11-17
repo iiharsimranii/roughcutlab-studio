@@ -841,9 +841,16 @@ route('POST', '/tasks/:id/comments', function ($p) {
   $text = str(body()['body'] ?? '', 4000);
   if (!$text) bad('Write a comment first.');
   $na = next_action($task, $steps, current_submission($task['id']))['user_id'];
-  tx(function () use ($task, $me, $text, $na) {
+  // @mentions: people who can see this task are told they were mentioned (instead of the
+  // general "commented" notice, so nobody gets two).
+  $mentioned = array_values(array_filter(mentioned_ids($text, (int) $me['id']), function ($uid) use ($task, $steps) {
+    $u = get_user($uid);
+    return $u && view_level($u, $task, $steps) === 'full';
+  }));
+  tx(function () use ($task, $me, $text, $na, $mentioned) {
     run('INSERT INTO comments (task_id, author_id, body, created_at) VALUES (?,?,?,?)', $task['id'], $me['id'], $text, now());
-    foreach (array_unique(array_filter([$task['creator_id'], $task['assignee_id'], $na])) as $id) notify($id, $task['id'], "{$me['name']} commented on \"{$task['title']}\"", $me['id']);
+    foreach ($mentioned as $id) notify($id, $task['id'], "{$me['name']} mentioned you in a comment on \"{$task['title']}\"", $me['id']);
+    foreach (array_diff(array_unique(array_filter([$task['creator_id'], $task['assignee_id'], $na])), $mentioned) as $id) notify($id, $task['id'], "{$me['name']} commented on \"{$task['title']}\"", $me['id']);
     touch_task($task['id']);
   });
   flush_changes();
@@ -1231,6 +1238,7 @@ route('POST', '/admin/demo/remove', function () {
 });
 
 require __DIR__ . '/lib/notes.php';
+require __DIR__ . '/lib/mentions.php';
 require __DIR__ . '/lib/messages.php';
 require __DIR__ . '/lib/review_notes.php';
 require __DIR__ . '/lib/reminders.php';
