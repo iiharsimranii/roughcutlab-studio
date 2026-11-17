@@ -183,9 +183,19 @@ body { -webkit-font-smoothing: antialiased; }
 .list-row:hover { background: var(--hover) !important; }
 
 /* ---------- floating chrome: glass ---------- */
-.modal, .tour-card, .pop, .panel, .toast {
+/* Blur only on see-through chrome. Solid surfaces (task panel, dialogs) must not use
+   backdrop-filter: in Chrome it makes animating board cards paint on top of the panel. */
+.pop, .toast {
   -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
 }
+.panel, .modal, .tour-card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* Opening or closing a task redraws the board; the original staggered card entrance then
+   replays on every card (half a second). Cards appear straight away instead, and the task
+   panel slides in faster. */
+.card { animation: none !important; }
+.panel { animation-duration: .24s !important; }
+.scrim { animation-duration: .18s !important; }
 .modal, .tour-card {
   background: var(--surface) !important;
   border-radius: 22px !important;
