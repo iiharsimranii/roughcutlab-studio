@@ -175,6 +175,21 @@ function import_plan(array $me, array $rows, array $opts): array {
     elseif (in_array('delivery.record', $users[(int) $me['id']]['permissions'] ?? [], true)) $delivery = $users[(int) $me['id']];
     else $err[] = 'Choose a delivery owner (hands the work to the client)';
 
+    // ----- final recipient and starting stage -----
+    $recipient = null;
+    $recipientText = str($row['recipient'] ?? '', 120);
+    if ($recipientText !== '') {
+      $recipient = imp_find_person($recipientText, array_values(array_filter($users, fn ($u) => !$projectId || has_project_access($u, $projectId))));
+      if (!$recipient) $err[] = "Recipient \"$recipientText\" not found, or has no access to this project";
+    }
+    $stageText = preg_replace('/[^a-z0-9]/', '', mb_strtolower(str($row['stage'] ?? '', 40)));
+    $stageMap = ['backlog' => 'backlog', 'planned' => 'planned', 'inprogress' => 'in_progress', 'doing' => 'in_progress', 'todo' => 'planned'];
+    $startStage = null;
+    if ($stageText !== '') {
+      if (isset($stageMap[$stageText])) $startStage = $stageMap[$stageText];
+      else $warn[] = 'Stage "' . str($row['stage'], 40) . '" not recognised, using the default';
+    }
+
     // ----- priority, project access, duplicates -----
     $pw = null;
     $priority = imp_priority((string) ($row['priority'] ?? ''), $pw);
@@ -200,6 +215,8 @@ function import_plan(array $me, array $rows, array $opts): array {
       'assignee' => $assignee ? ['id' => (int) $assignee['id'], 'name' => $assignee['name'], 'auto' => $auto] : null,
       'approver' => $approver ? ['id' => (int) $approver['id'], 'name' => $approver['name']] : null,
       'delivery' => $delivery ? ['id' => (int) $delivery['id'], 'name' => $delivery['name']] : null,
+      'recipient' => $recipient ? ['id' => (int) $recipient['id'], 'name' => $recipient['name']] : null,
+      'stage' => $startStage,
       '_ids' => ['client' => $client['id'] ?? 0, 'project' => $projectId],
     ];
   }
@@ -260,11 +277,13 @@ route('POST', '/import/tasks', function () {
       $assignee = check_person($p['assignee']['id'] ?? null, $pid, 'Assignee', 'assets.submit');
       $delivery = check_person($p['delivery']['id'] ?? null, $pid, 'Delivery owner', 'delivery.record');
       $steps = $p['approver'] ? check_steps([['approver_id' => $p['approver']['id'], 'label' => (get_user($p['approver']['id'])['title'] ?: 'Approval')]], $pid) : [];
-      $stage = $assignee ? 'planned' : 'backlog';
+      $recipient = check_person($p['recipient']['id'] ?? null, $pid, 'Recipient');
+      $stage = $p['stage'] ?? ($assignee ? 'planned' : 'backlog');
+      if ($stage !== 'backlog' && !$assignee) $stage = 'backlog';
       $t = now();
       $taskId = run('INSERT INTO tasks (title, project_id, brief, priority, stage, creator_id, assignee_id, delivery_owner_id, recipient_id, due_date, sort_order, created_at, updated_at)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', $p['title'], $pid, $p['brief'], $p['priority'], $stage, $me['id'], $assignee['id'] ?? null,
-        $delivery['id'] ?? null, null, $p['due'] ?: null, now_ms() + count($created), $t, $t)['id'];
+        $delivery['id'] ?? null, $recipient['id'] ?? null, $p['due'] ?: null, now_ms() + count($created), $t, $t)['id'];
       write_steps($taskId, $steps);
       log_activity($taskId, $me['id'], 'created', 'Created from a content calendar import' . ($assignee ? ($p['assignee']['auto'] ? " and allotted to {$assignee['name']}" : " and assigned {$assignee['name']}") : ''));
       if ($steps) log_activity($taskId, $me['id'], 'steps', 'Set approval steps: ' . describe_steps($steps));

@@ -189,7 +189,7 @@
   // ====================================================================================
   var TARGETS = [
     ['title', 'Task title'], ['due', 'Deadline'], ['client', 'Client'], ['project', 'Project'], ['brief', 'Brief'],
-    ['assignee', 'Assigned to'], ['priority', 'Priority'], ['approver', 'Approver'], ['delivery', 'Delivery owner'],
+    ['assignee', 'Assigned to'], ['priority', 'Priority'], ['approver', 'Approver'], ['delivery', 'Delivery owner'], ['recipient', 'Final recipient'], ['stage', 'Stage'],
     ['extra', 'Add to the brief'], ['ignore', 'Ignore'],
   ];
   var EXACT = {
@@ -202,11 +202,13 @@
     priority: ['priority', 'urgency'],
     approver: ['approver', 'reviewer', 'approvedby', 'reviewedby', 'signoff', 'approval'],
     delivery: ['deliveryowner', 'handoff', 'accountmanager', 'am', 'deliveredby'],
+    recipient: ['recipient', 'finalrecipient', 'sendto'],
+    stage: ['stage'],
     extra: ['tasktype', 'type', 'format', 'platform', 'channel', 'contenttype', 'pillar', 'category', 'day', 'week', 'theme', 'cta', 'hashtags'],
     ignore: ['sno', 'sr', 'srno', 'slno', 'no', 'id', 'serial', 'status', 'index', ''],
   };
   var CONTAINS = [['title', ['title']], ['due', ['deadline', 'duedate', 'due', 'publish', 'golive']], ['client', ['client', 'brand']], ['project', ['project', 'campaign']],
-    ['brief', ['brief', 'description']], ['assignee', ['assign', 'allot', 'allocat']], ['priority', ['priorit']], ['approver', ['approv', 'review']], ['delivery', ['deliveryowner', 'handoff']]];
+    ['brief', ['brief', 'description']], ['assignee', ['assign', 'allot', 'allocat']], ['priority', ['priorit']], ['approver', ['approv', 'review']], ['delivery', ['deliveryowner', 'handoff']], ['recipient', ['recipient']]];
 
   function normHeader(h) { return String(h || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
 
@@ -224,7 +226,7 @@
       if (n === 'task' || n === 'tasks') out[i] = hasTitle ? 'extra' : 'title';
     });
     // Only one column can be the title / deadline / client: keep the first, send others to the brief.
-    ['title', 'due', 'client', 'project', 'assignee', 'priority', 'approver', 'delivery'].forEach(function (t) {
+    ['title', 'due', 'client', 'project', 'assignee', 'priority', 'approver', 'delivery', 'recipient', 'stage'].forEach(function (t) {
       var seen = false;
       out.forEach(function (x, i) { if (x === t) { if (seen) out[i] = 'extra'; seen = true; } });
     });
@@ -361,7 +363,7 @@
       sel.onchange = function () {
         S.targets[c] = sel.value;
         // Only one column can be each of these; the previous one goes to the brief.
-        if (['title', 'due', 'client', 'project', 'assignee', 'priority', 'approver', 'delivery'].indexOf(sel.value) !== -1) {
+        if (['title', 'due', 'client', 'project', 'assignee', 'priority', 'approver', 'delivery', 'recipient', 'stage'].indexOf(sel.value) !== -1) {
           S.targets.forEach(function (t, i) { if (i !== c && t === sel.value) S.targets[i] = 'extra'; });
         }
         renderMap(); queuePreview();
