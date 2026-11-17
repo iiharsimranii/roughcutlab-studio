@@ -1,0 +1,5 @@
+# Real settings (passwords, keys) stay on the server, never in git.
+api/config.php
+data/
+*.db
+.DS_Store
