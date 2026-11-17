@@ -18,3 +18,15 @@ The Rough Cut Lab studio app (task board, reviews, approvals, team).
 - Copy `api/config.sample.php` to `api/config.php` and fill in PUBLIC_URL, DATABASE_PATH (outside public_html), and EMAIL_FROM.
 - Set RESET_WORKSPACE to a phrase you choose, open the site, and use that phrase on the setup screen to create the first administrator. Afterwards you can leave it or empty it, but setting it to a DIFFERENT phrase later wipes all data.
 - Google sign-in redirect URI: `https://<your domain>/api/auth/google/callback`
+
+## Look and extras
+
+- `rcl-glass.css`: the iOS-style frosted-glass look (light and dark). It loads after the main stylesheet. Delete its line in `index.html` to go back to the plain look.
+- `rcl-extras.js`: the show/hide eye on every password field.
+- When you change either file, bump the `?v=` number in `index.html` so browsers fetch the new copy.
+
+## Forgot password
+
+- On the live site, reset emails go out through EMAIL_FROM (cPanel mail) or SMTP.
+- On this Mac, emails are not sent. They are saved in `../studio-data/outbox/`, and the reset link is printed in the server's Terminal tab. Open that link to choose a new password.
+- Admins can also set a new password for anyone from Settings → People.

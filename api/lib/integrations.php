@@ -133,6 +133,17 @@ function send_approved(string $to, string $name): array {
 
 function send_email(string $to, string $subject, string $text, string $html): array {
   if (!email_enabled()) return ['status' => 'not_configured'];
+  // Local testing: write the email to a folder and print its links to the server log
+  // instead of sending it.
+  $outbox = cfg('EMAIL_OUTBOX');
+  if ($outbox !== '') {
+    if (!is_dir($outbox)) @mkdir($outbox, 0750, true);
+    $file = rtrim($outbox, '/') . '/' . gmdate('Ymd-His') . '-' . preg_replace('/[^a-z0-9]+/i', '-', $to) . '.txt';
+    @file_put_contents($file, "To: $to\nSubject: $subject\n\n$text\n");
+    preg_match_all('#https?://\S+#', $text, $links);
+    error_log("[email to $to] $subject" . ($links[0] ? ' → ' . implode(' ', $links[0]) : ''));
+    return ['status' => 'sent'];
+  }
   $from = cfg('EMAIL_FROM');
   $fromAddr = preg_match('/<([^>]+)>/', $from, $m) ? $m[1] : trim($from);
   $boundary = 'b' . bin2hex(random_bytes(8));
