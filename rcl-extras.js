@@ -72,7 +72,8 @@
 (function () {
   var NOTES = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.8h5.5L13 5.3v8.9H4z"/><path d="M9.3 1.8v3.6H13M6.2 8.3h4.6M6.2 10.8h3.2"/></svg>';
   var MSGS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/></svg>';
-  var unread = 0;
+  var IMPORT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.8 7L8 10.2 11.2 7M2.5 12.5h11"/></svg>';
+  var unread = 0, canImport = false;
 
   function link(cls, href, icon, label) {
     var a = document.createElement('a');
@@ -87,7 +88,12 @@
     if (saved && !saved.parentNode.querySelector('.rcl-notes-link')) {
       var notes = link('rcl-notes-link', '/notes', NOTES, 'Notes');
       saved.insertAdjacentElement('afterend', notes);
-      notes.insertAdjacentElement('afterend', link('rcl-messages-link', '/messages', MSGS, 'Messages'));
+      var msgs = link('rcl-messages-link', '/messages', MSGS, 'Messages');
+      notes.insertAdjacentElement('afterend', msgs);
+      if (canImport) msgs.insertAdjacentElement('afterend', link('rcl-import-link', '/import', IMPORT, 'Import'));
+    } else if (saved && canImport && !saved.parentNode.querySelector('.rcl-import-link')) {
+      var m = saved.parentNode.querySelector('.rcl-messages-link');
+      if (m) m.insertAdjacentElement('afterend', link('rcl-import-link', '/import', IMPORT, 'Import'));
     }
     badge();
   }
@@ -114,6 +120,10 @@
     var onStudio = location.pathname === '/' || location.pathname === '/index.html';
     if (onStudio) new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
     add();
+    // The Import link is only for people who may create tasks.
+    fetch('/api/auth/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.user && (j.user.permissions || []).indexOf('tasks.create') !== -1) { canImport = true; add(); document.querySelectorAll('.rcl-import-link[hidden]').forEach(function (a) { a.hidden = false; }); }
+    }).catch(function () {});
     poll();
     setInterval(poll, 10000);
     document.addEventListener('visibilitychange', poll);

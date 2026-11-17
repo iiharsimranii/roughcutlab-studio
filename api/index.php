@@ -1242,6 +1242,7 @@ require __DIR__ . '/lib/mentions.php';
 require __DIR__ . '/lib/messages.php';
 require __DIR__ . '/lib/review_notes.php';
 require __DIR__ . '/lib/reminders.php';
+require __DIR__ . '/lib/import.php';
 
 // ---------- dispatch ----------
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';

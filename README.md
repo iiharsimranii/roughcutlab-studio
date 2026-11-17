@@ -160,3 +160,29 @@ Everyone:
   Email-like text (`a@b.com`) is never treated as a mention.
 
 Files: `rcl-mentions.js` (the picker), `api/lib/mentions.php`.
+
+## Import a content calendar
+
+**Import** in the sidebar (shown to people who can create tasks) turns an Excel or CSV content
+calendar into tasks:
+
+1. Drop in an `.xlsx` or `.csv` file (or paste rows copied from Excel). It is read in your
+   browser; nothing is uploaded until you click Import. A template can be downloaded on the page.
+2. **Match your columns.** Headings like Deadline / Due / Post date, Client / Brand, Project /
+   Campaign, Task title, Brief, Assigned to, Priority and Approver are recognised automatically.
+   "Task" next to a separate "Task title" (for example Reel, Carousel) and any other columns
+   (Platform, Format...) are added to the task's brief. Fix any guess in the dropdowns. Merged
+   cells are filled in; "Blank cells repeat the row above" handles dates/clients left blank.
+3. **Handing out the work.** Rows with no assignee are allotted automatically to the person with
+   the fewest open tasks (counting what has already been allotted in this import), so the work is
+   spread evenly. Pick who can receive work, a default approver and the delivery owner. A name in
+   the sheet ("Rohan") is matched to a person.
+4. **Check, then import.** Every row is previewed with problems flagged (unknown client, no
+   title, a date that can't be read, a person who can't be assigned work...) and rows that already
+   exist are skipped. Problem rows are left out; fix them in the sheet and upload again.
+5. Each person receives one notification for the whole batch ("assigned you 3 new tasks").
+
+Administrators can also tick "Create clients and projects that don't exist yet". Up to 500 rows
+at a time. `.xls` and Numbers files need to be saved as `.xlsx` or CSV first.
+
+Files: `import.html`, `rcl-import.js`, `rcl-import.css`, `api/lib/import.php`.

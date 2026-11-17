@@ -14,6 +14,8 @@ Options -Indexes
   RewriteRule ^notes/?$ notes.html [L]
   # The Messages page.
   RewriteRule ^messages/?$ messages.html [L]
+  # The content calendar import page.
+  RewriteRule ^import/?$ import.html [L]
 </IfModule>
 
 # Built files have hashed names, so they can be cached for a long time.
@@ -21,7 +23,7 @@ Options -Indexes
   <FilesMatch "\.(js|css|woff2?)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "(index|notes|messages)\.html$">
+  <FilesMatch "(index|notes|messages|import)\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   Header always set X-Content-Type-Options "nosniff"
