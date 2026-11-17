@@ -45,6 +45,10 @@
       var visible = r.width > 0 && r.height > 0 && getComputedStyle(p.input).visibility !== 'hidden';
       p.btn.style.display = visible ? 'grid' : 'none';
       if (!visible) continue;
+      // Fade in and out together with the field (pages animate in).
+      var o = 1;
+      for (var el = p.input; el && el !== document.body; el = el.parentElement) o *= parseFloat(getComputedStyle(el).opacity) || 0;
+      p.btn.style.opacity = String(o);
       p.btn.style.left = (r.right - 38) + 'px';
       p.btn.style.top = (r.top + r.height / 2 - 16) + 'px';
       // Keep the button inside the same stacking layer as a modal on top of it.

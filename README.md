@@ -21,7 +21,7 @@ The Rough Cut Lab studio app (task board, reviews, approvals, team).
 
 ## Look and extras
 
-- `rcl-glass.css`: the iOS-style frosted-glass look (light and dark). It loads after the main stylesheet. Delete its line in `index.html` to go back to the plain look.
+- `rcl-glass.css`: the iOS-style look (light and dark): solid, readable content surfaces with frosted glass only on the sidebar, menus and sheets. It loads after the main stylesheet. Delete its line in `index.html` to go back to the plain look.
 - `rcl-extras.js`: the show/hide eye on every password field.
 - When you change either file, bump the `?v=` number in `index.html` so browsers fetch the new copy.
 
