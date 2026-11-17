@@ -119,5 +119,47 @@ function seed_demo(): void {
       'brief' => 'Window vinyls for the flagship store. Measurements to follow.']);
     $task(['title' => 'Trail Series ep. 4 assembly', 'project' => $pTrail, 'priority' => 'medium', 'stage' => 'planned', 'creator' => $aanya, 'assignee' => $rohan, 'delivery' => $kabir,
       'due' => $date(13), 'steps' => [['Creative Head', $aanya]], 'createdDays' => -1]);
+
+    // Sample notes. Kabir's kickoff notes are shared with the team; the rest are private.
+    $note = fn ($by, $title, $body, $opts = []) => run('INSERT INTO notes (user_id, task_id, title, body, shared, pinned, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)',
+      $by, $opts['task'] ?? null, $title, $body, !empty($opts['shared']) ? 1 : 0, !empty($opts['pinned']) ? 1 : 0, $at($opts['days'] ?? -1), $at($opts['days'] ?? -1));
+    $note($kabir, 'Halden Audio kickoff', "Attendees: Nisha (Halden), Aanya, Kabir\n\n- Launch date: end of month\n- Hero film is locked, cut-downs needed for paid social (RCL-$t1)\n- Spec sheet for retail buyers (RCL-$t5)\n- Nisha signs off everything client-side\n\nNext call: Thursday 11:00", ['task' => $t1, 'shared' => true, 'pinned' => true, 'days' => -6]);
+    $note($aanya, 'Feedback style guide', "When requesting changes:\n1. Say what is wrong, then what good looks like\n2. One change per line\n3. Time-code video notes (00:12 - hold longer)\n4. Mark nice-to-haves as optional", ['shared' => true, 'days' => -9]);
+    $note($rohan, 'Ep. 3 edit notes', "Ridge crossing: hold the silence before the summit, about 4 seconds.\nTemp music from 06:40.\nAsk Aanya about the drone shot.", ['task' => $t2, 'days' => -2]);
+    $note($meera, 'Poster type sizes', "Headline 220pt\nSubhead 64pt\nBody 24pt\nPrinter needs 3mm bleed.", ['task' => $t3, 'days' => -1.5]);
+
+    // Sample messages: the Everyone channel, private chats and a group. Linked tasks (RCL-n)
+    // show as cards. Some are left unread so the badges show.
+    $conv = fn ($kind, $name, $by, $members) => (function () use ($kind, $name, $by, $members, $at) {
+      $id = run('INSERT INTO conversations (kind, name, created_by, created_at) VALUES (?,?,?,?)', $kind, $name, $by, $at(-7))['id'];
+      foreach ($members as $m) run('INSERT INTO conversation_members (conversation_id, user_id) VALUES (?,?)', $id, $m);
+      return $id;
+    })();
+    $say = function ($convId, $by, $text, $days) use ($at) {
+      $when = $at($days);
+      $id = run('INSERT INTO messages (conversation_id, user_id, body, created_at) VALUES (?,?,?,?)', $convId, $by, $text, $when)['id'];
+      run('UPDATE conversations SET last_message_at = ? WHERE id = ?', $when, $convId);
+      run('UPDATE conversation_members SET last_read_id = ? WHERE conversation_id = ? AND user_id = ?', $id, $convId, $by);
+      return $id;
+    };
+    $team = $conv('team', 'Everyone', null, [$aanya, $rohan, $meera, $kabir, $nisha]);
+    $say($team, $kabir, "Morning all! Halden Audio launch is end of month. RCL-$t1 and RCL-$t5 are the priorities this week.", -2);
+    $say($team, $aanya, 'Thanks Kabir. Reviews from me by end of day tomorrow.', -1.95);
+    $last = $say($team, $meera, "Posters for Saffron & Sage are moving, I'm blocked on final copy (RCL-$t3).", -0.4);
+    foreach ([$rohan, $nisha] as $u) run('UPDATE conversation_members SET last_read_id = ? WHERE conversation_id = ? AND user_id = ?', $last, $team, $u);
+
+    $dm = $conv('direct', '', $kabir, [$kabir, $aanya]);
+    $say($dm, $kabir, "Nisha asked if the 6s cut can open on the product turn. Can you look at RCL-$t1 today?", -0.3);
+    $say($dm, $kabir, 'If it is approved by 4pm we can deliver tomorrow.', -0.29);
+
+    $dm2 = $conv('direct', '', $rohan, [$rohan, $aanya]);
+    $say($dm2, $rohan, "Uploaded v1 of RCL-$t2. Temp music only for now.", -1.5);
+    $last = $say($dm2, $aanya, 'Watching it tonight. The summit hold sounds right.', -1.4);
+    run('UPDATE conversation_members SET last_read_id = ? WHERE conversation_id = ? AND user_id = ?', $last, $dm2, $rohan);
+
+    $grp = $conv('group', 'Aurora launch', $kabir, [$kabir, $aanya, $meera, $rohan]);
+    $say($grp, $kabir, "Group for the Aurora launch. Deliverables: RCL-$t1, RCL-$t5, RCL-$t6.", -3);
+    $say($grp, $meera, "Spec sheet RCL-$t5 is approved and ready to go.", -0.6);
+    $say($grp, $rohan, 'Cut-downs v2 are in review now.', -0.5);
   });
 }

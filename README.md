@@ -76,3 +76,26 @@ table is created automatically on first use).
 - Delete your own messages with the × next to them. Enter sends, Shift+Enter adds a new line.
 
 Files: `messages.html`, `rcl-messages.js`, `rcl-messages.css`, `api/lib/messages.php`.
+
+## Demo copy (to try everything)
+
+```
+./start-demo.sh
+```
+
+Opens a separate demo studio at **http://127.0.0.1:8081** with fictional people, clients, tasks,
+notes and messages. Your real studio and its data are not touched. Every demo account uses the
+password `demo-studio-2026`, or just click a person on the sign-in page.
+
+| Person | Role | What to try |
+|---|---|---|
+| Aanya Shah | Creative Head | Approve or request changes, team notes, unread chats |
+| Rohan Mehta | Video Editor | Submit versions, his private edit notes |
+| Meera Kapoor | Graphic Designer | A blocked task, poster notes |
+| Kabir Sethi | Account Manager | Create and assign tasks, second approval step, deliveries |
+| Nisha Rao | Marketing Recipient (client) | Only sees delivered Halden Audio work |
+| Studio Admin | Administrator | Settings, people, roles |
+
+Use 127.0.0.1 (not localhost) for the demo: browsers share sign-in cookies across ports on the
+same name, so the demo would otherwise sign you out of your real studio. Delete
+`../studio-data/demo.db` to reset the demo.
