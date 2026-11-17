@@ -365,7 +365,8 @@ function body(): array {
   if ($b !== null) return $b;
   $raw = file_get_contents('php://input');
   if ($raw === '' || $raw === false) return $b = [];
-  if (strlen($raw) > 200 * 1024) throw new HttpError(413, 'Request is too large.');
+  $limit = str_contains($_SERVER['REQUEST_URI'] ?? '', '/import/') ? 8 * 1024 * 1024 : 200 * 1024;   // calendar imports carry long briefs
+  if (strlen($raw) > $limit) throw new HttpError(413, 'Request is too large.');
   $d = json_decode($raw, true);
   if (json_last_error() !== JSON_ERROR_NONE) bad('Invalid JSON.');
   return $b = is_array($d) ? $d : [];

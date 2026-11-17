@@ -156,14 +156,19 @@ function import_plan(array $me, array $rows, array $opts): array {
     } else $warn[] = 'No assignee';
 
     // ----- approver and delivery owner -----
-    $approver = null;
-    $approverText = str($row['approver'] ?? '', 120);
+    $approver = null; $approverList = [];
+    $approverText = str($row['approver'] ?? '', 240);
     $approvers = array_values(array_filter($users, fn ($u) => in_array('review.approve', $u['permissions'], true) && ($projectId ? has_project_access($u, $projectId) : true)));
     if ($approverText !== '') {
-      $approver = imp_find_person($approverText, $approvers);
-      if (!$approver) $err[] = "Approver \"$approverText\" not found, or cannot approve";
-    } elseif ($defaultApprover && in_array('review.approve', $defaultApprover['permissions'], true)) $approver = $defaultApprover;
-    if (!$approver && !$approverText) $warn[] = 'No approver, so nothing needs approval';
+      // Several names (separated by ; , & or "and") become approval steps, in order.
+      foreach (preg_split('/\s*(?:;|,|&|\band\b|\n)\s*/i', $approverText, -1, PREG_SPLIT_NO_EMPTY) as $nm) {
+        $found = imp_find_person($nm, $approvers);
+        if (!$found) $err[] = "Approver \"$nm\" not found, or cannot approve";
+        elseif (!in_array((int) $found['id'], array_column($approverList, 'id'), true)) $approverList[] = ['id' => (int) $found['id'], 'name' => $found['name']];
+      }
+      $approver = $approverList[0] ?? null;
+    } elseif ($defaultApprover && in_array('review.approve', $defaultApprover['permissions'], true)) { $approver = $defaultApprover; $approverList = [['id' => (int) $approver['id'], 'name' => $approver['name']]]; }
+    if (!$approverList && !$approverText) $warn[] = 'No approver, so nothing needs approval';
 
     $delivery = null;
     $deliveryText = str($row['delivery'] ?? '', 120);
@@ -214,6 +219,7 @@ function import_plan(array $me, array $rows, array $opts): array {
       'project' => $project ? ['name' => $project['name'], 'new' => $projectIsNew] : null,
       'assignee' => $assignee ? ['id' => (int) $assignee['id'], 'name' => $assignee['name'], 'auto' => $auto] : null,
       'approver' => $approver ? ['id' => (int) $approver['id'], 'name' => $approver['name']] : null,
+      'approvers' => $approverList,
       'delivery' => $delivery ? ['id' => (int) $delivery['id'], 'name' => $delivery['name']] : null,
       'recipient' => $recipient ? ['id' => (int) $recipient['id'], 'name' => $recipient['name']] : null,
       'stage' => $startStage,
@@ -276,7 +282,7 @@ route('POST', '/import/tasks', function () {
       // The same checks as creating a task by hand.
       $assignee = check_person($p['assignee']['id'] ?? null, $pid, 'Assignee', 'assets.submit');
       $delivery = check_person($p['delivery']['id'] ?? null, $pid, 'Delivery owner', 'delivery.record');
-      $steps = $p['approver'] ? check_steps([['approver_id' => $p['approver']['id'], 'label' => (get_user($p['approver']['id'])['title'] ?: 'Approval')]], $pid) : [];
+      $steps = check_steps(array_map(fn ($a) => ['approver_id' => $a['id'], 'label' => (get_user($a['id'])['title'] ?: 'Approval')], $p['approvers'] ?? []), $pid);
       $recipient = check_person($p['recipient']['id'] ?? null, $pid, 'Recipient');
       $stage = $p['stage'] ?? ($assignee ? 'planned' : 'backlog');
       if ($stage !== 'backlog' && !$assignee) $stage = 'backlog';
