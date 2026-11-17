@@ -65,3 +65,93 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+// Rough Cut Lab extras: pop-up notifications on the computer (macOS Notification Center,
+// Windows notifications). Everything the studio already notifies about (assigned to you,
+// waiting for your approval, approved, changes requested, comments, blocked/unblocked,
+// delivered, sign-up requests) also pops up while the studio is open in a tab.
+(function () {
+  if (!('Notification' in window)) return;
+  var POLL_MS = 15000;
+  var ASK_KEY = 'rcl-notif-ask-later';
+  var SHOWN_KEY = 'rcl-notif-shown';
+  var baseline = null;   // newest notification id when this tab started
+  var bar = null;
+
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  function api(path) {
+    return fetch('/api' + path, { credentials: 'same-origin', headers: { 'X-Requested-With': 'rcl-studio' } })
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); });
+  }
+
+  function show(n) {
+    var shown = parseInt(store(SHOWN_KEY) || '0', 10);
+    if (n.id <= shown) return;          // another tab already showed it
+    store(SHOWN_KEY, String(n.id));
+    var note = new Notification('Rough Cut Lab', {
+      body: n.message,
+      icon: '/rcl-icon.png',
+      tag: 'rcl-' + n.id,               // the same notification never appears twice
+    });
+    note.onclick = function () {
+      window.focus();
+      location.hash = n.task_id ? '#/board?task=' + n.task_id : '#/my-work';
+      note.close();
+    };
+  }
+
+  function poll() {
+    api('/changes').then(function (c) {
+      var latest = c.notification || 0;
+      askIfNeeded();
+      if (baseline === null) { baseline = latest; return; }
+      if (latest <= baseline) return;
+      var since = baseline;
+      baseline = latest;
+      if (Notification.permission !== 'granted') return;
+      // While you are looking at the studio, the bell in the sidebar is enough.
+      if (document.visibilityState === 'visible' && document.hasFocus()) return;
+      api('/notifications').then(function (list) {
+        list.filter(function (n) { return n.id > since && !n.read; })
+          .sort(function (a, b) { return a.id - b.id; })
+          .slice(-5)
+          .forEach(show);
+      });
+    }).catch(function (status) {
+      if (status === 401) { baseline = null; hideBar(); }   // signed out
+    });
+  }
+
+  function hideBar() { if (bar) { bar.remove(); bar = null; } }
+
+  function askIfNeeded() {
+    if (Notification.permission !== 'default' || bar) return;
+    var later = parseInt(store(ASK_KEY) || '0', 10);
+    if (Date.now() < later) return;
+    bar = document.createElement('div');
+    bar.className = 'rcl-notif-ask';
+    bar.setAttribute('role', 'dialog');
+    bar.setAttribute('aria-label', 'Turn on notifications');
+    bar.innerHTML =
+      '<img src="/rcl-icon.png" alt="">' +
+      '<div class="rcl-notif-text"><b>Get notified on this computer</b>' +
+      '<span>A pop-up when someone assigns you work, approves it, asks for changes or comments.</span></div>' +
+      '<div class="rcl-notif-actions"><button type="button" class="rcl-later">Not now</button>' +
+      '<button type="button" class="rcl-on">Turn on</button></div>';
+    bar.querySelector('.rcl-on').onclick = function () {
+      Notification.requestPermission().then(function (p) {
+        hideBar();
+        if (p === 'granted') new Notification('Rough Cut Lab', { body: 'Notifications are on. You will get a pop-up when something needs you.', icon: '/rcl-icon.png', tag: 'rcl-welcome' });
+      });
+    };
+    bar.querySelector('.rcl-later').onclick = function () {
+      store(ASK_KEY, String(Date.now() + 7 * 86400000));
+      hideBar();
+    };
+    document.body.appendChild(bar);
+  }
+
+  function start() { poll(); setInterval(poll, POLL_MS); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

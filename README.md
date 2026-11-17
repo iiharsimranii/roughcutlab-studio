@@ -30,3 +30,16 @@ The Rough Cut Lab studio app (task board, reviews, approvals, team).
 - On the live site, reset emails go out through EMAIL_FROM (cPanel mail) or SMTP.
 - On this Mac, emails are not sent. They are saved in `../studio-data/outbox/`, and the reset link is printed in the server's Terminal tab. Open that link to choose a new password.
 - Admins can also set a new password for anyone from Settings → People.
+
+## Pop-up notifications
+
+Everything the studio notifies about (assigned to you, waiting for your approval, approved,
+changes requested, comments, blocked/unblocked, delivered, sign-up requests) also pops up as a
+computer notification, from `rcl-extras.js`:
+
+- After signing in, a card asks "Get notified on this computer". Click **Turn on** and allow it.
+- Pop-ups appear while the studio is open in a browser tab (it can be in the background) and
+  you're not looking at it. While you're using the studio, the sidebar bell shows them instead.
+- Clicking a pop-up opens that task.
+- On a Mac, Chrome must also be allowed in System Settings → Notifications → Google Chrome.
+- On the live site this needs https (already set up by .htaccess).
