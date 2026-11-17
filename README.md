@@ -43,3 +43,16 @@ computer notification, from `rcl-extras.js`:
 - Clicking a pop-up opens that task.
 - On a Mac, Chrome must also be allowed in System Settings → Notifications → Google Chrome.
 - On the live site this needs https (already set up by .htaccess).
+
+## Notes
+
+`/notes` (also linked as **Notes** in the sidebar) is a notebook for everyone in the studio:
+
+- Notes are private to their author. Turn on **Share with team** to let everyone read a note
+  (only the author can edit or delete it).
+- Pin important notes to the top, search them, and filter by All / Mine / Shared.
+- Link a note to a task by typing its number (e.g. RCL-12). The link opens the task.
+- Notes save automatically as you type.
+
+Files: `notes.html`, `rcl-notes.js`, `rcl-notes.css`, and `api/lib/notes.php` (the `notes`
+table is created automatically on first use).

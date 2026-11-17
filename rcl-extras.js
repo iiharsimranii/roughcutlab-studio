@@ -66,6 +66,28 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
+// Rough Cut Lab extras: a "Notes" link in the studio sidebar, under Saved. It is a plain
+// link to the separate /notes page, so the studio app itself is not changed.
+(function () {
+  if (location.pathname.indexOf('/notes') === 0) return;   // the Notes page has its own sidebar
+  var ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.8h5.5L13 5.3v8.9H4z"/><path d="M9.3 1.8v3.6H13M6.2 8.3h4.6M6.2 10.8h3.2"/></svg>';
+  function add() {
+    var saved = document.querySelector('.sidebar a.nav-item[href="#/saved"]');
+    if (!saved || saved.parentNode.querySelector('.rcl-notes-link')) return;
+    var a = document.createElement('a');
+    a.className = 'nav-item rcl-notes-link';
+    a.href = '/notes';
+    a.setAttribute('data-tour', 'notes');
+    a.innerHTML = ICON + ' Notes';
+    saved.insertAdjacentElement('afterend', a);
+  }
+  function start() {
+    new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+    add();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
 // Rough Cut Lab extras: pop-up notifications on the computer (macOS Notification Center,
 // Windows notifications). Everything the studio already notifies about (assigned to you,
 // waiting for your approval, approved, changes requested, comments, blocked/unblocked,

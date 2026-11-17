@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Notes · Rough Cut Lab</title>
+    <script>
+      // Same theme and text size as the studio (saved by its Settings page).
+      (function () {
+        var get = function (k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+        var t = get('rcl-theme', 'system');
+        var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var scale = { small: .92, 'default': 1, large: 1.1, xlarge: 1.22 }[get('rcl-text-size', 'default')] || 1;
+        var root = document.documentElement;
+        root.dataset.theme = dark ? 'dark' : 'light';
+        root.dataset.font = get('rcl-font', 'inter');
+        root.style.setProperty('--text-scale', String(scale));
+      })();
+    </script>
+    <link rel="stylesheet" href="/assets/index-rcl1.css">
+    <link rel="stylesheet" href="/rcl-glass.css?v=8">
+    <link rel="stylesheet" href="/rcl-notes.css?v=2">
+    <meta name="theme-color" content="#ff5a36">
+    <script defer src="/rcl-extras.js?v=8"></script>
+    <script defer src="/rcl-notes.js?v=1"></script>
+  </head>
+  <body>
+    <div class="app" id="app" hidden>
+      <aside class="sidebar" aria-label="Studio">
+        <div class="brand">
+          <img src="/rcl-logo.svg" alt="Rough Cut Lab">
+          <span class="workspace-label">Creative production</span>
+        </div>
+        <a class="nav-item" href="/#/my-work"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5l1.6-6h8.8L14 9.5V13H2z"/><path d="M2 9.5h3.5l1 1.5h3l1-1.5H14"/></svg> My Work</a>
+        <a class="nav-item" href="/#/approvals"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Approvals</a>
+        <div class="nav-section">Workspace</div>
+        <a class="nav-item" href="/#/board"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="3.4" height="11" rx="1"/><rect x="6.3" y="2.5" width="3.4" height="7" rx="1"/><rect x="10.6" y="2.5" width="3.4" height="9" rx="1"/></svg> Team Board</a>
+        <a class="nav-item" href="/#/planner"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.8v2.4M10.5 1.8v2.4"/></svg> Weekly Planner</a>
+        <a class="nav-item" href="/#/saved"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5h8v11L8 10.8 4 13.5z"/></svg> Saved</a>
+        <a class="nav-item active" href="/notes" aria-current="page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.8h5.5L13 5.3v8.9H4z"/><path d="M9.3 1.8v3.6H13M6.2 8.3h4.6M6.2 10.8h3.2"/></svg> Notes</a>
+        <div class="sidebar-spacer"></div>
+        <a class="nav-item" href="/#/settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/></svg> Settings</a>
+        <div class="me">
+          <span class="avatar lg" id="me-avatar"></span>
+          <div class="who"><b id="me-name"></b><span id="me-title"></span></div>
+        </div>
+      </aside>
+
+      <main class="main notes-main">
+        <section class="notes-list-pane" aria-label="Your notes">
+          <a class="notes-home" href="/#/my-work">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+            Studio
+          </a>
+          <header class="notes-head">
+            <h1>Notes</h1>
+            <button class="btn primary" id="new-note" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+              New note
+            </button>
+          </header>
+          <div class="notes-tools">
+            <input class="input search notes-search" id="search" type="search" placeholder="Search notes" aria-label="Search notes">
+            <div class="tabs notes-filter" role="tablist" aria-label="Show">
+              <button class="tab on" role="tab" data-filter="all" aria-selected="true">All</button>
+              <button class="tab" role="tab" data-filter="mine" aria-selected="false">Mine</button>
+              <button class="tab" role="tab" data-filter="shared" aria-selected="false">Shared</button>
+            </div>
+          </div>
+          <div class="notes-list" id="list" role="list"></div>
+        </section>
+
+        <section class="notes-editor-pane" id="editor-pane" aria-label="Note">
+          <div class="notes-empty" id="empty">
+            <svg viewBox="0 0 16 16" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.8h5.5L13 5.3v8.9H4z"/><path d="M9.3 1.8v3.6H13M6.2 8.3h4.6M6.2 10.8h3.2"/></svg>
+            <p>Pick a note, or start a new one.</p>
+            <p class="notes-hint">Notes are private to you unless you share them with the team.</p>
+          </div>
+
+          <article class="notes-editor" id="editor" hidden>
+            <div class="notes-toolbar">
+              <button class="icon-btn notes-back" id="back" type="button" aria-label="All notes">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+              </button>
+              <span class="notes-status" id="status" aria-live="polite"></span>
+              <span class="notes-readonly" id="readonly" hidden></span>
+              <div class="notes-actions" id="actions">
+                <button class="btn sm" id="pin" type="button" aria-pressed="false">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h4l-.6 4 2.6 2.5H4L6.6 6z"/><path d="M8 8.5V14"/></svg>
+                  <span>Pin</span>
+                </button>
+                <label class="notes-share">
+                  <span class="notes-switch"><input type="checkbox" id="shared"><i></i></span>
+                  <span class="notes-share-long">Share with team</span><span class="notes-share-short">Share</span>
+                </label>
+                <button class="btn sm danger" id="delete" type="button">Delete</button>
+              </div>
+            </div>
+
+            <input class="notes-title" id="title" placeholder="Title" aria-label="Title" maxlength="200">
+            <div class="notes-meta">
+              <span id="dates"></span>
+              <span class="notes-task" id="task-wrap">
+                <a id="task-link" href="#" hidden></a>
+                <button class="notes-task-x" id="task-x" type="button" aria-label="Unlink task" hidden>×</button>
+                <input id="task-input" placeholder="Link a task, e.g. RCL-12" aria-label="Link a task">
+              </span>
+            </div>
+            <textarea class="notes-body" id="body" placeholder="Start writing…" aria-label="Note"></textarea>
+          </article>
+        </section>
+      </main>
+    </div>
+    <div class="toast-wrap" id="toast-wrap" aria-live="assertive"></div>
+  </body>
+</html>

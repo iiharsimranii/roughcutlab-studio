@@ -1227,6 +1227,8 @@ route('POST', '/admin/demo/remove', function () {
   json_out(['ok' => true]);
 });
 
+require __DIR__ . '/lib/notes.php';
+
 // ---------- dispatch ----------
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
