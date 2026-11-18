@@ -364,3 +364,31 @@
   function start() { poll(); setInterval(poll, POLL_MS); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+// Rough Cut Labs extras: a Sign out button next to your name on the add-on pages
+// (Overview, Notes, Messages, Import). The studio itself already has one.
+(function () {
+  var onStudio = location.pathname === '/' || location.pathname === '/index.html';
+  if (onStudio) return;
+  var ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5H3v11h3M10.5 5L13.5 8l-3 3M13.5 8H6"/></svg>';
+  function add() {
+    document.querySelectorAll('.sidebar .me').forEach(function (me) {
+      if (me.querySelector('.icon-btn')) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'icon-btn rcl-signout';
+      b.title = 'Sign out';
+      b.setAttribute('aria-label', 'Sign out');
+      b.setAttribute('data-rcl-icon', 'logout');
+      b.innerHTML = ICON;
+      b.addEventListener('click', function () {
+        b.disabled = true;
+        fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { 'X-Requested-With': 'rcl-studio' } })
+          .catch(function () {})
+          .then(function () { location.href = '/'; });
+      });
+      me.appendChild(b);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
