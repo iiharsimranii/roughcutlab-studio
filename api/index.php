@@ -6,7 +6,8 @@ if (PHP_VERSION_ID < 80100) {
   header('Content-Type: application/json');
   exit(json_encode(['error' => 'This app needs PHP 8.1 or newer. Choose it in cPanel → MultiPHP Manager.']));
 }
-if (!in_array('sqlite', PDO::getAvailableDrivers(), true)) {
+$TURSO = (getenv('TURSO_DATABASE_URL') ?: '') !== '';
+if (!$TURSO && !in_array('sqlite', PDO::getAvailableDrivers(), true)) {
   http_response_code(500);
   header('Content-Type: application/json');
   exit(json_encode(['error' => 'The PHP "pdo_sqlite" extension is not enabled. Turn it on in cPanel → Select PHP Version → Extensions.']));
@@ -15,7 +16,7 @@ if (!in_array('sqlite', PDO::getAvailableDrivers(), true)) {
 // On a real server the app only runs once api/config.php exists, so it never starts in
 // demo mode or with a database inside the web folder by accident. (Local development
 // and tests pass settings as environment variables instead.)
-if (!is_file(__DIR__ . '/config.php') && getenv('DATABASE_PATH') === false && PHP_SAPI !== 'cli-server') {
+if (!is_file(__DIR__ . '/config.php') && getenv('DATABASE_PATH') === false && !$TURSO && PHP_SAPI !== 'cli-server') {
   http_response_code(503);
   header('Content-Type: application/json');
   exit(json_encode(['error' => 'The studio is not set up yet: upload api/config.php (copy of config.sample.php).']));
@@ -1310,6 +1311,8 @@ require __DIR__ . '/lib/overview.php';
 // ---------- dispatch ----------
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+// On Vercel every /api/... request is routed to this file with the original path in ?__p=.
+if (isset($_GET['__p'])) { $path = '/api' . (string) $_GET['__p']; unset($_GET['__p']); }
 $path = preg_replace('#^.*?/api(?=/|$)#', '', rawurldecode($path)) ?: '/';
 $path = rtrim($path, '/') ?: '/';
 

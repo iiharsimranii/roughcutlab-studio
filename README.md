@@ -12,6 +12,17 @@ The Rough Cut Labs studio app (task board, reviews, approvals, team).
 
 `start.sh` copies `api/config.local.php` to `api/config.php` the first time. The data is stored in `../studio-data/studio.db` (outside this folder).
 
+## Put it on Vercel (free, no credit card)
+
+The studio runs on **Vercel** with its data in **Turso** (hosted SQLite). Step-by-step guide:
+**`deploy/VERCEL.md`**.
+
+- `vercel.json`: PHP runtime (`vercel-php@0.8.0`, PHP 8.4), Mumbai region, routes (API, add-on pages, everything else to the studio), daily reminders cron, private files blocked.
+- `api/lib/turso.php`: the Turso driver, used when `TURSO_DATABASE_URL` is set. It speaks Turso's HTTP protocol and mimics the bit of PDO the app uses, so the SQL and the rest of the app are unchanged. Without it, the app uses the local `studio.db` file as before.
+- `tools/turso-import.php`: copies a local `studio.db` into Turso.
+- Settings come from Vercel environment variables (same names as in `api/config.sample.php`), plus `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and `CRON_SECRET`.
+- Testing without an account: `python3 tools/hrana_mock.py /tmp/mock.db 8090` runs a local Turso stand-in; start the studio with `TURSO_DATABASE_URL=http://127.0.0.1:8090` and run `python3 tools/smoke_test.py http://127.0.0.1:PORT` (a full working day through the API, on a demo workspace).
+
 ## Share it from this Mac (free, quick)
 
 `~/claude/roughcutlab/start-public.sh` starts the studio, opens a free Cloudflare quick tunnel (`brew install cloudflared` once) and prints a public `https://….trycloudflare.com` link to share. It also writes that address into `api/config.php` so invite links use it, and keeps the Mac awake while it runs. The link changes every time you start it, and it only works while the Mac is on with the lid open. Stop with Ctrl+C.

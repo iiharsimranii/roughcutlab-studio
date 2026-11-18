@@ -276,9 +276,18 @@ function database_path(): string {
   return cfg('DATABASE_PATH', dirname(__DIR__, 2) . '/data/studio.db');
 }
 
-function db(): PDO {
+// Turso (hosted SQLite) when TURSO_DATABASE_URL is set, e.g. on Vercel; otherwise a local file.
+function using_turso(): bool { return cfg('TURSO_DATABASE_URL') !== ''; }
+
+function db() {
   static $pdo = null;
   if ($pdo) return $pdo;
+  if (using_turso()) {
+    require_once __DIR__ . '/turso.php';
+    $pdo = new TursoDB(cfg('TURSO_DATABASE_URL'), cfg('TURSO_AUTH_TOKEN'));
+    if ($pdo->schemaVersion < SCHEMA_VERSION) migrate($pdo);
+    return $pdo;
+  }
   $file = database_path();
   if (!is_dir(dirname($file))) mkdir(dirname($file), 0750, true);
   $pdo = new PDO('sqlite:' . $file, null, null, [
@@ -293,8 +302,9 @@ function db(): PDO {
   return $pdo;
 }
 
-function migrate(PDO $pdo): void {
-  $pdo->exec('PRAGMA journal_mode = WAL');
+function migrate($pdo): void {
+  $turso = !($pdo instanceof PDO);
+  if (!$turso) $pdo->exec('PRAGMA journal_mode = WAL');
   $pdo->exec(SCHEMA);
   $cols = fn ($t) => array_column($pdo->query("PRAGMA table_info($t)")->fetchAll(), 'name');
   // Columns added after the first release.
@@ -302,13 +312,21 @@ function migrate(PDO $pdo): void {
   if (!in_array('requested_at', $cols('users'), true)) $pdo->exec('ALTER TABLE users ADD COLUMN requested_at TEXT');
   if (!in_array('stage_entered_at', $cols('tasks'), true)) $pdo->exec('ALTER TABLE tasks ADD COLUMN stage_entered_at TEXT');
   if (!in_array('task_id', $cols('conversations'), true)) $pdo->exec('ALTER TABLE conversations ADD COLUMN task_id INTEGER REFERENCES tasks(id) ON DELETE CASCADE');
-  $pdo->exec('PRAGMA user_version = ' . SCHEMA_VERSION);
+  if ($turso) {
+    // Turso keeps the schema version in the settings table (PRAGMA user_version is not portable there).
+    $st = $pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('schema_version', ?)");
+    $st->bindValue(1, (string) SCHEMA_VERSION);
+    $st->execute();
+    $pdo->schemaVersion = SCHEMA_VERSION;
+  } else {
+    $pdo->exec('PRAGMA user_version = ' . SCHEMA_VERSION);
+  }
 }
 
-function q(string $sql, array $params): PDOStatement {
+function q(string $sql, array $params) {
   $st = db()->prepare($sql);
   foreach (array_values($params) as $i => $v) {
-    $type = is_int($v) ? PDO::PARAM_INT : (is_null($v) ? PDO::PARAM_NULL : (is_bool($v) ? PDO::PARAM_INT : PDO::PARAM_STR));
+    $type = is_int($v) ? 1 : (is_null($v) ? 0 : (is_bool($v) ? 1 : 2));   // PDO::PARAM_INT / NULL / STR
     $st->bindValue($i + 1, is_bool($v) ? (int) $v : (is_float($v) ? (string) $v : $v), $type);
   }
   $st->execute();
@@ -379,7 +397,14 @@ function opt_id($v): ?int { return ($v === null || $v === '') ? null : (is_numer
 function is_date($v): bool { return is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v); }
 function valid_email(string $e): bool { return (bool) preg_match('/^[^\s@]+@[^\s@]+\.[^\s@]+$/', $e); }
 
-function client_ip(): string { return $_SERVER['REMOTE_ADDR'] ?? ''; }
+function client_ip(): string {
+  // Behind Vercel (or another trusted proxy) the visitor's address arrives in a header.
+  if (getenv('VERCEL') || cfg('TRUST_PROXY') === 'true') {
+    $h = $_SERVER['HTTP_X_REAL_IP'] ?? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '')[0]);
+    if ($h !== '') return $h;
+  }
+  return $_SERVER['REMOTE_ADDR'] ?? '';
+}
 
 // Simple fixed-window counter in the database. Returns false when over the limit.
 function attempts_ok(string $key, int $max, int $windowMs): bool {

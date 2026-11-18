@@ -129,9 +129,13 @@ function run_reminders(bool $force = false): array {
   return ['sent' => $sent];
 }
 
-// Cron: GET /api/cron/reminders?key=...  (key = CRON_KEY in config.php; disabled when empty)
+// Cron: GET /api/cron/reminders?key=CRON_KEY, or with "Authorization: Bearer CRON_SECRET"
+// (Vercel Cron sends that header when CRON_SECRET is set). Disabled when neither is set.
 route('GET', '/cron/reminders', function () {
-  $key = cfg('CRON_KEY');
-  if ($key === '' || !hash_equals($key, (string) ($_GET['key'] ?? ''))) not_found('Not found.');
+  $given = (string) ($_GET['key'] ?? '');
+  if ($given === '' && preg_match('/^Bearer\s+(.+)$/i', $_SERVER['HTTP_AUTHORIZATION'] ?? '', $m)) $given = trim($m[1]);
+  $ok = false;
+  foreach ([cfg('CRON_KEY'), cfg('CRON_SECRET')] as $key) if ($key !== '' && $given !== '' && hash_equals($key, $given)) $ok = true;
+  if (!$ok) not_found('Not found.');
   json_out(run_reminders(true));
 });

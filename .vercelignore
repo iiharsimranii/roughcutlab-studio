@@ -1,0 +1,12 @@
+# Local-only files: never uploaded to Vercel.
+tools/
+deploy/
+start.sh
+start-demo.sh
+start-public.sh
+router.php
+api/config.php
+api/config.local.php
+*.db
+*.db-wal
+*.db-shm

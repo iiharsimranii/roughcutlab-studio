@@ -1,0 +1,67 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": [
+    "bom1"
+  ],
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.8.0",
+      "includeFiles": "api/lib/**",
+      "memory": 1024,
+      "maxDuration": 30
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/reminders",
+      "schedule": "30 3 * * *"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      },
+      "continue": true
+    },
+    {
+      "src": "/assets/(.*)",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(|index\\.html|notes|messages|import|overview|notes\\.html|messages\\.html|import\\.html|overview\\.html)/?",
+      "headers": {
+        "Cache-Control": "no-cache"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(tools|deploy)(/.*)?",
+      "status": 404
+    },
+    {
+      "src": "/(README\\.md|router\\.php|start(-demo|-public)?\\.sh|vercel\\.json|\\.vercelignore|\\.gitignore)",
+      "status": 404
+    },
+    {
+      "src": "/api(/.*)?",
+      "dest": "/api/index.php?__p=$1"
+    },
+    {
+      "src": "/(notes|messages|import|overview)/?",
+      "dest": "/$1.html"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/.*",
+      "dest": "/index.html"
+    }
+  ]
+}
