@@ -28,6 +28,14 @@ The Rough Cut Labs studio app (task board, reviews, approvals, team).
 - `rcl-extras.js`: the show/hide eye on every password field, the Notes / Messages / Import / Overview sidebar links and pop-up notifications.
 - When you change a file, bump its `?v=` number in the pages that load it so browsers fetch the new copy.
 
+## My Work and Approvals dashboards
+
+`rcl-desk.js` + `rcl-desk.css` redraw My Work and Approvals as an editorial dashboard (huge light title, monospace labels, big numbers, hairline tiles, one solid black block), from the same task data and with the same grouping rules as the studio's own pages. The original page keeps running underneath (hidden), and everything you click opens the usual task panel.
+
+- **My Work** ("Today's Overview"): quick access, needs my action, approvals waiting, due this week (dot chart: filled = your turn), what's next (your next deadlines), upcoming weeks (deadline heat map), where things stand (overdue, waiting on others, created by me).
+- **Approvals**: next up (oldest version waiting for you), waiting for me, review deadlines, time waiting (dot chart), and the full table with Mine / All tabs (All needs "See all team work").
+- To go back to the original pages, remove the two `rcl-desk` lines from `index.html`.
+
 ## Overview (admins)
 
 `/overview`, in the sidebar under Approvals for anyone with **See all team work** or **Manage people**:
