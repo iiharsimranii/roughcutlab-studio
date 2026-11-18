@@ -1,0 +1,61 @@
+// Rough Cut Labs · studio style picker (Classic, Soft, Editorial).
+// The chosen style lives in localStorage ("rcl-style") on this device, next to the light /
+// dark setting, and is applied as <html data-style="..."> by a tiny script at the top of
+// every page (so there is no flash). This file adds the "Style" choice to Settings →
+// Appearance and keeps other open tabs in step.
+(function () {
+  'use strict';
+  var KEY = 'rcl-style', DEF = 'soft';
+  var STYLES = [
+    { key: 'classic', label: 'Classic', note: 'Frosted cards, airy and calm' },
+    { key: 'soft', label: 'Soft', note: 'Neumorphism: raised and pressed' },
+    { key: 'editorial', label: 'Editorial', note: 'Report-like: rules, mono labels' },
+  ];
+  function get() { try { var s = localStorage.getItem(KEY); return STYLES.some(function (x) { return x.key === s; }) ? s : DEF; } catch (e) { return DEF; } }
+  function apply(s) { document.documentElement.dataset.style = s; }
+  function set(s) { try { localStorage.setItem(KEY, s); } catch (e) {} apply(s); sync(); }
+
+  function preview(key) {
+    var p = document.createElement('span');
+    p.className = 'rcl-style-preview rcl-sp-' + key;
+    p.setAttribute('aria-hidden', 'true');
+    p.innerHTML = '<i class="side"></i><i class="a"></i><i class="b"></i><i class="c"></i>';
+    return p;
+  }
+  function sync() {
+    var cur = get();
+    document.querySelectorAll('.rcl-style-choice').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.style === cur ? 'true' : 'false'); });
+  }
+  function add() {
+    var host = document.querySelector('.appearance');
+    if (!host || host.querySelector('.rcl-style-section')) return;
+    var sec = document.createElement('section');
+    sec.className = 'rcl-style-section';
+    sec.innerHTML = '<h3>Style</h3><div class="hint">How the whole studio looks. Saved on this device; light or dark still follows Theme below.</div>';
+    var row = document.createElement('div');
+    row.className = 'choice-row';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', 'Style');
+    STYLES.forEach(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice rcl-style-choice';
+      b.dataset.style = s.key;
+      b.appendChild(preview(s.key));
+      var t = document.createElement('b'); t.textContent = s.label; b.appendChild(t);
+      var n = document.createElement('small'); n.textContent = s.note; b.appendChild(n);
+      b.addEventListener('click', function () { set(s.key); });
+      row.appendChild(b);
+    });
+    sec.appendChild(row);
+    host.insertBefore(sec, host.firstChild);
+    sync();
+  }
+  function start() {
+    apply(get());
+    add();
+    new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('storage', function (e) { if (e.key === KEY) { apply(get()); sync(); } });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

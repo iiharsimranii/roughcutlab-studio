@@ -1,0 +1,172 @@
+/* Rough Cut Labs · Editorial style (source; build with tools/build-styles.sh).
+   A printed-report look in the spirit of the Pulmify dashboard: paper background,
+   hairline rules instead of shadows, monospace caps for labels, big light headings and
+   numerals, square-ish corners, one solid ink colour for what matters.
+   Applies only when <html data-style="editorial">. */
+
+:root[data-style="editorial"] {
+  --ed-paper: #f4f4f0;
+  --ed-tile: #fbfbf8;
+  --ed-line: rgba(11, 11, 12, .14);
+  --ed-line-2: rgba(11, 11, 12, .08);
+  --ed-ink: #0b0b0c;
+  --ed-on-ink: #f6f6f3;
+  --ed-soft: #ebece6;
+  --ed-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "JetBrains Mono", Consolas, monospace;
+
+  --bg: var(--ed-paper);
+  --canvas: none;
+  --surface: var(--ed-tile);
+  --surface-solid: var(--ed-tile);
+  --surface-2: var(--ed-tile);
+  --column: transparent;
+  --subtle: var(--ed-paper);
+  --chip: var(--ed-tile);
+  --chip-edge: var(--ed-line);
+  --edge: var(--ed-line);
+  --border: var(--ed-line-2);
+  --border-strong: var(--ed-line);
+  --fill: rgba(11, 11, 12, .05);
+  --hover: rgba(11, 11, 12, .035);
+  --active: rgba(11, 11, 12, .07);
+  --side-bg: var(--ed-paper);
+  --side-hover: rgba(11, 11, 12, .04);
+  --side-active: var(--ed-ink);
+  --muted: #5d6068;
+  --faint: #868a92;
+  --radius: 6px;
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-pop: 0 0 0 1px var(--ed-line), 0 12px 30px rgba(11, 11, 12, .1);
+  --shadow-panel: -1px 0 0 var(--ed-line), -20px 0 40px rgba(11, 11, 12, .08);
+}
+:root[data-style="editorial"][data-theme=dark] {
+  --ed-paper: #151618;
+  --ed-tile: #1b1c1f;
+  --ed-line: rgba(255, 255, 255, .14);
+  --ed-line-2: rgba(255, 255, 255, .07);
+  --ed-ink: #f3f3ef;
+  --ed-on-ink: #111214;
+  --ed-soft: #232529;
+  --fill: rgba(255, 255, 255, .06);
+  --hover: rgba(255, 255, 255, .04);
+  --active: rgba(255, 255, 255, .08);
+  --side-hover: rgba(255, 255, 255, .05);
+  --muted: #a2a5ad;
+  --faint: #7c7f87;
+  --shadow-pop: 0 0 0 1px var(--ed-line), 0 14px 34px rgba(0, 0, 0, .5);
+  --shadow-panel: -1px 0 0 var(--ed-line), -20px 0 40px rgba(0, 0, 0, .45);
+}
+
+:root[data-style="editorial"], :root[data-style="editorial"] body { background: var(--ed-paper) !important; background-image: none !important; }
+
+/* ---------- type ---------- */
+:root[data-style="editorial"] .topbar h1, :root[data-style="editorial"] .ov-top h1, :root[data-style="editorial"] .imp-title, :root[data-style="editorial"] .notes-head h1, :root[data-style="editorial"] .msg-col h1, :root[data-style="editorial"] .page h2.hero-title {
+  font-weight: 400 !important; letter-spacing: -.04em !important;
+}
+:root[data-style="editorial"] .topbar h1 { font-size: calc(30px * var(--text-scale, 1)) !important; }
+:root[data-style="editorial"] .ov-top h1, :root[data-style="editorial"] .imp-title { font-size: calc(40px * var(--text-scale, 1)) !important; }
+:root[data-style="editorial"] .nav-section, :root[data-style="editorial"] .table th, :root[data-style="editorial"] .ov-table th, :root[data-style="editorial"] .imp-map th, :root[data-style="editorial"] .imp-prev th, :root[data-style="editorial"] .ov-card-head h2, :root[data-style="editorial"] .ov-stat-label, :root[data-style="editorial"] .column-head, :root[data-style="editorial"] .imp-card-head h2, :root[data-style="editorial"] .imp-label, :root[data-style="editorial"] .stat span, :root[data-style="editorial"] .workspace-label, :root[data-style="editorial"] .ov-metric span, :root[data-style="editorial"] .ov-key-id, :root[data-style="editorial"] .ov-stage-link, :root[data-style="editorial"] .ov-legend, :root[data-style="editorial"] .dk-label {
+  font-family: var(--ed-mono) !important; text-transform: uppercase; letter-spacing: .05em !important;
+}
+:root[data-style="editorial"] .ov-card-head h2, :root[data-style="editorial"] .imp-card-head h2 { font-size: 11px !important; font-weight: 600 !important; }
+:root[data-style="editorial"] .ov-stat-label, :root[data-style="editorial"] .stat span { font-size: 10.5px !important; font-weight: 600 !important; }
+:root[data-style="editorial"] .column-head { font-size: 11px !important; }
+:root[data-style="editorial"] .ov-stat-value, :root[data-style="editorial"] .stat b, :root[data-style="editorial"] .hero .stat b { font-weight: 300 !important; letter-spacing: -.045em !important; }
+
+/* ---------- sidebar: flat panel with a rule, solid ink for the current page ---------- */
+:root[data-style="editorial"] .sidebar {
+  background: var(--ed-paper) !important; border: 1px solid var(--ed-line) !important; border-radius: 8px !important;
+  box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+:root[data-style="editorial"] .sidebar .nav-item { border-radius: 4px !important; border: 0 !important; box-shadow: none !important; font-weight: 500 !important; }
+:root[data-style="editorial"] .sidebar .nav-item:hover { background: var(--side-hover) !important; }
+:root[data-style="editorial"] .sidebar .nav-item.active { background: var(--ed-ink) !important; color: var(--ed-on-ink) !important; box-shadow: none !important; }
+:root[data-style="editorial"] .sidebar .nav-item[data-rcl-icon]::before { background-color: transparent !important; box-shadow: none !important; width: 22px !important; }
+:root[data-style="editorial"] .sidebar .nav-item[data-rcl-icon]::after { left: 8px !important; }
+:root[data-style="editorial"] .sidebar .nav-item.active[data-rcl-icon]::before { background-color: transparent !important; box-shadow: none !important; }
+:root[data-style="editorial"] .sidebar .nav-item.active[data-rcl-icon]::after { background: var(--ed-on-ink) !important; }
+:root[data-style="editorial"] .sidebar .nav-item.active .count { color: var(--ed-on-ink) !important; }
+:root[data-style="editorial"] .sidebar .nav-item .count.hot { border-radius: 3px !important; }
+:root[data-style="editorial"] .sidebar .btn.new-task { border-radius: 4px !important; box-shadow: none !important; }
+:root[data-style="editorial"] .me { border-top: 1px solid var(--ed-line) !important; box-shadow: none !important; }
+:root[data-style="editorial"] .sidebar .avatar { box-shadow: none !important; }
+
+/* ---------- tiles: hairlines, no shadows ---------- */
+:root[data-style="editorial"] .stat, :root[data-style="editorial"] .next-up, :root[data-style="editorial"] .action-banner, :root[data-style="editorial"] .signup-card, :root[data-style="editorial"] .list, :root[data-style="editorial"] .table, :root[data-style="editorial"] .hero, :root[data-style="editorial"] .imp-card, :root[data-style="editorial"] .notes-list-pane, :root[data-style="editorial"] .notes-editor-pane, :root[data-style="editorial"] .msg-list-pane, :root[data-style="editorial"] .msg-chat-pane, :root[data-style="editorial"] .ov-card, :root[data-style="editorial"] .ov-stat, :root[data-style="editorial"] .auth-card, :root[data-style="editorial"] .ov-person {
+  background: var(--ed-tile) !important; border: 1px solid var(--ed-line) !important; border-radius: 6px !important;
+  box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+:root[data-style="editorial"] .ov-person { background: var(--ed-paper) !important; }
+:root[data-style="editorial"] .hero .stat { background: var(--ed-paper) !important; }
+:root[data-style="editorial"] .stat.hot { background: var(--ed-ink) !important; border-color: var(--ed-ink) !important; }
+:root[data-style="editorial"] .ov-metric { background: var(--ed-tile) !important; border: 1px solid var(--ed-line-2); border-radius: 4px !important; }
+:root[data-style="editorial"] .ov-ic { background: transparent !important; box-shadow: none !important; border: 1px solid var(--ed-line); border-radius: 4px !important; }
+:root[data-style="editorial"] .ov-ring { box-shadow: none !important; }
+:root[data-style="editorial"] .ov-ring::before { background: var(--ed-paper) !important; box-shadow: none !important; }
+:root[data-style="editorial"] .ov-how-text { background: var(--ed-paper) !important; border: 1px solid var(--ed-line-2); border-radius: 4px !important; }
+:root[data-style="editorial"] .ov-stack { border-radius: 2px !important; }
+:root[data-style="editorial"] .ov-stack i { border-radius: 0 !important; }
+:root[data-style="editorial"] .ov-pill, :root[data-style="editorial"] .chip, :root[data-style="editorial"] .count-pill, :root[data-style="editorial"] .tag-demo, :root[data-style="editorial"] .team-badge, :root[data-style="editorial"] .imp-chip, :root[data-style="editorial"] .msg-task-stage, :root[data-style="editorial"] .imp-person, :root[data-style="editorial"] .imp-pool-item {
+  border-radius: 3px !important; box-shadow: none !important; background: transparent !important; border: 1px solid var(--ed-line) !important;
+}
+:root[data-style="editorial"] .ov-table th, :root[data-style="editorial"] .ov-table td { border-color: var(--ed-line-2) !important; }
+:root[data-style="editorial"] .ov-table th { background: var(--ed-tile) !important; }
+:root[data-style="editorial"] .ov-tip { border-radius: 4px !important; background: var(--ed-tile) !important; }
+:root[data-style="editorial"] .list-row:hover, :root[data-style="editorial"] .notes-item:hover, :root[data-style="editorial"] .msg-conv:hover { background: var(--hover) !important; box-shadow: none !important; }
+:root[data-style="editorial"] .notes-item.on, :root[data-style="editorial"] .notes-item.active, :root[data-style="editorial"] .msg-conv.on { background: var(--ed-soft) !important; box-shadow: none !important; border-radius: 4px !important; }
+
+/* ---------- board: columns are ruled lanes, cards are index cards ---------- */
+:root[data-style="editorial"] .column { background: transparent !important; border: 1px solid var(--ed-line) !important; border-radius: 6px !important; box-shadow: none !important; }
+:root[data-style="editorial"] .card { background: var(--ed-tile) !important; border: 1px solid var(--ed-line) !important; border-radius: 4px !important; box-shadow: none !important; }
+:root[data-style="editorial"] .card:hover { border-color: var(--ed-ink) !important; box-shadow: none !important; transform: none !important; }
+:root[data-style="editorial"] .column-head .n { border-radius: 3px !important; box-shadow: none !important; background: transparent !important; border: 1px solid var(--ed-line); }
+:root[data-style="editorial"] .empty-col { border: 1px dashed var(--ed-line) !important; border-radius: 4px !important; box-shadow: none !important; }
+
+/* ---------- controls ---------- */
+:root[data-style="editorial"] .btn { border-radius: 4px !important; background: var(--ed-tile) !important; border: 1px solid var(--ed-line) !important; box-shadow: none !important; }
+:root[data-style="editorial"] .btn:hover { background: var(--ed-soft) !important; box-shadow: none !important; }
+:root[data-style="editorial"] .btn.primary, :root[data-style="editorial"] .msg-new, :root[data-style="editorial"] .imp-bar .btn.primary { background: var(--ed-ink) !important; border-color: var(--ed-ink) !important; color: var(--ed-on-ink) !important; }
+:root[data-style="editorial"] .btn.primary:hover { opacity: .88; }
+:root[data-style="editorial"] .btn.ghost, :root[data-style="editorial"] .btn.plain, :root[data-style="editorial"] .btn.link-btn { border-color: transparent !important; background: transparent !important; }
+:root[data-style="editorial"] .icon-btn, :root[data-style="editorial"] .more-btn, :root[data-style="editorial"] .menu-btn { border-radius: 4px !important; box-shadow: none !important; }
+:root[data-style="editorial"] .input, :root[data-style="editorial"] .select, :root[data-style="editorial"] .search, :root[data-style="editorial"] .notes-search, :root[data-style="editorial"] .imp-paste textarea, :root[data-style="editorial"] .msg-composer textarea, :root[data-style="editorial"] .msg-picker-search, :root[data-style="editorial"] .picker-btn, :root[data-style="editorial"] .modal input:not([type=checkbox]):not([type=radio]), :root[data-style="editorial"] .modal select, :root[data-style="editorial"] .modal textarea, :root[data-style="editorial"] .auth-card input:not([type=checkbox]):not([type=radio]), :root[data-style="editorial"] .panel input:not([type=checkbox]):not([type=radio]), :root[data-style="editorial"] .panel select, :root[data-style="editorial"] .panel textarea, :root[data-style="editorial"] .notes-title, :root[data-style="editorial"] .notes-body {
+  background: var(--ed-tile) !important; border: 1px solid var(--ed-line) !important; border-radius: 4px !important; box-shadow: none !important;
+}
+:root[data-style="editorial"] .title-input { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+:root[data-style="editorial"] .input:focus, :root[data-style="editorial"] .select:focus, :root[data-style="editorial"] .search:focus, :root[data-style="editorial"] .notes-search:focus, :root[data-style="editorial"] .msg-composer textarea:focus, :root[data-style="editorial"] .modal input:focus, :root[data-style="editorial"] .modal select:focus, :root[data-style="editorial"] .modal textarea:focus, :root[data-style="editorial"] .auth-card input:focus, :root[data-style="editorial"] .panel input:focus, :root[data-style="editorial"] .panel select:focus, :root[data-style="editorial"] .panel textarea:focus, :root[data-style="editorial"] .title-input:focus {
+  border-color: var(--ed-ink) !important; box-shadow: 0 0 0 1px var(--ed-ink) !important; outline: none !important;
+}
+:root[data-style="editorial"] .tabs, :root[data-style="editorial"] .theme-switch, :root[data-style="editorial"] .imp-filters, :root[data-style="editorial"] .notes-filter, :root[data-style="editorial"] .ov-seg { background: transparent !important; border: 1px solid var(--ed-line) !important; border-radius: 4px !important; padding: 2px !important; box-shadow: none !important; }
+:root[data-style="editorial"] .tabs .tab, :root[data-style="editorial"] .theme-switch button, :root[data-style="editorial"] .imp-filters button, :root[data-style="editorial"] .ov-seg button { border-radius: 3px !important; font-family: var(--ed-mono); font-size: 11px !important; text-transform: uppercase; letter-spacing: .04em; }
+:root[data-style="editorial"] .tabs .tab.on, :root[data-style="editorial"] .tabs .tab.active, :root[data-style="editorial"] .theme-switch .on, :root[data-style="editorial"] .theme-switch [aria-pressed=true], :root[data-style="editorial"] .imp-filters button.on, :root[data-style="editorial"] .ov-seg button.on {
+  background: var(--ed-ink) !important; color: var(--ed-on-ink) !important; box-shadow: none !important;
+}
+:root[data-style="editorial"] .toggle { border-radius: 999px !important; box-shadow: none !important; }
+:root[data-style="editorial"] .toggle.on { background: var(--ed-ink) !important; }
+
+/* ---------- floating layers ---------- */
+:root[data-style="editorial"] .panel { border-radius: 0 !important; background: var(--ed-tile) !important; }
+:root[data-style="editorial"] .modal, :root[data-style="editorial"] .tour-card, :root[data-style="editorial"] .pop, :root[data-style="editorial"] .rcl-del-pop, :root[data-style="editorial"] .msg-picker, :root[data-style="editorial"] .imp-bar, :root[data-style="editorial"] .rcl-notif-ask, :root[data-style="editorial"] .rcl-mention-pop {
+  border-radius: 6px !important; background: var(--ed-tile) !important; border: 1px solid var(--ed-line) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+:root[data-style="editorial"] .toast, :root[data-style="editorial"] .rcl-toast { border-radius: 4px !important; font-family: var(--ed-mono); font-size: 12px; }
+
+/* ---------- chat ---------- */
+:root[data-style="editorial"] .msg-bubble { border-radius: 6px !important; box-shadow: none !important; background: var(--ed-soft) !important; }
+:root[data-style="editorial"] .msg-row.mine .msg-bubble { background: var(--ed-ink) !important; color: var(--ed-on-ink) !important; }
+:root[data-style="editorial"] .msg-task, :root[data-style="editorial"] .msg-ref { border-radius: 4px !important; box-shadow: none !important; border: 1px solid var(--ed-line) !important; background: var(--ed-tile) !important; }
+
+/* ---------- import ---------- */
+:root[data-style="editorial"] .imp-drop { border: 1px dashed var(--ed-line) !important; border-radius: 6px !important; box-shadow: none !important; }
+:root[data-style="editorial"] .imp-table-wrap { border: 1px solid var(--ed-line) !important; border-radius: 4px !important; box-shadow: none !important; }
+
+/* ---------- sign in ---------- */
+:root[data-style="editorial"] .auth-card { border-radius: 8px !important; }
+:root[data-style="editorial"] .auth-card .btn { border-radius: 4px !important; }
+
+/* no colour fades on the current-page markers (avoids a half-faded frame when switching) */
+:root[data-style="editorial"] .sidebar .nav-item, :root[data-style="editorial"] .tabs .tab, :root[data-style="editorial"] .ov-seg button { transition: none !important; }
+:root[data-style="editorial"] .sidebar .btn.new-task { background: var(--ed-ink) !important; color: var(--ed-on-ink) !important; border: 1px solid var(--ed-ink) !important; }
+:root[data-style="editorial"] .sidebar .btn.new-task[data-rcl-icon]::before { background: var(--ed-on-ink) !important; }

@@ -315,3 +315,28 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea
   .topbar { padding: 14px 16px 8px !important; }
   .content, .filters { padding-left: 16px !important; padding-right: 16px !important; }
 }
+
+/* ---------- Settings → Appearance: style picker previews (rcl-style.js) ---------- */
+.rcl-style-choice { align-items: flex-start; }
+.rcl-style-preview { display: grid; grid-template-columns: 14px 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px; width: 120px; height: 62px; padding: 6px; border-radius: 10px; margin-bottom: 8px; box-sizing: border-box; }
+.rcl-style-preview i { display: block; }
+.rcl-style-preview .side { grid-row: 1 / span 2; }
+.rcl-style-preview .c { grid-column: 2 / span 2; }
+.rcl-sp-classic { background: linear-gradient(160deg, #eef1f4, #e3e7ec); }
+.rcl-sp-classic i { background: rgba(255, 255, 255, .9); border-radius: 5px; box-shadow: 0 2px 6px rgba(16, 24, 40, .08); }
+.rcl-sp-classic .a { background: #0b0b0c; }
+.rcl-sp-soft { background: #e7eaef; }
+.rcl-sp-soft i { background: #e7eaef; border-radius: 6px; box-shadow: 2px 2px 4px rgba(163, 172, 186, .6), -2px -2px 4px #fff; }
+.rcl-sp-soft .c { box-shadow: inset 2px 2px 4px rgba(163, 172, 186, .6), inset -2px -2px 4px #fff; }
+.rcl-sp-editorial { background: #f4f4f0; border-radius: 4px; }
+.rcl-sp-editorial i { background: #fbfbf8; border: 1px solid rgba(11, 11, 12, .18); border-radius: 2px; }
+.rcl-sp-editorial .a { background: #0b0b0c; border-color: #0b0b0c; }
+:root[data-theme=dark] .rcl-sp-classic { background: linear-gradient(160deg, #1b2127, #0f1012); }
+:root[data-theme=dark] .rcl-sp-classic i { background: rgba(40, 41, 45, .95); box-shadow: none; }
+:root[data-theme=dark] .rcl-sp-classic .a { background: #f5f5f7; }
+:root[data-theme=dark] .rcl-sp-soft, :root[data-theme=dark] .rcl-sp-soft i { background: #1d1e22; }
+:root[data-theme=dark] .rcl-sp-soft i { box-shadow: 2px 2px 4px rgba(0, 0, 0, .6), -2px -2px 4px rgba(255, 255, 255, .06); }
+:root[data-theme=dark] .rcl-sp-soft .c { box-shadow: inset 2px 2px 4px rgba(0, 0, 0, .6), inset -2px -2px 4px rgba(255, 255, 255, .06); }
+:root[data-theme=dark] .rcl-sp-editorial { background: #151618; }
+:root[data-theme=dark] .rcl-sp-editorial i { background: #1b1c1f; border-color: rgba(255, 255, 255, .18); }
+:root[data-theme=dark] .rcl-sp-editorial .a { background: #f3f3ef; }

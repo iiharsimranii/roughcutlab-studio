@@ -1,0 +1,211 @@
+/* Rough Cut Labs · neumorphism layer.
+   Soft UI: every surface is the same colour as the page and is shaped only by light,
+   a highlight from the top-left and a shade to the bottom-right. Raised = can be clicked
+   or holds content; pressed (inset) = input fields, the current page, selected options.
+   Text and the black primary actions keep full contrast so it stays readable.
+   Loaded after rcl-theme.css on every page. Remove its <link> to go back to the flat look. */
+
+:root {
+  --neu-bg: #e7eaef;
+  --neu-hi: rgba(255, 255, 255, .95);
+  --neu-lo: rgba(163, 172, 186, .55);
+  --neu-lo-2: rgba(163, 172, 186, .38);
+  --neu-raise: 7px 7px 16px var(--neu-lo), -7px -7px 16px var(--neu-hi);
+  --neu-raise-sm: 4px 4px 9px var(--neu-lo), -4px -4px 9px var(--neu-hi);
+  --neu-raise-xs: 2px 2px 5px var(--neu-lo), -2px -2px 5px var(--neu-hi);
+  --neu-raise-lg: 12px 12px 28px var(--neu-lo), -12px -12px 28px var(--neu-hi);
+  --neu-press: inset 4px 4px 9px var(--neu-lo), inset -4px -4px 9px var(--neu-hi);
+  --neu-press-sm: inset 2px 2px 5px var(--neu-lo), inset -2px -2px 5px var(--neu-hi);
+  --neu-press-deep: inset 6px 6px 12px var(--neu-lo), inset -6px -6px 12px var(--neu-hi);
+  --neu-ink-raise: 5px 5px 12px rgba(11, 11, 12, .28), -4px -4px 10px var(--neu-hi);
+
+  /* the theme's surface tokens all collapse onto the one neumorphic colour */
+  --bg: var(--neu-bg);
+  --canvas: none;
+  --surface: var(--neu-bg);
+  --surface-solid: var(--neu-bg);
+  --surface-2: var(--neu-bg);
+  --column: var(--neu-bg);
+  --subtle: var(--neu-bg);
+  --chip: var(--neu-bg);
+  --chip-edge: transparent;
+  --edge: transparent;
+  --side-bg: var(--neu-bg);
+  --side-active: var(--neu-bg);
+  --side-hover: transparent;
+  --hover: rgba(11, 11, 12, .03);
+  --fill: var(--neu-bg);
+  --border: rgba(11, 11, 12, .06);
+  --shadow-card: var(--neu-raise);
+  --shadow-card-hover: var(--neu-raise-lg);
+  --shadow-pop: 14px 14px 34px rgba(140, 150, 166, .55), -10px -10px 28px var(--neu-hi);
+  --shadow-panel: -18px 0 40px rgba(140, 150, 166, .45);
+  --muted: #5f636b;      /* a touch darker than the flat theme: soft UI needs the extra text contrast */
+  --faint: #868a93;
+}
+
+:root[data-theme=dark] {
+  --neu-bg: #1d1e22;
+  --neu-hi: rgba(255, 255, 255, .055);
+  --neu-lo: rgba(0, 0, 0, .55);
+  --neu-lo-2: rgba(0, 0, 0, .4);
+  --neu-ink-raise: 5px 5px 12px rgba(0, 0, 0, .6), -3px -3px 8px rgba(255, 255, 255, .06);
+  --shadow-pop: 14px 14px 34px rgba(0, 0, 0, .65), -8px -8px 22px rgba(255, 255, 255, .04);
+  --shadow-panel: -18px 0 40px rgba(0, 0, 0, .6);
+  --hover: rgba(255, 255, 255, .03);
+  --border: rgba(255, 255, 255, .05);
+  --muted: #a3a6ae;
+  --faint: #7d8088;
+}
+
+html, body { background: var(--neu-bg) !important; background-image: none !important; }
+
+/* ===================== Raised surfaces ===================== */
+.sidebar, .stat, .next-up, .action-banner, .signup-card, .list, .table, .hero, .imp-card,
+.notes-list-pane, .notes-editor-pane, .msg-list-pane, .msg-chat-pane, .ov-card, .ov-stat,
+.auth-card, .column, .card, .ov-person, .modal, .tour-card, .pop, .panel {
+  background: var(--neu-bg) !important;
+  border: 0 !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.sidebar { box-shadow: var(--neu-raise) !important; }
+.stat, .next-up, .action-banner, .signup-card, .list, .table, .hero, .imp-card,
+.notes-list-pane, .notes-editor-pane, .msg-list-pane, .msg-chat-pane, .ov-card, .ov-stat, .auth-card {
+  box-shadow: var(--neu-raise) !important;
+}
+.ov-stat, .ov-card, .hero, .imp-card { border-radius: 26px !important; }
+.stat { border-radius: 20px !important; }
+.hero .stat { box-shadow: var(--neu-press-sm) !important; }      /* the counters inside the greeting sit in wells */
+
+/* Board: columns are shallow trays, cards float above them */
+.column { box-shadow: var(--neu-press) !important; border-radius: 26px !important; }
+.card { box-shadow: var(--neu-raise-sm) !important; border-radius: 18px !important; transition: box-shadow .2s ease, transform .2s ease !important; }
+.card:hover { box-shadow: var(--neu-raise) !important; transform: translateY(-1px) !important; }
+.card.dragging { box-shadow: var(--neu-press-sm) !important; }
+.empty-col { border: 0 !important; box-shadow: var(--neu-press-sm) !important; }
+.column-head .n { box-shadow: var(--neu-press-sm) !important; background: var(--neu-bg) !important; }
+
+/* Overview inner blocks */
+.ov-person { box-shadow: var(--neu-raise-sm) !important; border-radius: 20px !important; }
+.ov-metric { background: var(--neu-bg) !important; box-shadow: var(--neu-press-sm); border-radius: 12px; }
+.ov-metric.bad { box-shadow: var(--neu-press-sm), inset 0 0 0 100px rgba(255, 59, 48, .07); }
+.ov-ic { background: var(--neu-bg) !important; box-shadow: var(--neu-raise-xs) !important; }
+.ov-stat.warn .ov-ic { box-shadow: var(--neu-press-sm) !important; background: var(--neu-bg) !important; }
+.ov-ring { background: conic-gradient(var(--text) calc(var(--v) * 1%), transparent 0) !important; box-shadow: var(--neu-press-sm); }
+.ov-ring::before { background: var(--neu-bg) !important; box-shadow: var(--neu-raise-xs); }
+.ov-gauge .track { stroke: rgba(11, 11, 12, .07); }
+:root[data-theme=dark] .ov-gauge .track { stroke: rgba(255, 255, 255, .07); }
+.ov-stack { box-shadow: var(--neu-press-sm); padding: 4px; border-radius: 12px !important; height: 30px !important; box-sizing: border-box; }
+.ov-stack i { border-radius: 6px; }
+.ov-col.hot, .ov-col:focus-visible { background: transparent !important; box-shadow: var(--neu-press-sm); }
+.ov-how-text { background: var(--neu-bg) !important; box-shadow: var(--neu-press-sm); }
+.ov-table th { background: var(--neu-bg) !important; }
+.ov-table tbody tr:hover td { background: transparent !important; }
+.ov-table tbody tr:hover { box-shadow: var(--neu-press-sm); border-radius: 12px; }
+.ov-tip { background: var(--neu-bg) !important; box-shadow: var(--shadow-pop) !important; }
+
+/* Lists and tables: rows press in on hover instead of tinting */
+.list-row:hover, .notes-item:hover, .msg-conv:hover { background: transparent !important; box-shadow: var(--neu-press-sm); }
+.notes-item.on, .notes-item.active, .notes-item[aria-selected=true], .msg-conv.on {
+  background: var(--neu-bg) !important; box-shadow: var(--neu-press) !important;
+}
+.table tr:hover td { background: transparent !important; }
+.list-row, .table td { border-color: var(--border) !important; }
+
+/* ===================== Sidebar ===================== */
+.sidebar .nav-item { border: 0 !important; transition: box-shadow .2s ease !important; }
+.sidebar .nav-item:hover { background: transparent !important; box-shadow: var(--neu-raise-xs) !important; }
+.sidebar .nav-item.active { background: var(--neu-bg) !important; box-shadow: var(--neu-press) !important; }
+.sidebar .nav-item[data-rcl-icon]::before { background-color: var(--neu-bg) !important; box-shadow: var(--neu-raise-xs) !important; }
+.sidebar .nav-item.active[data-rcl-icon]::before { background-color: var(--brand) !important; box-shadow: var(--neu-ink-raise) !important; }
+.me { border-top: 0 !important; box-shadow: 0 -1px 0 var(--border); }
+.sidebar .avatar, .ov-av, .msg-avatar:not(.team):not(.group) { box-shadow: var(--neu-raise-xs); }
+
+/* ===================== Controls ===================== */
+.btn {
+  background: var(--neu-bg) !important; border: 0 !important; color: var(--text) !important;
+  box-shadow: var(--neu-raise-sm) !important; transition: box-shadow .15s ease, transform .1s ease !important;
+}
+.btn:hover { background: var(--neu-bg) !important; box-shadow: var(--neu-raise) !important; }
+.btn:active, .btn[aria-pressed=true] { box-shadow: var(--neu-press-sm) !important; transform: translateY(1px); }
+.btn:disabled { box-shadow: var(--neu-press-sm) !important; opacity: .55; }
+.btn.primary, .sidebar .btn.new-task, .notes-head .btn.primary, .msg-new, .imp-bar .btn.primary {
+  background: var(--brand) !important; color: var(--on-brand) !important; box-shadow: var(--neu-ink-raise) !important;
+}
+.btn.primary:hover, .sidebar .btn.new-task:hover { background: var(--brand-hover) !important; }
+.btn.primary:active, .sidebar .btn.new-task:active { box-shadow: inset 3px 3px 7px rgba(0, 0, 0, .45), inset -2px -2px 5px rgba(255, 255, 255, .12) !important; }
+.btn.approve { box-shadow: 5px 5px 12px rgba(47, 158, 79, .35), -4px -4px 10px var(--neu-hi) !important; }
+.btn.ghost, .btn.plain, .btn.link-btn { box-shadow: none !important; }
+.btn.ghost:hover, .btn.plain:hover { box-shadow: var(--neu-raise-xs) !important; }
+.icon-btn, .more-btn, .menu-btn { transition: box-shadow .15s ease; }
+.icon-btn:hover, .more-btn:hover, .menu-btn:hover { background: transparent !important; box-shadow: var(--neu-raise-xs); }
+.icon-btn:active, .more-btn:active, .menu-btn:active { box-shadow: var(--neu-press-sm); }
+
+/* Inputs are wells */
+.input, .select, .search, input.search, .notes-search, .imp-paste textarea, .msg-composer textarea, .msg-picker-search,
+.modal input:not([type=checkbox]):not([type=radio]), .modal select, .modal textarea,
+.auth-card input:not([type=checkbox]):not([type=radio]), .panel input:not([type=checkbox]):not([type=radio]), .panel select, .panel textarea,
+.title-input, .notes-title, .notes-body {
+  background: var(--neu-bg) !important; border: 0 !important; box-shadow: var(--neu-press) !important; color: var(--text) !important;
+}
+.notes-title, .notes-body { box-shadow: var(--neu-press-sm) !important; border-radius: 14px !important; }
+.input:focus, .select:focus, .search:focus, .notes-search:focus, .msg-composer textarea:focus, .imp-paste textarea:focus,
+.modal input:focus, .modal select:focus, .modal textarea:focus, .auth-card input:focus, .panel input:focus, .panel select:focus, .panel textarea:focus {
+  box-shadow: var(--neu-press-deep), 0 0 0 2px var(--text) !important; outline: none !important;
+}
+.picker-btn { background: var(--neu-bg) !important; border: 0 !important; box-shadow: var(--neu-raise-xs) !important; }
+
+/* Segmented controls: the track is a well, the chosen option is raised out of it */
+.tabs, .theme-switch, .imp-filters, .notes-filter, .ov-seg {
+  background: var(--neu-bg) !important; box-shadow: var(--neu-press) !important; padding: 4px !important;
+}
+.tabs .tab.on, .tabs .tab.active, .theme-switch .on, .theme-switch [aria-pressed=true], .imp-filters button.on, .ov-seg button.on {
+  background: var(--neu-bg) !important; box-shadow: var(--neu-raise-xs) !important; color: var(--text) !important;
+}
+/* Settings uses underline tabs: give them the same treatment */
+.tab { border: 0 !important; }
+
+/* Chips and small tags */
+.chip, .count-pill, .tag-demo, .team-badge, .ov-pill, .imp-chip, .msg-task-stage, .imp-person, .imp-pool-item {
+  background: var(--neu-bg) !important; box-shadow: var(--neu-raise-xs) !important; border: 0 !important;
+}
+.toggle { background: var(--neu-bg) !important; border: 0 !important; box-shadow: var(--neu-press-sm) !important; }
+.toggle.on { background: var(--brand) !important; box-shadow: inset 2px 2px 5px rgba(0, 0, 0, .35) !important; }
+input[type=checkbox], input[type=radio] { accent-color: var(--text); }
+
+/* ===================== Floating layers ===================== */
+.panel { box-shadow: var(--shadow-panel) !important; }
+.modal, .tour-card, .pop, .rcl-del-pop, .msg-picker, .imp-bar, .rcl-notif-ask {
+  background: var(--neu-bg) !important; border: 0 !important; box-shadow: var(--shadow-pop) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.modal-wrap { background: rgba(120, 128, 140, .28) !important; }
+:root[data-theme=dark] .modal-wrap { background: rgba(0, 0, 0, .5) !important; }
+.modal-head, .modal-foot, .panel-head { border-color: var(--border) !important; }
+.menu-item:hover { background: transparent !important; box-shadow: var(--neu-press-sm); }
+
+/* ===================== Add-on pages ===================== */
+.msg-bubble { background: var(--neu-bg) !important; box-shadow: var(--neu-raise-xs); }
+.msg-row.mine .msg-bubble { background: var(--brand) !important; color: var(--on-brand) !important; box-shadow: var(--neu-ink-raise); }
+.msg-row.mine .msg-bubble a { color: inherit; }
+.msg-task, .msg-ref { background: var(--neu-bg) !important; border: 0 !important; box-shadow: var(--neu-raise-xs) !important; }
+.msg-composer { border-top-color: var(--border) !important; }
+.imp-drop { border: 0 !important; box-shadow: var(--neu-press) !important; }
+.imp-drop:hover, .imp-drop.over { background: var(--neu-bg) !important; box-shadow: var(--neu-press-deep) !important; }
+.imp-table-wrap { border: 0 !important; box-shadow: var(--neu-press-sm); }
+.imp-map th, .imp-prev th { background: var(--neu-bg) !important; }
+.imp-done-icon { background: var(--neu-bg) !important; box-shadow: var(--neu-raise-sm); }
+.notes-share .notes-switch i { box-shadow: var(--neu-press-sm); }
+.rcl-toast { box-shadow: var(--shadow-pop) !important; }
+
+/* Review notes and mentions added by the studio extras */
+.rcl-review, .rcl-rn, .rcl-mention-pop, .rcl-task-pop { background: var(--neu-bg) !important; border: 0 !important; }
+.rcl-mention-pop, .rcl-task-pop { box-shadow: var(--shadow-pop) !important; }
+
+@media (prefers-reduced-motion: reduce) { .card, .btn { transition: none !important; } .card:hover { transform: none !important; } }
+@media (forced-colors: active) { .card, .btn, .input, .select, .stat, .list, .table, .ov-card, .ov-stat { border: 1px solid CanvasText !important; } }
+
+/* The task title reads as a heading: flat until hovered or edited */
+.panel .title-input, .title-input { box-shadow: none !important; background: transparent !important; }
+.panel .title-input:hover { box-shadow: var(--neu-press-sm) !important; }
+.panel .title-input:focus, .title-input:focus { box-shadow: var(--neu-press), 0 0 0 2px var(--text) !important; }

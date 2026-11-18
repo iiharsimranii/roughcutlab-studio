@@ -181,3 +181,30 @@
   .dk-tile { min-height: 0; }
   .dk-table th:nth-child(3), .dk-table td:nth-child(3), .dk-table th:nth-child(5), .dk-table td:nth-child(5) { display: none; }
 }
+
+/* ===== The dashboards follow the chosen studio style =====
+   Editorial (default for these rules): hairline paper tiles, as above.
+   Classic: frosted cards from the main theme. Soft: neumorphic raised tiles and wells. */
+:root[data-style="classic"] .dk, :root[data-style="soft"] .dk { background: transparent; border: 0; padding: 4px 0 0; }
+:root[data-style="classic"] .dk-tile { background: var(--surface); border: 1px solid var(--edge); border-radius: 20px; box-shadow: var(--shadow-card); padding: 14px 16px; }
+:root[data-style="classic"] .dk-block { background: var(--brand); border-color: transparent; color: var(--on-brand); }
+:root[data-style="classic"] .dk-soft { background: var(--surface); }
+:root[data-style="classic"] .dk-slot, :root[data-style="classic"] .dk-result { background: var(--fill); border-color: transparent; border-radius: 12px; }
+:root[data-style="classic"] .dk-slot.on { background: var(--brand); color: var(--on-brand); }
+:root[data-style="classic"] .dk-result.hi { background: var(--active); }
+:root[data-style="classic"] .dk-chip, :root[data-style="classic"] .dk-tab { border-radius: 999px; }
+:root[data-style="classic"] .dk-heat i { border-radius: 4px; }
+
+:root[data-style="soft"] .dk-tile { background: var(--neu-bg); border: 0; border-radius: 22px; box-shadow: var(--neu-raise); padding: 14px 16px; }
+:root[data-style="soft"] .dk-block { background: var(--brand); color: var(--on-brand); box-shadow: var(--neu-ink-raise); }
+:root[data-style="soft"] .dk-soft { background: var(--neu-bg); }
+:root[data-style="soft"] .dk-label { border-bottom-color: var(--border); }
+:root[data-style="soft"] .dk-slot, :root[data-style="soft"] .dk-result { background: var(--neu-bg); border: 0; border-radius: 14px; box-shadow: var(--neu-press-sm); }
+:root[data-style="soft"] .dk-slot.on { background: var(--brand); color: var(--on-brand); box-shadow: var(--neu-ink-raise); }
+:root[data-style="soft"] .dk-result.hi { box-shadow: var(--neu-press); }
+:root[data-style="soft"] .dk-chip { border: 0; border-radius: 999px; background: var(--neu-bg); box-shadow: var(--neu-raise-xs); }
+:root[data-style="soft"] .dk-chip b { border-radius: 999px; }
+:root[data-style="soft"] .dk-tab { border: 0; border-radius: 999px; background: var(--neu-bg); box-shadow: var(--neu-raise-xs); }
+:root[data-style="soft"] .dk-tab.on { background: var(--brand); color: var(--on-brand); }
+:root[data-style="soft"] .dk-heat i { border-radius: 4px; }
+:root[data-style="soft"] .dk-dots-plot, :root[data-style="soft"] .dk-dots-axis { border-color: var(--border); }

@@ -1,0 +1,177 @@
+/* Rough Cut Labs · Editorial style (source; build with tools/build-styles.sh).
+   A printed-report look in the spirit of the Pulmify dashboard: paper background,
+   hairline rules instead of shadows, monospace caps for labels, big light headings and
+   numerals, square-ish corners, one solid ink colour for what matters.
+   Applies only when <html data-style="editorial">. */
+
+:root {
+  --ed-paper: #f4f4f0;
+  --ed-tile: #fbfbf8;
+  --ed-line: rgba(11, 11, 12, .14);
+  --ed-line-2: rgba(11, 11, 12, .08);
+  --ed-ink: #0b0b0c;
+  --ed-on-ink: #f6f6f3;
+  --ed-soft: #ebece6;
+  --ed-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "JetBrains Mono", Consolas, monospace;
+
+  --bg: var(--ed-paper);
+  --canvas: none;
+  --surface: var(--ed-tile);
+  --surface-solid: var(--ed-tile);
+  --surface-2: var(--ed-tile);
+  --column: transparent;
+  --subtle: var(--ed-paper);
+  --chip: var(--ed-tile);
+  --chip-edge: var(--ed-line);
+  --edge: var(--ed-line);
+  --border: var(--ed-line-2);
+  --border-strong: var(--ed-line);
+  --fill: rgba(11, 11, 12, .05);
+  --hover: rgba(11, 11, 12, .035);
+  --active: rgba(11, 11, 12, .07);
+  --side-bg: var(--ed-paper);
+  --side-hover: rgba(11, 11, 12, .04);
+  --side-active: var(--ed-ink);
+  --muted: #5d6068;
+  --faint: #868a92;
+  --radius: 6px;
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-pop: 0 0 0 1px var(--ed-line), 0 12px 30px rgba(11, 11, 12, .1);
+  --shadow-panel: -1px 0 0 var(--ed-line), -20px 0 40px rgba(11, 11, 12, .08);
+}
+:root[data-theme=dark] {
+  --ed-paper: #151618;
+  --ed-tile: #1b1c1f;
+  --ed-line: rgba(255, 255, 255, .14);
+  --ed-line-2: rgba(255, 255, 255, .07);
+  --ed-ink: #f3f3ef;
+  --ed-on-ink: #111214;
+  --ed-soft: #232529;
+  --fill: rgba(255, 255, 255, .06);
+  --hover: rgba(255, 255, 255, .04);
+  --active: rgba(255, 255, 255, .08);
+  --side-hover: rgba(255, 255, 255, .05);
+  --muted: #a2a5ad;
+  --faint: #7c7f87;
+  --shadow-pop: 0 0 0 1px var(--ed-line), 0 14px 34px rgba(0, 0, 0, .5);
+  --shadow-panel: -1px 0 0 var(--ed-line), -20px 0 40px rgba(0, 0, 0, .45);
+}
+
+html, body { background: var(--ed-paper) !important; background-image: none !important; }
+
+/* ---------- type ---------- */
+.topbar h1, .ov-top h1, .imp-title, .notes-head h1, .msg-col h1, .page h2.hero-title {
+  font-weight: 400 !important; letter-spacing: -.04em !important;
+}
+.topbar h1 { font-size: calc(30px * var(--text-scale, 1)) !important; }
+.ov-top h1, .imp-title { font-size: calc(40px * var(--text-scale, 1)) !important; }
+.nav-section, .table th, .ov-table th, .imp-map th, .imp-prev th, .ov-card-head h2, .ov-stat-label, .column-head,
+.imp-card-head h2, .imp-label, .stat span, .workspace-label, .ov-metric span, .ov-key-id, .ov-stage-link, .ov-legend, .dk-label {
+  font-family: var(--ed-mono) !important; text-transform: uppercase; letter-spacing: .05em !important;
+}
+.ov-card-head h2, .imp-card-head h2 { font-size: 11px !important; font-weight: 600 !important; }
+.ov-stat-label, .stat span { font-size: 10.5px !important; font-weight: 600 !important; }
+.column-head { font-size: 11px !important; }
+.ov-stat-value, .stat b, .hero .stat b { font-weight: 300 !important; letter-spacing: -.045em !important; }
+
+/* ---------- sidebar: flat panel with a rule, solid ink for the current page ---------- */
+.sidebar {
+  background: var(--ed-paper) !important; border: 1px solid var(--ed-line) !important; border-radius: 8px !important;
+  box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.sidebar .nav-item { border-radius: 4px !important; border: 0 !important; box-shadow: none !important; font-weight: 500 !important; }
+.sidebar .nav-item:hover { background: var(--side-hover) !important; }
+.sidebar .nav-item.active { background: var(--ed-ink) !important; color: var(--ed-on-ink) !important; box-shadow: none !important; }
+.sidebar .nav-item[data-rcl-icon]::before { background-color: transparent !important; box-shadow: none !important; width: 22px !important; }
+.sidebar .nav-item[data-rcl-icon]::after { left: 8px !important; }
+.sidebar .nav-item.active[data-rcl-icon]::before { background-color: transparent !important; box-shadow: none !important; }
+.sidebar .nav-item.active[data-rcl-icon]::after { background: var(--ed-on-ink) !important; }
+.sidebar .nav-item.active .count { color: var(--ed-on-ink) !important; }
+.sidebar .nav-item .count.hot { border-radius: 3px !important; }
+.sidebar .btn.new-task { border-radius: 4px !important; box-shadow: none !important; }
+.me { border-top: 1px solid var(--ed-line) !important; box-shadow: none !important; }
+.sidebar .avatar { box-shadow: none !important; }
+
+/* ---------- tiles: hairlines, no shadows ---------- */
+.stat, .next-up, .action-banner, .signup-card, .list, .table, .hero, .imp-card, .notes-list-pane, .notes-editor-pane,
+.msg-list-pane, .msg-chat-pane, .ov-card, .ov-stat, .auth-card, .ov-person {
+  background: var(--ed-tile) !important; border: 1px solid var(--ed-line) !important; border-radius: 6px !important;
+  box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.ov-person { background: var(--ed-paper) !important; }
+.hero .stat { background: var(--ed-paper) !important; }
+.stat.hot { background: var(--ed-ink) !important; border-color: var(--ed-ink) !important; }
+.ov-metric { background: var(--ed-tile) !important; border: 1px solid var(--ed-line-2); border-radius: 4px !important; }
+.ov-ic { background: transparent !important; box-shadow: none !important; border: 1px solid var(--ed-line); border-radius: 4px !important; }
+.ov-ring { box-shadow: none !important; }
+.ov-ring::before { background: var(--ed-paper) !important; box-shadow: none !important; }
+.ov-how-text { background: var(--ed-paper) !important; border: 1px solid var(--ed-line-2); border-radius: 4px !important; }
+.ov-stack { border-radius: 2px !important; }
+.ov-stack i { border-radius: 0 !important; }
+.ov-pill, .chip, .count-pill, .tag-demo, .team-badge, .imp-chip, .msg-task-stage, .imp-person, .imp-pool-item {
+  border-radius: 3px !important; box-shadow: none !important; background: transparent !important; border: 1px solid var(--ed-line) !important;
+}
+.ov-table th, .ov-table td { border-color: var(--ed-line-2) !important; }
+.ov-table th { background: var(--ed-tile) !important; }
+.ov-tip { border-radius: 4px !important; background: var(--ed-tile) !important; }
+.list-row:hover, .notes-item:hover, .msg-conv:hover { background: var(--hover) !important; box-shadow: none !important; }
+.notes-item.on, .notes-item.active, .msg-conv.on { background: var(--ed-soft) !important; box-shadow: none !important; border-radius: 4px !important; }
+
+/* ---------- board: columns are ruled lanes, cards are index cards ---------- */
+.column { background: transparent !important; border: 1px solid var(--ed-line) !important; border-radius: 6px !important; box-shadow: none !important; }
+.card { background: var(--ed-tile) !important; border: 1px solid var(--ed-line) !important; border-radius: 4px !important; box-shadow: none !important; }
+.card:hover { border-color: var(--ed-ink) !important; box-shadow: none !important; transform: none !important; }
+.column-head .n { border-radius: 3px !important; box-shadow: none !important; background: transparent !important; border: 1px solid var(--ed-line); }
+.empty-col { border: 1px dashed var(--ed-line) !important; border-radius: 4px !important; box-shadow: none !important; }
+
+/* ---------- controls ---------- */
+.btn { border-radius: 4px !important; background: var(--ed-tile) !important; border: 1px solid var(--ed-line) !important; box-shadow: none !important; }
+.btn:hover { background: var(--ed-soft) !important; box-shadow: none !important; }
+.btn.primary, .msg-new, .imp-bar .btn.primary { background: var(--ed-ink) !important; border-color: var(--ed-ink) !important; color: var(--ed-on-ink) !important; }
+.btn.primary:hover { opacity: .88; }
+.btn.ghost, .btn.plain, .btn.link-btn { border-color: transparent !important; background: transparent !important; }
+.icon-btn, .more-btn, .menu-btn { border-radius: 4px !important; box-shadow: none !important; }
+.input, .select, .search, .notes-search, .imp-paste textarea, .msg-composer textarea, .msg-picker-search, .picker-btn,
+.modal input:not([type=checkbox]):not([type=radio]), .modal select, .modal textarea,
+.auth-card input:not([type=checkbox]):not([type=radio]), .panel input:not([type=checkbox]):not([type=radio]), .panel select, .panel textarea, .notes-title, .notes-body {
+  background: var(--ed-tile) !important; border: 1px solid var(--ed-line) !important; border-radius: 4px !important; box-shadow: none !important;
+}
+.title-input { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+.input:focus, .select:focus, .search:focus, .notes-search:focus, .msg-composer textarea:focus, .modal input:focus, .modal select:focus, .modal textarea:focus,
+.auth-card input:focus, .panel input:focus, .panel select:focus, .panel textarea:focus, .title-input:focus {
+  border-color: var(--ed-ink) !important; box-shadow: 0 0 0 1px var(--ed-ink) !important; outline: none !important;
+}
+.tabs, .theme-switch, .imp-filters, .notes-filter, .ov-seg { background: transparent !important; border: 1px solid var(--ed-line) !important; border-radius: 4px !important; padding: 2px !important; box-shadow: none !important; }
+.tabs .tab, .theme-switch button, .imp-filters button, .ov-seg button { border-radius: 3px !important; font-family: var(--ed-mono); font-size: 11px !important; text-transform: uppercase; letter-spacing: .04em; }
+.tabs .tab.on, .tabs .tab.active, .theme-switch .on, .theme-switch [aria-pressed=true], .imp-filters button.on, .ov-seg button.on {
+  background: var(--ed-ink) !important; color: var(--ed-on-ink) !important; box-shadow: none !important;
+}
+.toggle { border-radius: 999px !important; box-shadow: none !important; }
+.toggle.on { background: var(--ed-ink) !important; }
+
+/* ---------- floating layers ---------- */
+.panel { border-radius: 0 !important; background: var(--ed-tile) !important; }
+.modal, .tour-card, .pop, .rcl-del-pop, .msg-picker, .imp-bar, .rcl-notif-ask, .rcl-mention-pop {
+  border-radius: 6px !important; background: var(--ed-tile) !important; border: 1px solid var(--ed-line) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.toast, .rcl-toast { border-radius: 4px !important; font-family: var(--ed-mono); font-size: 12px; }
+
+/* ---------- chat ---------- */
+.msg-bubble { border-radius: 6px !important; box-shadow: none !important; background: var(--ed-soft) !important; }
+.msg-row.mine .msg-bubble { background: var(--ed-ink) !important; color: var(--ed-on-ink) !important; }
+.msg-task, .msg-ref { border-radius: 4px !important; box-shadow: none !important; border: 1px solid var(--ed-line) !important; background: var(--ed-tile) !important; }
+
+/* ---------- import ---------- */
+.imp-drop { border: 1px dashed var(--ed-line) !important; border-radius: 6px !important; box-shadow: none !important; }
+.imp-table-wrap { border: 1px solid var(--ed-line) !important; border-radius: 4px !important; box-shadow: none !important; }
+
+/* ---------- sign in ---------- */
+.auth-card { border-radius: 8px !important; }
+.auth-card .btn { border-radius: 4px !important; }
+
+/* no colour fades on the current-page markers (avoids a half-faded frame when switching) */
+.sidebar .nav-item, .tabs .tab, .ov-seg button { transition: none !important; }
+.sidebar .btn.new-task { background: var(--ed-ink) !important; color: var(--ed-on-ink) !important; border: 1px solid var(--ed-ink) !important; }
+.sidebar .btn.new-task[data-rcl-icon]::before { background: var(--ed-on-ink) !important; }
