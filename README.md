@@ -12,6 +12,10 @@ The Rough Cut Labs studio app (task board, reviews, approvals, team).
 
 `start.sh` copies `api/config.local.php` to `api/config.php` the first time. The data is stored in `../studio-data/studio.db` (outside this folder).
 
+## Share it from this Mac (free, quick)
+
+`~/claude/roughcutlab/start-public.sh` starts the studio, opens a free Cloudflare quick tunnel (`brew install cloudflared` once) and prints a public `https://….trycloudflare.com` link to share. It also writes that address into `api/config.php` so invite links use it, and keeps the Mac awake while it runs. The link changes every time you start it, and it only works while the Mac is on with the lid open. Stop with Ctrl+C.
+
 ## Put it on the web (free): Oracle Cloud
 
 The studio needs PHP 8.1+ with SQLite and a disk that keeps its files. The free route is an

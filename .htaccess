@@ -35,6 +35,6 @@ Options -Indexes
 </IfModule>
 
 # Local-only helper files are never served.
-<FilesMatch "^(router\.php|start\.sh|start-demo\.sh|README\.md|\.gitignore)$">
+<FilesMatch "^(router\.php|start\.sh|start-demo\.sh|start-public\.sh|README\.md|\.gitignore)$">
   Require all denied
 </FilesMatch>
