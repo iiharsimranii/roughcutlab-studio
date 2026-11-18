@@ -91,32 +91,11 @@
     if (saved && !saved.parentNode.querySelector('.rcl-notes-link')) {
       var notes = link('rcl-notes-link', '/notes', NOTES, 'Notes');
       saved.insertAdjacentElement('afterend', notes);
-      var msgs = link('rcl-messages-link', '/messages', MSGS, 'Messages');
-      notes.insertAdjacentElement('afterend', msgs);
-      if (canImport) msgs.insertAdjacentElement('afterend', link('rcl-import-link', '/import', IMPORT, 'Import'));
+      if (canImport) notes.insertAdjacentElement('afterend', link('rcl-import-link', '/import', IMPORT, 'Import'));
     } else if (saved && canImport && !saved.parentNode.querySelector('.rcl-import-link')) {
-      var m = saved.parentNode.querySelector('.rcl-messages-link');
-      if (m) m.insertAdjacentElement('afterend', link('rcl-import-link', '/import', IMPORT, 'Import'));
+      var n = saved.parentNode.querySelector('.rcl-notes-link');
+      if (n) n.insertAdjacentElement('afterend', link('rcl-import-link', '/import', IMPORT, 'Import'));
     }
-    badge();
-  }
-
-  function badge() {
-    document.querySelectorAll('a.rcl-messages-link').forEach(function (a) {
-      var b = a.querySelector('.count');
-      if (!unread) { if (b) b.remove(); return; }
-      if (!b) { b = document.createElement('span'); b.className = 'count hot'; a.appendChild(b); }
-      var text = unread > 99 ? '99+' : String(unread);
-      if (b.textContent !== text) b.textContent = text;
-    });
-  }
-
-  function poll() {
-    if (document.visibilityState !== 'visible') return;
-    fetch('/api/messages/unread', { credentials: 'same-origin' })
-      .then(function (r) { return r.ok ? r.json() : { unread: 0 }; })
-      .then(function (j) { unread = j.unread || 0; badge(); })
-      .catch(function () {});
   }
 
   function start() {
@@ -130,9 +109,6 @@
       if (perms.indexOf('tasks.create') !== -1) { canImport = true; document.querySelectorAll('.rcl-import-link[hidden]').forEach(function (a) { a.hidden = false; }); }
       add();
     }).catch(function () {});
-    poll();
-    setInterval(poll, 10000);
-    document.addEventListener('visibilitychange', poll);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
@@ -304,7 +280,7 @@
     note.onclick = function () {
       window.focus();
       if (n.task_id) location.href = '/#/board?task=' + n.task_id;
-      else if (/ (sent you a message|mentioned you)/.test(n.message)) location.href = '/messages';
+      else if (/ (sent you a message|mentioned you)/.test(n.message)) { if (window.rclChat) window.rclChat.open(); else location.href = '/messages'; }
       else location.href = '/#/my-work';
       note.close();
     };

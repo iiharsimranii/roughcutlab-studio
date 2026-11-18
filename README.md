@@ -90,6 +90,9 @@ table is created automatically on first use).
 
 ## Messages
 
+**Floating chat (bottom-right on every page).** Messages is no longer in the sidebar: a round chat button sits in the bottom-right corner of every page, with the unread count, like social media. Click it for a docked chat window (the full Messages page in compact mode, so task links, @mentions, groups and task chats all work). The arrows button opens the full `/messages` page; the down arrow minimises. The window stays open as you move between pages in the same tab. The task panel's "Message" menu and message notifications open the window instead of leaving the page; task links inside the chat open in the main page. Files: `rcl-chat.js` (launcher and window), `messages.html?embed=1` (compact mode).
+
+
 `/messages` (also **Messages** in the sidebar, with an unread badge) is team chat:
 
 - **Everyone**: one channel for the whole studio. It shows an unread badge but doesn't send notifications.

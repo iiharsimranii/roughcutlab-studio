@@ -19,7 +19,7 @@
       headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'rcl-studio' },
       body: body === undefined ? undefined : JSON.stringify(body),
     }).then(function (r) {
-      if (r.status === 401) { location.href = '/'; throw new Error('signed out'); }
+      if (r.status === 401) { try { window.top.location.href = '/'; } catch (x) { location.href = '/'; } throw new Error('signed out'); }
       return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; });
     });
   }
@@ -582,31 +582,51 @@
     }).then(function () {
       $('app').hidden = false;
       renderConvs();
-      // Links from elsewhere in the studio:
-      //   #12                      open conversation 12
-      //   #to=5&draft=RCL-7        chat with person 5, with "RCL-7" typed in
-      //   #c=12&draft=RCL-7        conversation 12, with "RCL-7" typed in
-      //   #task=7                  the task's own chat, with "RCL-7" typed in
-      var hash = (location.hash || '').slice(1);
-      var params = hash.indexOf('=') !== -1 ? new URLSearchParams(hash) : null;
-      var id = params ? 0 : parseInt(hash, 10);
-      if (params) {
-        var draft = params.get('draft') || '';
-        var go;
-        if (params.get('task')) {
-          var taskId = parseInt(params.get('task'), 10);
-          draft = draft || 'RCL-' + taskId;
-          go = api('POST', '/messages/task/' + taskId).then(function (c) { return loadConvs().then(function () { open(c.id); }); });
-        } else if (params.get('to')) go = openPerson(parseInt(params.get('to'), 10));
-        else if (params.get('c')) { open(parseInt(params.get('c'), 10)); go = Promise.resolve(); }
-        if (go) go.then(function () { if (draft) setDraft(draft); }).catch(function (e) { toast(e.message, true); });
-      }
-      else if (id && convs.some(function (c) { return c.id === id; })) open(id);
-      else if (window.matchMedia('(min-width: 901px)').matches && convs.length) open(convs[0].id);
+      route(true);
+      window.addEventListener('hashchange', function () { route(false); });
     }).catch(function (e) {
       if (e.message !== 'signed out') { $('app').hidden = false; toast(e.message, true); }
     });
   }
 
+
+  // Links from elsewhere in the studio (also used by the chat window, which changes the hash):
+  //   #12                      open conversation 12
+  //   #to=5&draft=RCL-7        chat with person 5, with "RCL-7" typed in
+  //   #c=12&draft=RCL-7        conversation 12, with "RCL-7" typed in
+  //   #task=7                  the task's own chat, with "RCL-7" typed in
+  //   #list                    back to the list of conversations
+  function route(first) {
+    var hash = (location.hash || '').slice(1);
+    var params = hash.indexOf('=') !== -1 ? new URLSearchParams(hash) : null;
+    var id = params ? 0 : parseInt(hash, 10);
+    if (hash === 'list') { open(0); return; }
+    if (params) {
+      var draft = params.get('draft') || '';
+      var go;
+      if (params.get('task')) {
+        var taskId = parseInt(params.get('task'), 10);
+        draft = draft || 'RCL-' + taskId;
+        go = api('POST', '/messages/task/' + taskId).then(function (c) { return loadConvs().then(function () { open(c.id); }); });
+      } else if (params.get('to')) go = openPerson(parseInt(params.get('to'), 10));
+      else if (params.get('c')) { open(parseInt(params.get('c'), 10)); go = Promise.resolve(); }
+      if (go) go.then(function () { if (draft) setDraft(draft); }).catch(function (e) { toast(e.message, true); });
+    }
+    else if (id && convs.some(function (c) { return c.id === id; })) { if (id !== current) open(id); }
+    else if (first && window.matchMedia('(min-width: 901px)').matches && convs.length) open(convs[0].id);
+  }
+
+  // Inside the chat window (an iframe): links to the rest of the studio open in the main page.
+  var EMBED = document.documentElement.classList.contains('rcl-embed');
+  if (EMBED) {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      var href = a.getAttribute('href');
+      if (!href || href.charAt(0) === '#' || /^\/messages/.test(href) || a.target === '_blank') return;
+      e.preventDefault();
+      try { window.top.location.href = href; } catch (x) { location.href = href; }
+    }, true);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
