@@ -1,4 +1,4 @@
-// Rough Cut Lab · Messages page.
+// Rough Cut Labs · Messages page.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var me = null;

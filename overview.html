@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Overview · Rough Cut Labs</title>
+    <script>
+      // Same theme and text size as the studio (saved by its Settings page).
+      (function () {
+        var get = function (k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+        var t = get('rcl-theme', 'system');
+        var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var scale = { small: .92, 'default': 1, large: 1.1, xlarge: 1.22 }[get('rcl-text-size', 'default')] || 1;
+        var root = document.documentElement;
+        root.dataset.theme = dark ? 'dark' : 'light';
+        root.dataset.font = get('rcl-font', 'inter');
+        root.style.setProperty('--text-scale', String(scale));
+      })();
+    </script>
+    <link rel="stylesheet" href="/assets/index-rcl1.css">
+    <link rel="stylesheet" href="/rcl-glass.css?v=15">
+    <link rel="stylesheet" href="/rcl-overview.css?v=4">
+    <link rel="stylesheet" href="/rcl-icons.css?v=1">
+    <link rel="stylesheet" href="/rcl-theme.css?v=1">
+    <meta name="theme-color" content="#0b0b0c">
+    <script defer src="/rcl-extras.js?v=12"></script>
+    <script defer src="/rcl-icons.js?v=1"></script>
+    <script defer src="/rcl-overview.js?v=2"></script>
+  </head>
+  <body>
+    <div class="app" id="app" hidden>
+      <aside class="sidebar" aria-label="Studio">
+        <div class="brand">
+          <img src="/rcl-logo.svg" alt="Rough Cut Labs">
+          <span class="workspace-label">Creative production</span>
+        </div>
+        <a class="nav-item" href="/#/my-work"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5l1.6-6h8.8L14 9.5V13H2z"/><path d="M2 9.5h3.5l1 1.5h3l1-1.5H14"/></svg> My Work</a>
+        <a class="nav-item" href="/#/approvals"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Approvals</a>
+        <a class="nav-item active rcl-overview-link" href="/overview" aria-current="page" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 14V9M6 14V5M10 14V8M14 14V2"/></svg> Overview</a>
+        <div class="nav-section">Workspace</div>
+        <a class="nav-item" href="/#/board"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="3.4" height="11" rx="1"/><rect x="6.3" y="2.5" width="3.4" height="7" rx="1"/><rect x="10.6" y="2.5" width="3.4" height="9" rx="1"/></svg> Team Board</a>
+        <a class="nav-item" href="/#/planner"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.8v2.4M10.5 1.8v2.4"/></svg> Weekly Planner</a>
+        <a class="nav-item" href="/#/saved"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5h8v11L8 10.8 4 13.5z"/></svg> Saved</a>
+        <a class="nav-item" href="/notes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.8h5.5L13 5.3v8.9H4z"/><path d="M9.3 1.8v3.6H13M6.2 8.3h4.6M6.2 10.8h3.2"/></svg> Notes</a>
+        <a class="nav-item rcl-messages-link" href="/messages"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/></svg> Messages</a>
+        <a class="nav-item rcl-import-link" href="/import" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.8 7L8 10.2 11.2 7M2.5 12.5h11"/></svg> Import</a>
+        <div class="sidebar-spacer"></div>
+        <a class="nav-item" href="/#/settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/></svg> Settings</a>
+        <div class="me">
+          <span class="avatar lg" id="me-avatar"></span>
+          <div class="who"><b id="me-name"></b><span id="me-title"></span></div>
+        </div>
+      </aside>
+
+      <main class="main ov-main" id="main">
+        <header class="ov-top">
+          <div>
+            <a class="ov-home" href="/#/my-work"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg> Studio</a>
+            <h1>Overview</h1>
+            <p class="ov-sub">Every task and every person, and how the work is going.</p>
+          </div>
+          <div class="ov-tools">
+            <div class="ov-seg" role="tablist" aria-label="Period">
+              <button type="button" data-days="30">30 days</button>
+              <button type="button" data-days="90" class="on">90 days</button>
+              <button type="button" data-days="365">Year</button>
+            </div>
+          </div>
+        </header>
+        <div class="ov-error" id="error" role="alert" hidden></div>
+
+        <section class="ov-stats" id="stats" aria-label="Summary"></section>
+
+        <section class="ov-row">
+          <article class="ov-card ov-throughput">
+            <header class="ov-card-head"><div><h2>Throughput</h2><p>Tasks created and finished each week</p></div><div class="ov-legend" id="tp-legend"></div></header>
+            <div class="ov-chart" id="tp-chart"></div>
+          </article>
+          <article class="ov-card ov-stages">
+            <header class="ov-card-head"><div><h2>Work by stage</h2><p id="stage-sub"></p></div></header>
+            <div id="stage-chart"></div>
+          </article>
+        </section>
+
+        <section class="ov-card">
+          <header class="ov-card-head">
+            <div><h2>People and quality of work</h2><p id="people-sub"></p></div>
+            <button type="button" class="ov-how" id="how" aria-expanded="false">How is quality scored?</button>
+          </header>
+          <div class="ov-how-text" id="how-text" hidden>
+            <p><b>Quality score</b> (0 to 100) is worked out from tasks a person finished in the period: <b>50%</b> first-pass rate (approved without anyone asking for changes), <b>35%</b> on-time rate (finished on or before the deadline) and <b>15%</b> version efficiency (fewer versions per task is better). People with nothing finished yet show no score.</p>
+            <p><b>Approvers</b> also show how many reviews they gave and how long, on average, a version waited for them.</p>
+          </div>
+          <div class="ov-people" id="people"></div>
+        </section>
+
+        <section class="ov-card">
+          <header class="ov-card-head">
+            <div><h2>All tasks</h2><p id="tasks-sub"></p></div>
+            <div class="ov-filters">
+              <input class="input" id="q" type="search" placeholder="Search tasks" aria-label="Search tasks">
+              <select class="select" id="f-stage" aria-label="Stage"><option value="">All stages</option></select>
+              <select class="select" id="f-person" aria-label="Person"><option value="">Everyone</option><option value="none">Unassigned</option></select>
+              <label class="ov-check"><input type="checkbox" id="f-overdue"> Overdue only</label>
+            </div>
+          </header>
+          <div class="ov-table-wrap"><table class="ov-table" id="tasks"><thead><tr>
+            <th data-sort="id">Task</th><th data-sort="client">Client · project</th><th data-sort="assignee">Assigned to</th><th data-sort="stage">Stage</th><th data-sort="due_date">Deadline</th><th data-sort="versions" class="num">Versions</th>
+          </tr></thead><tbody></tbody></table></div>
+        </section>
+      </main>
+    </div>
+    <div class="toast-wrap" id="toast-wrap" aria-live="assertive"></div>
+  </body>
+</html>

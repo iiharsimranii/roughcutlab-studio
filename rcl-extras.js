@@ -1,4 +1,4 @@
-// Rough Cut Lab extras: a show/hide eye button on every password field.
+// Rough Cut Labs extras: a show/hide eye button on every password field.
 // The buttons live in their own layer on <body> and never touch the app's own markup,
 // so they can't interfere with the app.
 (function () {
@@ -66,14 +66,15 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
-// Rough Cut Lab extras: "Notes" and "Messages" links in the studio sidebar (under Saved), and
+// Rough Cut Labs extras: "Notes" and "Messages" links in the studio sidebar (under Saved), and
 // an unread badge on Messages on every page. They are plain links to the separate /notes and
 // /messages pages, so the studio app itself is not changed.
 (function () {
   var NOTES = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.8h5.5L13 5.3v8.9H4z"/><path d="M9.3 1.8v3.6H13M6.2 8.3h4.6M6.2 10.8h3.2"/></svg>';
   var MSGS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/></svg>';
   var IMPORT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.8 7L8 10.2 11.2 7M2.5 12.5h11"/></svg>';
-  var unread = 0, canImport = false;
+  var OVERVIEW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 14V9M6 14V5M10 14V8M14 14V2"/></svg>';
+  var unread = 0, canImport = false, canOversee = false;
 
   function link(cls, href, icon, label) {
     var a = document.createElement('a');
@@ -84,6 +85,8 @@
   }
 
   function add() {
+    var appr = document.querySelector('.sidebar a.nav-item[href="#/approvals"]');
+    if (appr && canOversee && !appr.parentNode.querySelector('.rcl-overview-link')) appr.insertAdjacentElement('afterend', link('rcl-overview-link', '/overview', OVERVIEW, 'Overview'));
     var saved = document.querySelector('.sidebar a.nav-item[href="#/saved"]');
     if (saved && !saved.parentNode.querySelector('.rcl-notes-link')) {
       var notes = link('rcl-notes-link', '/notes', NOTES, 'Notes');
@@ -122,7 +125,10 @@
     add();
     // The Import link is only for people who may create tasks.
     fetch('/api/auth/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (j && j.user && (j.user.permissions || []).indexOf('tasks.create') !== -1) { canImport = true; add(); document.querySelectorAll('.rcl-import-link[hidden]').forEach(function (a) { a.hidden = false; }); }
+      var perms = (j && j.user && j.user.permissions) || [];
+      if (perms.indexOf('work.oversee') !== -1 || perms.indexOf('users.manage') !== -1) { canOversee = true; document.querySelectorAll('.rcl-overview-link[hidden]').forEach(function (a) { a.hidden = false; }); }
+      if (perms.indexOf('tasks.create') !== -1) { canImport = true; document.querySelectorAll('.rcl-import-link[hidden]').forEach(function (a) { a.hidden = false; }); }
+      add();
     }).catch(function () {});
     poll();
     setInterval(poll, 10000);
@@ -131,7 +137,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
-// Rough Cut Lab extras: a "Message" button in the task panel (next to Save). It opens a small
+// Rough Cut Labs extras: a "Message" button in the task panel (next to Save). It opens a small
 // chooser: the task's own chat, Everyone, a recent chat, or anyone in the studio. Picking one
 // opens Messages with the task number already typed, so the task shows as a card.
 (function () {
@@ -267,7 +273,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
-// Rough Cut Lab extras: pop-up notifications on the computer (macOS Notification Center,
+// Rough Cut Labs extras: pop-up notifications on the computer (macOS Notification Center,
 // Windows notifications). Everything the studio already notifies about (assigned to you,
 // waiting for your approval, approved, changes requested, comments, blocked/unblocked,
 // delivered, sign-up requests) also pops up while the studio is open in a tab.
@@ -290,7 +296,7 @@
     var shown = parseInt(store(SHOWN_KEY) || '0', 10);
     if (n.id <= shown) return;          // another tab already showed it
     store(SHOWN_KEY, String(n.id));
-    var note = new Notification('Rough Cut Lab', {
+    var note = new Notification('Rough Cut Labs', {
       body: n.message,
       icon: '/rcl-icon.png',
       tag: 'rcl-' + n.id,               // the same notification never appears twice
@@ -345,7 +351,7 @@
     bar.querySelector('.rcl-on').onclick = function () {
       Notification.requestPermission().then(function (p) {
         hideBar();
-        if (p === 'granted') new Notification('Rough Cut Lab', { body: 'Notifications are on. You will get a pop-up when something needs you.', icon: '/rcl-icon.png', tag: 'rcl-welcome' });
+        if (p === 'granted') new Notification('Rough Cut Labs', { body: 'Notifications are on. You will get a pop-up when something needs you.', icon: '/rcl-icon.png', tag: 'rcl-welcome' });
       });
     };
     bar.querySelector('.rcl-later').onclick = function () {

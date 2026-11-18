@@ -1,4 +1,4 @@
-// Rough Cut Lab · Timecoded review notes, shown inside the task panel above the brief.
+// Rough Cut Labs · Timecoded review notes, shown inside the task panel above the brief.
 // Type "0:12 hold the product turn longer" (a leading timecode is optional) and press Enter.
 // Each note is a checkbox; ticking records the version it was fixed in.
 (function () {

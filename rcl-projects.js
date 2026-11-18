@@ -1,4 +1,4 @@
-// Rough Cut Lab extras: delete clients and projects from Settings → Projects.
+// Rough Cut Labs extras: delete clients and projects from Settings → Projects.
 // Nothing is lost: tasks under a deleted client or project move to "No client · No project",
 // the built-in home for tasks that have no client (it is also the default in New task).
 (function () {

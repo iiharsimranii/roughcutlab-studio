@@ -1,4 +1,4 @@
-// Rough Cut Lab · @mention picker. Type "@" in the Messages box or a task comment box to pick
+// Rough Cut Labs · @mention picker. Type "@" in the Messages box or a task comment box to pick
 // a person; ↑ ↓ to move, Enter or Tab to choose, Esc to close. The server notifies them.
 (function () {
   var people = null, me = null, loading = false;

@@ -1,5 +1,5 @@
 <?php
-// Rough Cut Lab studio API. Every request under /api/ is routed here (see the
+// Rough Cut Labs studio API. Every request under /api/ is routed here (see the
 // .htaccess next to index.html). Permission rules live in lib/workflow.php.
 if (PHP_VERSION_ID < 80100) {
   http_response_code(500);
@@ -1305,6 +1305,7 @@ require __DIR__ . '/lib/messages.php';
 require __DIR__ . '/lib/review_notes.php';
 require __DIR__ . '/lib/reminders.php';
 require __DIR__ . '/lib/import.php';
+require __DIR__ . '/lib/overview.php';
 
 // ---------- dispatch ----------
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';

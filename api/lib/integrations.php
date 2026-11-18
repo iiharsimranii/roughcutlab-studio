@@ -99,36 +99,36 @@ function email_button(string $url, string $label): string {
 function send_invite(string $to, string $name, string $inviter, string $url): array {
   if (!email_enabled()) return ['status' => 'not_configured'];
   $first = first_name($name);
-  $text = "Hi $first,\n\n$inviter has invited you to the Rough Cut Lab studio, where the team plans, reviews and delivers creative work.\n\nAccept your invitation and choose a password:\n$url\n\nThis link is just for you ($to) and works once. If you were not expecting it, you can ignore this email.";
-  $html = email_html('<img src="' . esc(public_url()) . '/rcl-logo.png" alt="Rough Cut Lab" width="120" style="display:block;margin:0 0 20px">'
-    . '<p>Hi ' . esc($first) . ',</p><p>' . esc($inviter) . ' has invited you to the <b>Rough Cut Lab studio</b>, where the team plans, reviews and delivers creative work.</p>'
+  $text = "Hi $first,\n\n$inviter has invited you to the Rough Cut Labs studio, where the team plans, reviews and delivers creative work.\n\nAccept your invitation and choose a password:\n$url\n\nThis link is just for you ($to) and works once. If you were not expecting it, you can ignore this email.";
+  $html = email_html('<img src="' . esc(public_url()) . '/rcl-logo.png" alt="Rough Cut Labs" width="120" style="display:block;margin:0 0 20px">'
+    . '<p>Hi ' . esc($first) . ',</p><p>' . esc($inviter) . ' has invited you to the <b>Rough Cut Labs studio</b>, where the team plans, reviews and delivers creative work.</p>'
     . email_button($url, 'Accept invitation')
     . '<p style="color:#7a7c85;font-size:12px">Or paste this link into your browser:<br>' . esc($url) . '</p>'
     . '<p style="color:#7a7c85;font-size:12px">This link is just for you (' . esc($to) . ') and works once. If you were not expecting it, you can ignore this email.</p>');
-  return send_email($to, "$inviter invited you to the Rough Cut Lab studio", $text, $html);
+  return send_email($to, "$inviter invited you to the Rough Cut Labs studio", $text, $html);
 }
 
 function send_reset(string $to, string $name, string $url): array {
   $first = first_name($name);
-  $text = "Hi $first,\n\nSomeone (hopefully you) asked to reset your Rough Cut Lab studio password. Choose a new one here:\n$url\n\nThe link works once and expires in one hour. If you did not ask for this, ignore this email; your password stays the same.";
-  $html = email_html('<p>Hi ' . esc($first) . ',</p><p>Someone (hopefully you) asked to reset your <b>Rough Cut Lab studio</b> password.</p>'
+  $text = "Hi $first,\n\nSomeone (hopefully you) asked to reset your Rough Cut Labs studio password. Choose a new one here:\n$url\n\nThe link works once and expires in one hour. If you did not ask for this, ignore this email; your password stays the same.";
+  $html = email_html('<p>Hi ' . esc($first) . ',</p><p>Someone (hopefully you) asked to reset your <b>Rough Cut Labs studio</b> password.</p>'
     . email_button($url, 'Choose a new password')
     . '<p style="color:#7a7c85;font-size:12px">The link works once and expires in one hour. If you did not ask for this, ignore this email; your password stays the same.</p>');
-  return send_email($to, 'Reset your Rough Cut Lab studio password', $text, $html);
+  return send_email($to, 'Reset your Rough Cut Labs studio password', $text, $html);
 }
 
 function send_signup_notice(string $to, string $adminName, array $person): array {
   $url = public_url() . '/#/settings';
-  $text = 'Hi ' . first_name($adminName) . ",\n\n{$person['name']} ({$person['email']}) asked to join the Rough Cut Lab studio as \"{$person['title']}\".\n\nThey cannot sign in until you approve them. Review the request and choose their role and permissions in Settings:\n$url";
-  $html = email_html('<p>Hi ' . esc(first_name($adminName)) . ',</p><p><b>' . esc($person['name']) . '</b> (' . esc($person['email']) . ') asked to join the Rough Cut Lab studio as <b>' . esc($person['title']) . '</b>.</p><p>They cannot sign in until you approve them.</p>' . email_button($url, 'Review request'));
+  $text = 'Hi ' . first_name($adminName) . ",\n\n{$person['name']} ({$person['email']}) asked to join the Rough Cut Labs studio as \"{$person['title']}\".\n\nThey cannot sign in until you approve them. Review the request and choose their role and permissions in Settings:\n$url";
+  $html = email_html('<p>Hi ' . esc(first_name($adminName)) . ',</p><p><b>' . esc($person['name']) . '</b> (' . esc($person['email']) . ') asked to join the Rough Cut Labs studio as <b>' . esc($person['title']) . '</b>.</p><p>They cannot sign in until you approve them.</p>' . email_button($url, 'Review request'));
   return send_email($to, "{$person['name']} asked to join the studio", $text, $html);
 }
 
 function send_approved(string $to, string $name): array {
   $url = public_url();
-  $text = 'Hi ' . first_name($name) . ",\n\nYour request to join the Rough Cut Lab studio was approved. Sign in here:\n$url";
-  $html = email_html('<p>Hi ' . esc(first_name($name)) . ',</p><p>Your request to join the <b>Rough Cut Lab studio</b> was approved.</p>' . email_button($url, 'Sign in'));
-  return send_email($to, 'You can now sign in to the Rough Cut Lab studio', $text, $html);
+  $text = 'Hi ' . first_name($name) . ",\n\nYour request to join the Rough Cut Labs studio was approved. Sign in here:\n$url";
+  $html = email_html('<p>Hi ' . esc(first_name($name)) . ',</p><p>Your request to join the <b>Rough Cut Labs studio</b> was approved.</p>' . email_button($url, 'Sign in'));
+  return send_email($to, 'You can now sign in to the Rough Cut Labs studio', $text, $html);
 }
 
 function send_email(string $to, string $subject, string $text, string $html): array {

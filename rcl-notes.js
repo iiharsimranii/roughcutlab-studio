@@ -1,4 +1,4 @@
-// Rough Cut Lab · Notes page.
+// Rough Cut Labs · Notes page.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var notes = [];

@@ -1,4 +1,4 @@
-// Rough Cut Lab · Content calendar import.
+// Rough Cut Labs · Content calendar import.
 // Reads an Excel (.xlsx) or CSV file in the browser (nothing is uploaded until you click
 // Import), guesses what each column means, lets you correct it, previews every task with
 // problems flagged, and then creates the tasks through the studio's own rules.

@@ -35,11 +35,6 @@ function imp_priority(string $v, ?string &$warn): string {
 }
 
 function import_setup_data(array $me): array {
-  // Clients that share a name (differing only in capitals) act as one: their projects are pooled.
-  foreach (all('SELECT id, name FROM clients') as $c) {
-    $win = $clients[imp_norm($c['name'])]['id'];
-    if ($win !== (int) $c['id']) foreach ($projects[(int) $c['id']] ?? [] as $k => $pr) $projects[$win][$k] = $projects[$win][$k] ?? $pr;
-  }
   $load = [];
   foreach (all("SELECT assignee_id AS id, COUNT(*) AS n FROM tasks WHERE assignee_id IS NOT NULL AND stage != 'delivered' GROUP BY assignee_id") as $r) $load[(int) $r['id']] = (int) $r['n'];
   $people = [];
@@ -86,6 +81,11 @@ function import_plan(array $me, array $rows, array $opts): array {
   foreach (all('SELECT id, name, client_id FROM projects') as $p) {
     $projects[(int) $p['client_id']][imp_norm($p['name'])] = ['id' => (int) $p['id'], 'name' => $p['name']];
     $projectByName[imp_norm($p['name'])][] = (int) $p['client_id'];
+  }
+  // Clients that share a name (differing only in capitals) act as one: their projects are pooled.
+  foreach (all('SELECT id, name FROM clients') as $c) {
+    $win = $clients[imp_norm($c['name'])]['id'];
+    if ($win !== (int) $c['id']) foreach ($projects[(int) $c['id']] ?? [] as $k => $pr) $projects[$win][$k] = $projects[$win][$k] ?? $pr;
   }
   $load = [];
   foreach (all("SELECT assignee_id AS id, COUNT(*) AS n FROM tasks WHERE assignee_id IS NOT NULL AND stage != 'delivered' GROUP BY assignee_id") as $r) $load[(int) $r['id']] = (int) $r['n'];

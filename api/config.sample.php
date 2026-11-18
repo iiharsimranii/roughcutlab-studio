@@ -15,7 +15,7 @@ return [
 
   // Emails (invitations, password resets). An address on your own domain, created in
   // cPanel → Email Accounts. With only EMAIL_FROM set, mail goes out through the server.
-  'EMAIL_FROM' => 'Rough Cut Lab Studio <studio@roughcutlab.in>',
+  'EMAIL_FROM' => 'Rough Cut Labs Studio <studio@roughcutlab.in>',
   // Optional: send through that mailbox over SMTP instead (often better delivery).
   'SMTP_HOST' => '',          // e.g. mail.roughcutlab.in
   'SMTP_PORT' => '465',
