@@ -423,3 +423,5 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea
 :root[data-style="editorial"] .rcl-chat-dock { border-radius: 8px; box-shadow: var(--shadow-pop); }
 :root[data-style="editorial"] .rcl-chat-title b { font-family: var(--rcl-mono); text-transform: uppercase; font-size: .8em; letter-spacing: .06em; }
 :root[data-theme=dark] .rcl-chat-launcher { box-shadow: 0 10px 28px rgba(0, 0, 0, .55); }
+/* the chat window, button and badge must obey the hidden attribute (display rules above would win) */
+.rcl-chat-dock[hidden], .rcl-chat-launcher[hidden], .rcl-chat-badge[hidden] { display: none !important; }
