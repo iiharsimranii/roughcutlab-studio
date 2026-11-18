@@ -23,4 +23,5 @@ DATABASE_PATH="$(cd .. && pwd)/studio-data/demo.db" \
 PUBLIC_URL=http://127.0.0.1:8081 \
 EMAIL_OUTBOX="$(cd .. && pwd)/studio-data/demo-outbox" \
 RESET_WORKSPACE= \
+export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-8}"  # several requests at once
 exec "$PHP" -S 127.0.0.1:8081 router.php

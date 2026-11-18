@@ -12,7 +12,7 @@ command -v cloudflared >/dev/null || { echo "Install the tunnel tool first:  bre
 if ! curl -s -o /dev/null -m 2 "http://[::1]:8080/api/auth/me" && ! curl -s -o /dev/null -m 2 "http://127.0.0.1:8080/api/auth/me"; then
   echo "Starting the studio on this Mac..."
   PHP="$(command -v php || echo /opt/homebrew/bin/php)"
-  "$PHP" -S localhost:8080 router.php >/tmp/roughcutlab-server.log 2>&1 &
+  PHP_CLI_SERVER_WORKERS=8 "$PHP" -S localhost:8080 router.php >/tmp/roughcutlab-server.log 2>&1 &
   SERVER_PID=$!
   sleep 1
 fi

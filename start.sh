@@ -9,4 +9,5 @@ if curl -s -o /dev/null http://localhost:8080/ 2>/dev/null; then
   echo "Rough Cut Lab is already running → http://localhost:8080"; exit 0
 fi
 echo "Rough Cut Lab studio → http://localhost:8080  (Ctrl+C to stop)"
+export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-8}"  # several requests at once
 exec "$PHP" -S localhost:8080 router.php
