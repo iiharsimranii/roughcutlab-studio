@@ -5,7 +5,6 @@
    Loaded last on every page; it only restyles. Icons come from rcl-icons.css. */
 
 :root {
-  --font-ui: "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 
   /* Brand: monochrome */
   --rcl-ink: #0b0b0c;
@@ -340,3 +339,29 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea
 :root[data-theme=dark] .rcl-sp-editorial { background: #151618; }
 :root[data-theme=dark] .rcl-sp-editorial i { background: #1b1c1f; border-color: rgba(255, 255, 255, .18); }
 :root[data-theme=dark] .rcl-sp-editorial .a { background: #f3f3ef; }
+
+/* ---------- Task title in the panel: a heading, not a boxed field ----------
+   Padding on both sides (pulled back with a negative margin so the text still lines up
+   with the panel), flat until hovered or edited, in every style. Selectors carry
+   [data-style] so they outrank each style's general input rules. */
+:root[data-style] .panel input.title-input:not([type=checkbox]):not([type=radio]) {
+  padding: 6px 12px 8px !important; margin-left: -12px !important; width: calc(100% + 24px) !important; max-width: calc(100% + 24px) !important;
+  box-sizing: border-box !important; text-overflow: ellipsis;
+  background: transparent !important; border: 1px solid transparent !important; box-shadow: none !important; border-radius: 12px !important;
+}
+:root[data-style] .panel input.title-input:not([type=checkbox]):not([type=radio]):hover { background: var(--hover) !important; }
+:root[data-style] .panel input.title-input:not([type=checkbox]):not([type=radio]):focus { background: var(--surface-solid) !important; border-color: var(--text) !important; box-shadow: 0 0 0 1px var(--text) !important; outline: none !important; }
+:root[data-style="soft"] .panel input.title-input:not([type=checkbox]):not([type=radio]):hover { background: transparent !important; box-shadow: var(--neu-press-sm) !important; }
+:root[data-style="soft"] .panel input.title-input:not([type=checkbox]):not([type=radio]):focus { background: var(--neu-bg) !important; border-color: transparent !important; box-shadow: var(--neu-press), 0 0 0 2px var(--text) !important; }
+:root[data-style="editorial"] .panel input.title-input:not([type=checkbox]):not([type=radio]) { border-radius: 4px !important; }
+:root[data-style="editorial"] .panel input.title-input:not([type=checkbox]):not([type=radio]):hover { background: transparent !important; border-color: var(--ed-line) !important; }
+:root[data-style="editorial"] .panel input.title-input:not([type=checkbox]):not([type=radio]):focus { background: var(--ed-tile) !important; border-color: var(--ed-ink) !important; box-shadow: 0 0 0 1px var(--ed-ink) !important; }
+
+/* ---------- Fonts: each style has its own; the Text style setting still wins ----------
+   "Default" in Settings → Appearance → Text style (stored as "inter") means "use the
+   style's own font". System / Rounded / Serif keep working as before. */
+:root { --rcl-mono: "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+:root[data-font=inter], :root:not([data-font]) { --font-ui: "Plus Jakarta Sans", "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+:root[data-style="soft"][data-font=inter], :root[data-style="soft"]:not([data-font]) { --font-ui: Poppins, "Plus Jakarta Sans", -apple-system, "Segoe UI", system-ui, sans-serif; }
+:root[data-style="editorial"][data-font=inter], :root[data-style="editorial"]:not([data-font]) { --font-ui: "Inter Tight", "Inter Variable", Inter, -apple-system, "Segoe UI", system-ui, sans-serif; }
+:root[data-style="soft"] { font-size: calc(13.5px * var(--text-scale, 1)); }   /* Poppins runs wide: same visual size as the others */

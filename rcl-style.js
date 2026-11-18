@@ -26,8 +26,21 @@
     var cur = get();
     document.querySelectorAll('.rcl-style-choice').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.style === cur ? 'true' : 'false'); });
   }
+  function relabel(host) {
+    // "Inter" under Text style now means "the style's own font".
+    var sample = host.querySelector('[data-font-sample="inter"]');
+    var btn = sample && sample.closest('.choice');
+    if (!btn || btn.dataset.rclRelabelled) return;
+    btn.dataset.rclRelabelled = '1';
+    var b = btn.querySelector('b'), small = btn.querySelector('small');
+    if (b) b.textContent = 'Default';
+    if (small) small.textContent = "The style's own font";
+    sample.removeAttribute('data-font-sample');
+    sample.style.fontFamily = 'var(--font-ui)';
+  }
   function add() {
     var host = document.querySelector('.appearance');
+    if (host) relabel(host);
     if (!host || host.querySelector('.rcl-style-section')) return;
     var sec = document.createElement('section');
     sec.className = 'rcl-style-section';

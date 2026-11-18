@@ -34,6 +34,7 @@ Everyone picks a style in **Settings → Appearance → Style**. It is saved on 
 - **Classic**: `rcl-theme.css` on its own. Frosted white cards, airy canvas, pill controls.
 - **Soft** (default): neumorphism. Surfaces in the page colour, raised by light and shade; inputs, the current page and selected options pressed in. File: `rcl-neu.css`.
 - **Editorial**: a printed-report look like the Pulmify dashboard. Paper background, hairline rules, monospace caps labels, big light headings and numbers, solid black for what matters. File: `rcl-editorial.css`.
+- Each style has its own fonts: Classic uses Plus Jakarta Sans, Soft uses Poppins, Editorial uses Inter Tight with IBM Plex Mono for labels (loaded from Google Fonts; system fonts are used if offline). Text style → Default means "the style's own font"; System, Rounded and Serif still override it.
 - All three work in light and dark. The My Work and Approvals dashboards follow the chosen style too.
 - Sources live in `tools/`: edit `tools/rcl-neu.src.css` or `tools/rcl-editorial.src.css`, then run `sh tools/build-styles.sh`. It writes the served files with every rule limited to its own style (`html[data-style="..."]`). The picker is `rcl-style.js`. To change the default style, change `"soft"` in the one-line script at the top of each page and in `rcl-style.js`.
 

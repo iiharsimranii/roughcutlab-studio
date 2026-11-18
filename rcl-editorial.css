@@ -12,7 +12,7 @@
   --ed-ink: #0b0b0c;
   --ed-on-ink: #f6f6f3;
   --ed-soft: #ebece6;
-  --ed-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "JetBrains Mono", Consolas, monospace;
+  --ed-mono: var(--rcl-mono);
 
   --bg: var(--ed-paper);
   --canvas: none;
