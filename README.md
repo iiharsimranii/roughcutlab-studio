@@ -12,12 +12,16 @@ The Rough Cut Labs studio app (task board, reviews, approvals, team).
 
 `start.sh` copies `api/config.local.php` to `api/config.php` the first time. The data is stored in `../studio-data/studio.db` (outside this folder).
 
-## Put it on the web later (cPanel, like the Design Dimensions site)
+## Put it on the web (free): Oracle Cloud
 
-- Upload everything in this folder (the helper files `router.php`, `start.sh`, `README.md` are blocked from the web by .htaccess) to the subdomain's folder (for example `team.roughcutlab.in`).
-- Copy `api/config.sample.php` to `api/config.php` and fill in PUBLIC_URL, DATABASE_PATH (outside public_html), and EMAIL_FROM.
-- Set RESET_WORKSPACE to a phrase you choose, open the site, and use that phrase on the setup screen to create the first administrator. Afterwards you can leave it or empty it, but setting it to a DIFFERENT phrase later wipes all data.
-- Google sign-in redirect URI: `https://<your domain>/api/auth/google/callback`
+The studio needs PHP 8.1+ with SQLite and a disk that keeps its files. The free route is an
+Oracle Cloud "Always Free" server: step-by-step guide in **`deploy/ORACLE.md`**.
+
+1. `sh tools/make-deploy.sh` builds `~/Downloads/roughcutlab-deploy.zip` from the last commit (no settings or data inside).
+2. Upload it to the server and run `sudo bash oracle-setup.sh <your-address> [studio.db]`. It installs PHP, SQLite and Caddy (automatic HTTPS), opens the ports, writes the settings, and schedules reminders every 15 minutes and a nightly backup.
+3. Run the same two steps again to update; settings and data are kept.
+
+cPanel hosting also works (the `.htaccess` is ready): upload the files, copy `api/config.sample.php` to `api/config.php` and fill it in.
 
 ## Look and extras
 
