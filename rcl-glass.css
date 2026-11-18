@@ -426,3 +426,16 @@ input[data-rcl-pw] { padding-right: 42px !important; }
 .rcl-mention-mid { display: flex; flex-direction: column; min-width: 0; }
 .rcl-mention-mid b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rcl-mention-mid span { color: var(--muted); font-size: .85em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Settings → Projects: delete clients and projects (rcl-projects.js) ---------- */
+.rcl-del { height: 26px; padding: 0 10px; font-size: .85em; color: #d1281d; }
+:root[data-theme=dark] .rcl-del { color: #ff6b61; }
+.rcl-builtin { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--fill); color: var(--muted); font-size: .78em; font-weight: 600; line-height: 20px; }
+.rcl-del-pop { position: absolute; z-index: 1000; display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-pop); border: 1px solid var(--border); box-sizing: border-box; }
+.rcl-del-pop button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 0; background: transparent; color: var(--text); font: inherit; padding: 9px 11px; border-radius: 10px; cursor: pointer; }
+.rcl-del-pop button:hover, .rcl-del-pop button:focus-visible { background: var(--fill); outline: none; }
+.rcl-del-pop b { color: #d1281d; font-weight: 600; }
+:root[data-theme=dark] .rcl-del-pop b { color: #ff6b61; }
+.rcl-del-pop span { color: var(--muted); font-size: .86em; line-height: 1.35; }
+.rcl-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10000; max-width: min(520px, calc(100vw - 32px)); padding: 11px 16px; border-radius: 12px; background: #1c1c1e; color: #fff; box-shadow: var(--shadow-pop); font-weight: 500; }
+.rcl-toast.bad { background: #d1281d; }

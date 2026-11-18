@@ -78,6 +78,7 @@ function import_plan(array $me, array $rows, array $opts): array {
     if ($u['is_demo'] && !demo_mode()) continue;
     $users[(int) $u['id']] = $u;
   }
+  $blankId = blank_project_id();   // make sure the No client bucket exists before reading clients
   $clients = [];   // normalised name → ['id', 'name']
   foreach (all('SELECT id, name FROM clients') as $c) $clients[imp_norm($c['name'])] = ['id' => (int) $c['id'], 'name' => $c['name']];
   $projects = [];  // client id → [normalised name → ['id', 'name']]
@@ -116,8 +117,11 @@ function import_plan(array $me, array $rows, array $opts): array {
       $cid = $projectByName[imp_norm($projectName)][0];
       foreach ($clients as $c) if ($c['id'] === $cid) { $client = $c; $clientName = $c['name']; }
     }
-    if ($clientName === '') $err[] = 'No client';
-    else {
+    if ($clientName === '') {
+      $bc = one('SELECT c.id, c.name FROM projects p JOIN clients c ON c.id = p.client_id WHERE p.id = ?', $blankId);
+      $client = ['id' => (int) $bc['id'], 'name' => $bc['name']]; $clientName = $bc['name'];
+      $warn[] = 'No client, so it goes under No client · No project';
+    } else {
       $client = $client ?? ($clients[imp_norm($clientName)] ?? null);
       if (!$client) {
         if ($createMissing) { $client = ['id' => 0, 'name' => $clientName]; $clientIsNew = true; $newClients[imp_norm($clientName)] = $clientName; }

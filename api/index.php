@@ -133,8 +133,27 @@ function check_new_password(string $pw): void {
 
 // ---------- reference data ----------
 function visible_projects(array $user): array {
-  $rows = all('SELECT p.id, p.name, p.client_id, p.is_demo, c.name AS client_name FROM projects p JOIN clients c ON c.id = p.client_id ORDER BY c.name, p.name');
+  $blank = blank_project_id();
+  $rows = all('SELECT p.id, p.name, p.client_id, p.is_demo, c.name AS client_name FROM projects p JOIN clients c ON c.id = p.client_id ORDER BY (p.id = ?) DESC, c.name, p.name', $blank);
   return array_values(array_filter($rows, fn ($p) => has_project_access($user, $p['id'])));
+}
+
+// Tasks without a client or project live in a built-in "No client · No project" bucket, so the
+// rest of the studio (which expects every task to have a project) keeps working. It is made on
+// first use and cannot be deleted; deleting a client or project moves its tasks here.
+const BLANK_CLIENT = 'No client';
+const BLANK_PROJECT = 'No project';
+function blank_project_id(): int {
+  static $id = null;
+  if ($id) return $id;
+  $saved = (int) (setting('blank_project_id') ?? 0);
+  if ($saved && one('SELECT id FROM projects WHERE id = ?', $saved)) return $id = $saved;
+  $c = one('SELECT id FROM clients WHERE name = ?', BLANK_CLIENT);
+  $cid = $c ? (int) $c['id'] : (int) run('INSERT INTO clients (name) VALUES (?)', BLANK_CLIENT)['id'];
+  $pr = one('SELECT id FROM projects WHERE client_id = ? AND name = ?', $cid, BLANK_PROJECT);
+  $id = $pr ? (int) $pr['id'] : (int) run('INSERT INTO projects (name, client_id) VALUES (?,?)', BLANK_PROJECT, $cid)['id'];
+  set_setting('blank_project_id', (string) $id);
+  return $id;
 }
 
 // ---------- roles ----------
@@ -592,7 +611,7 @@ route('POST', '/tasks', function () {
   $b = body();
   $title = str($b['title'] ?? '', 200);
   if (!$title) bad('Give the task a title.');
-  $projectId = (int) ($b['project_id'] ?? 0);
+  $projectId = (int) ($b['project_id'] ?? 0) ?: blank_project_id();
   if (!one('SELECT id FROM projects WHERE id = ?', $projectId)) bad('Choose a project.');
   if (!has_project_access($me, $projectId)) forbid('You do not have access to that project.');
   $assignee = check_person(opt_id($b['assignee_id'] ?? null), $projectId, 'Assignee', 'assets.submit');
@@ -1192,8 +1211,51 @@ route('GET', '/admin/projects', function () {
   need('users.manage');
   json_out([
     'clients' => all('SELECT * FROM clients ORDER BY name'),
-    'projects' => all('SELECT p.*, c.name AS client_name, (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id) AS task_count FROM projects p JOIN clients c ON c.id = p.client_id ORDER BY c.name, p.name'),
+    'projects' => all('SELECT p.*, c.name AS client_name, (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id) AS task_count, (p.id = ?) AS is_blank FROM projects p JOIN clients c ON c.id = p.client_id ORDER BY c.name, p.name', blank_project_id()),
   ]);
+});
+// Deleting never deletes work: the tasks move to "No client · No project".
+function move_tasks_to_blank(array $projectIds, array $me, string $why): int {
+  if (!$projectIds) return 0;
+  $blank = blank_project_id();
+  $in = implode(',', array_map('intval', $projectIds));
+  $tasks = all("SELECT id FROM tasks WHERE project_id IN ($in)");
+  foreach ($tasks as $t) {
+    run('UPDATE tasks SET project_id = ?, updated_at = ? WHERE id = ?', $blank, now(), $t['id']);
+    log_activity((int) $t['id'], $me['id'], 'edited', "Moved to No client · No project ($why was deleted)");
+  }
+  return count($tasks);
+}
+route('DELETE', '/admin/projects/:id', function ($p) {
+  $me = need('users.manage');
+  $id = (int) $p['id'];
+  $pr = one('SELECT p.*, c.name AS client_name FROM projects p JOIN clients c ON c.id = p.client_id WHERE p.id = ?', $id);
+  if (!$pr) not_found('Project not found.');
+  if ($id === blank_project_id()) bad('This is where tasks without a client live. It cannot be deleted.');
+  $moved = tx(function () use ($pr, $me) {
+    $n = move_tasks_to_blank([(int) $pr['id']], $me, "project {$pr['client_name']} · {$pr['name']}");
+    run('DELETE FROM projects WHERE id = ?', $pr['id']);
+    if (!one('SELECT id FROM projects WHERE client_id = ?', $pr['client_id'])) run('DELETE FROM clients WHERE id = ?', $pr['client_id']);
+    return $n;
+  });
+  flush_changes();
+  json_out(['ok' => true, 'moved' => $moved]);
+});
+route('DELETE', '/admin/clients/:id', function ($p) {
+  $me = need('users.manage');
+  $c = one('SELECT * FROM clients WHERE id = ?', (int) $p['id']);
+  if (!$c) not_found('Client not found.');
+  $blank = blank_project_id();
+  if ((int) one('SELECT client_id FROM projects WHERE id = ?', $blank)['client_id'] === (int) $c['id']) bad('This is where tasks without a client live. It cannot be deleted.');
+  $moved = tx(function () use ($c, $me) {
+    $ids = array_map('intval', array_column(all('SELECT id FROM projects WHERE client_id = ?', $c['id']), 'id'));
+    $n = move_tasks_to_blank($ids, $me, "client {$c['name']}");
+    run('DELETE FROM projects WHERE client_id = ?', $c['id']);
+    run('DELETE FROM clients WHERE id = ?', $c['id']);
+    return $n;
+  });
+  flush_changes();
+  json_out(['ok' => true, 'moved' => $moved]);
 });
 route('POST', '/admin/projects', function () {
   need('users.manage');
