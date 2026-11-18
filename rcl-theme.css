@@ -365,3 +365,11 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea
 :root[data-style="soft"][data-font=inter], :root[data-style="soft"]:not([data-font]) { --font-ui: Poppins, "Plus Jakarta Sans", -apple-system, "Segoe UI", system-ui, sans-serif; }
 :root[data-style="editorial"][data-font=inter], :root[data-style="editorial"]:not([data-font]) { --font-ui: "Inter Tight", "Inter Variable", Inter, -apple-system, "Segoe UI", system-ui, sans-serif; }
 :root[data-style="soft"] { font-size: calc(13.5px * var(--text-scale, 1)); }   /* Poppins runs wide: same visual size as the others */
+
+/* ---------- Instant page changes ----------
+   The studio wraps every navigation (opening a task included) in a View Transition. During
+   it the browser paints snapshots of every board card above the page for ~0.4s, so cards
+   seemed to float over the task panel and vanish late. Cards get no transition name and the
+   snapshots are not animated: the page changes at once; the panel keeps its own slide-in. */
+.card { view-transition-name: none !important; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
