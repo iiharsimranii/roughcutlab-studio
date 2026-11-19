@@ -10,10 +10,24 @@
     { key: 'classic', label: 'Classic', note: 'Frosted cards, airy and calm' },
     { key: 'soft', label: 'Soft', note: 'Neumorphism: raised and pressed' },
     { key: 'editorial', label: 'Editorial', note: 'Report-like: rules, mono labels' },
+    { key: 'cinema', label: 'Cinema', note: 'Always dark: amber, film grain' },
   ];
   function get() { try { var s = localStorage.getItem(KEY); return STYLES.some(function (x) { return x.key === s; }) ? s : DEF; } catch (e) { return DEF; } }
-  function apply(s) { document.documentElement.dataset.style = s; }
-  function set(s) { try { localStorage.setItem(KEY, s); } catch (e) {} apply(s); sync(); }
+  function apply(s) {
+    document.documentElement.dataset.style = s;
+    if (s === 'cinema') document.documentElement.dataset.theme = 'dark';
+  }
+  // Cinema is always dark: if the app sets the light theme while Cinema is on, put dark back.
+  new MutationObserver(function () {
+    var d = document.documentElement;
+    if (d.dataset.style === 'cinema' && d.dataset.theme !== 'dark') d.dataset.theme = 'dark';
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  function set(s) {
+    var was = document.documentElement.dataset.style;
+    try { localStorage.setItem(KEY, s); } catch (e) {}
+    apply(s); sync();
+    if (was === 'cinema' && s !== 'cinema') location.reload();   // let the app restore its own light / dark choice
+  }
 
   function preview(key) {
     var p = document.createElement('span');

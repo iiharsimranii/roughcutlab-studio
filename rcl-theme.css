@@ -327,6 +327,9 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea
 .rcl-sp-soft { background: #e7eaef; }
 .rcl-sp-soft i { background: #e7eaef; border-radius: 6px; box-shadow: 2px 2px 4px rgba(163, 172, 186, .6), -2px -2px 4px #fff; }
 .rcl-sp-soft .c { box-shadow: inset 2px 2px 4px rgba(163, 172, 186, .6), inset -2px -2px 4px #fff; }
+.rcl-sp-cinema { background: #0a0908; }
+.rcl-sp-cinema i { background: #1a1715; border-radius: 4px; border: 1px solid rgba(255, 238, 214, .12); }
+.rcl-sp-cinema .a { background: #f2a93b; border-color: #f2a93b; }
 .rcl-sp-editorial { background: #f4f4f0; border-radius: 4px; }
 .rcl-sp-editorial i { background: #fbfbf8; border: 1px solid rgba(11, 11, 12, .18); border-radius: 2px; }
 .rcl-sp-editorial .a { background: #0b0b0c; border-color: #0b0b0c; }
