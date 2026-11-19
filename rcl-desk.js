@@ -147,9 +147,10 @@
   function myWork() {
     var g = groups(), me = S.me;
     var wrap = el('div', 'dk');
+    var hr = new Date().getHours(), hello = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
     var sub = g.turn.length
-      ? 'Hello, ' + first(me.name) + '! You have ' + plural(g.turn.length, 'thing') + ' waiting on you' + (g.overdue.length ? ', ' + g.overdue.length + ' overdue.' : '.')
-      : 'Hello, ' + first(me.name) + '! You are all caught up.';
+      ? hello + ', ' + first(me.name) + '! You have ' + plural(g.turn.length, 'thing') + ' waiting on you' + (g.overdue.length ? ', ' + g.overdue.length + ' overdue.' : '.')
+      : hello + ', ' + first(me.name) + '! You are all caught up.';
     var chips = [chip(g.overdue.length, 'OVERDUE', true), chip(g.approve.length, 'TO APPROVE', true)];
     wrap.appendChild(header("Today's Overview", sub, chips));
 
