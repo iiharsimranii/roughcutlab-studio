@@ -425,3 +425,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea
 :root[data-theme=dark] .rcl-chat-launcher { box-shadow: 0 10px 28px rgba(0, 0, 0, .55); }
 /* the chat window, button and badge must obey the hidden attribute (display rules above would win) */
 .rcl-chat-dock[hidden], .rcl-chat-launcher[hidden], .rcl-chat-badge[hidden] { display: none !important; }
+
+/* Pill tabs (Settings, Approvals): no leftover underline from the original tab style. Its 2px
+   line showed under the selected pill and curved with the rounded corners. */
+.tabs .tab, .tabs .tab.on, .tabs .tab.active { border-bottom: 0 !important; margin-bottom: 0 !important; }
+.tabs { border-bottom: 0 !important; }
