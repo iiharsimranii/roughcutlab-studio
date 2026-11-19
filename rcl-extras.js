@@ -368,3 +368,105 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
+
+// Rough Cut Labs extras: the "New task" button and the Notifications bell in the sidebar of the
+// pages outside the main app (Overview, Notes, Import, Messages). In the app they are part of the
+// sidebar; here they are added so they never disappear when you move between pages.
+//   New task      -> opens the studio and its New task window (/?new=task)
+//   Notifications -> the same list as in the app, with unread count and Mark all read
+(function () {
+  var onStudio = location.pathname === '/' || location.pathname === '/index.html';
+  if (onStudio) return;
+  var PLUS = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>';
+  var BELL = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V7.2a4 4 0 018 0V11l1.2 1.5H2.8z"/><path d="M6.6 14a1.5 1.5 0 002.8 0"/></svg>';
+  var items = [], pop = null, btn = null;
+
+  function api(path, opt) {
+    opt = opt || {};
+    var o = { credentials: 'same-origin', headers: { 'X-Requested-With': 'rcl-studio' } };
+    if (opt.method) o.method = opt.method;
+    if (opt.body) { o.body = JSON.stringify(opt.body); o.headers['Content-Type'] = 'application/json'; }
+    return fetch('/api' + path, o).then(function (r) { return r.ok ? r.json() : null; });
+  }
+  function ago(iso) {
+    var s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.round(s / 60) + ' min ago';
+    if (s < 86400) return Math.round(s / 3600) + ' h ago';
+    return Math.round(s / 86400) + ' d ago';
+  }
+  function unread() { return items.filter(function (n) { return !n.read; }).length; }
+
+  function newTask(side) {
+    if (side.querySelector('.rcl-new-task')) return;
+    var a = document.createElement('a');
+    a.className = 'btn new-task rcl-new-task'; a.href = '/?new=task#/my-work';
+    a.innerHTML = PLUS + ' New task';
+    var brand = side.querySelector('.brand');
+    if (brand) brand.insertAdjacentElement('afterend', a); else side.insertBefore(a, side.firstChild);
+  }
+
+  function badge() {
+    if (!btn) return;
+    var n = unread(), c = btn.querySelector('.count');
+    if (n > 0) { if (!c) { c = document.createElement('span'); c.className = 'count hot'; btn.appendChild(c); } c.textContent = String(n); }
+    else if (c) c.remove();
+  }
+  function render() {
+    if (!pop) return;
+    pop.innerHTML = '';
+    var head = document.createElement('div'); head.className = 'row'; head.style.padding = '4px 8px 6px';
+    var t = document.createElement('b'); t.style.flex = '1'; t.textContent = 'Notifications'; head.appendChild(t);
+    if (unread()) {
+      var m = document.createElement('button'); m.type = 'button'; m.className = 'btn ghost sm'; m.textContent = 'Mark all read';
+      m.addEventListener('click', function () { api('/notifications/read', { method: 'POST', body: { all: true } }).then(load); });
+      head.appendChild(m);
+    }
+    pop.appendChild(head);
+    if (!items.length) { var e = document.createElement('div'); e.className = 'picker-empty'; e.textContent = 'Nothing yet.'; pop.appendChild(e); }
+    items.forEach(function (n) {
+      var r = document.createElement('div'); r.className = 'notif ' + (n.read ? 'read' : 'unread'); r.tabIndex = 0; r.setAttribute('role', 'button');
+      var s = document.createElement('span'); s.textContent = n.message; r.appendChild(s);
+      var tm = document.createElement('time'); tm.textContent = ago(n.created_at); r.appendChild(tm);
+      r.addEventListener('click', function () {
+        api('/notifications/read', { method: 'POST', body: { id: n.id } }).then(function () {
+          location.href = n.task_id ? '/#/board?task=' + n.task_id : '/#/my-work';
+        });
+      });
+      pop.appendChild(r);
+    });
+  }
+  function load() { return api('/notifications').then(function (l) { items = l || []; badge(); render(); }); }
+
+  function bell(side) {
+    if (side.querySelector('.rcl-notif-nav')) return;
+    var wrap = document.createElement('div'); wrap.className = 'rcl-notif-nav'; wrap.style.position = 'relative';
+    btn = document.createElement('button'); btn.type = 'button'; btn.className = 'nav-item'; btn.setAttribute('data-tour', 'notifications');
+    btn.innerHTML = BELL + ' Notifications';
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (pop) { pop.remove(); pop = null; btn.setAttribute('aria-expanded', 'false'); return; }
+      pop = document.createElement('div'); pop.className = 'pop notif-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Notifications');
+      wrap.appendChild(pop); btn.setAttribute('aria-expanded', 'true'); render(); load();
+    });
+    wrap.appendChild(btn);
+    var settings = side.querySelector('a[href="/#/settings"]');
+    if (settings) settings.insertAdjacentElement('afterend', wrap);
+    else { var me = side.querySelector('.me'); if (me) side.insertBefore(wrap, me); else side.appendChild(wrap); }
+    document.addEventListener('click', function (e) { if (pop && !wrap.contains(e.target)) { pop.remove(); pop = null; btn.setAttribute('aria-expanded', 'false'); } });
+    load();
+    setInterval(load, 60000);
+  }
+
+  function start() {
+    var side = document.querySelector('.sidebar');
+    if (!side) return;
+    bell(side);
+    // New task only for people who may create tasks
+    fetch('/api/auth/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var perms = (j && j.user && j.user.permissions) || [];
+      if (perms.indexOf('tasks.create') !== -1) newTask(side);
+    }).catch(function () {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

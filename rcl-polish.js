@@ -58,6 +58,19 @@
     b.appendChild(wrap);
   }
 
+  // "New task" from the other pages arrives as /?new=task: open the New task window once it exists.
+  var wantNew = /[?&]new=task\b/.test(location.search);
+  function openNew() {
+    if (!wantNew) return;
+    var b = document.querySelector('.sidebar .btn.new-task');
+    if (!b) return;
+    wantNew = false;
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    b.click();
+  }
+  new MutationObserver(openNew).observe(document.documentElement, { childList: true, subtree: true });
+  openNew();
+
   new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
   schedule();
 })();
