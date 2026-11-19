@@ -140,3 +140,26 @@ body::after {
 .sidebar [data-tour="help"] { display: none !important; }
 .rcl-tour-section { margin-top: 22px; }
 .rcl-tour-section .hint { margin-bottom: 10px; }
+
+/* ---------- Weekly Planner: drag and quick edit (rcl-planner.js) ---------- */
+.planner .mini[draggable=true] { cursor: grab; position: relative; }
+.planner .mini.rcl-dragging { opacity: .45; transform: scale(.97); }
+.planner.rcl-drag-on .planner-cell[data-col] { outline: 1.5px dashed var(--border-strong); outline-offset: -4px; }
+.planner.rcl-drag-on .planner-cell[data-col=overdue] { cursor: not-allowed; opacity: .6; }
+.planner .planner-cell.rcl-drop { outline: 2px solid var(--accent) !important; outline-offset: -3px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.rcl-pen { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border-radius: 8px; cursor: pointer;
+  background: var(--surface-solid) !important; color: var(--text) !important; border: 1px solid var(--border-strong) !important; box-shadow: none !important; opacity: 0; transition: opacity .12s; }
+.planner .mini:hover .rcl-pen, .planner .mini:focus-within .rcl-pen, .rcl-pen:focus-visible { opacity: 1; }
+@media (hover: none) { .rcl-pen { opacity: 1; } }
+.rcl-pedit { position: fixed; z-index: 3000; box-sizing: border-box; padding: 14px; display: grid; gap: 10px; border-radius: 14px; background: var(--surface-solid); color: var(--text);
+  border: 1px solid var(--border-strong); box-shadow: var(--shadow-pop); }
+.rcl-pf { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.rcl-pf input, .rcl-pf select { width: 100%; box-sizing: border-box; min-width: 0; }
+.rcl-prow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rcl-pbar { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.rcl-perr { color: #c4503f; font-size: 12.5px; }
+.rcl-pload { padding: 14px 4px; color: var(--muted); font-size: 13px; }
+.rcl-ptoast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 4000; max-width: min(90vw, 460px); padding: 10px 16px; border-radius: 12px; font-size: 13.5px;
+  background: var(--text); color: var(--bg); box-shadow: var(--shadow-pop); transition: opacity .3s; }
+.rcl-ptoast.bad { background: #c4503f; color: #fff; }
+.rcl-ptoast.out { opacity: 0; }
