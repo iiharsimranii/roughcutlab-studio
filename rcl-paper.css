@@ -1,0 +1,114 @@
+/* Paper: an always-light, call-sheet style. Warm off-white stock, ink-black type, serif headings,
+   thin rules instead of shadows, a vermilion "stamp" for status. Scoped to :root[data-style=paper]
+   on top of the Classic base. */
+
+:root[data-style=paper] {
+  color-scheme: light;
+  --pp-paper: #f4efe4;
+  --pp-sheet: #fbf8f1;
+  --pp-sheet-2: #f0eadc;
+  --pp-ink: #1c1a17;
+  --pp-ink-2: #3a362f;
+  --pp-rule: rgba(28, 26, 23, .16);
+  --pp-rule-2: rgba(28, 26, 23, .3);
+  --pp-stamp: #b5412c;
+  --pp-serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+
+  --brand: var(--pp-ink); --brand-hover: #000; --brand-text: var(--pp-ink);
+  --on-brand: #f4efe4; --accent: var(--pp-ink); --accent-soft: rgba(28, 26, 23, .07);
+  --rcl-ink: var(--pp-ink);
+
+  --canvas: linear-gradient(180deg, #f6f1e6 0%, #efe9db 100%);
+  --bg: var(--pp-paper);
+  --surface: var(--pp-sheet); --surface-solid: var(--pp-sheet); --surface-2: rgba(251, 248, 241, .7);
+  --column: transparent; --subtle: var(--pp-sheet-2);
+  --hover: rgba(28, 26, 23, .05); --active: rgba(28, 26, 23, .09); --fill: rgba(28, 26, 23, .06);
+  --border: var(--pp-rule); --border-strong: var(--pp-rule-2); --edge: transparent;
+  --text: var(--pp-ink); --text-2: var(--pp-ink-2); --muted: #6f6a5f; --faint: #9a9488;
+  --radius: 4px;
+  --chrome: rgba(251, 248, 241, .9); --chrome-edge: var(--pp-rule);
+  --side-bg: var(--pp-sheet); --side-text: var(--pp-ink); --side-muted: #6f6a5f;
+  --side-hover: rgba(28, 26, 23, .05); --side-active: var(--pp-ink);
+  --chip: var(--pp-sheet-2); --chip-edge: var(--pp-rule);
+  --shadow-card: 0 1px 0 rgba(28, 26, 23, .08);
+  --shadow-card-hover: 0 1px 0 rgba(28, 26, 23, .1), 0 8px 18px rgba(60, 45, 20, .12);
+  --shadow-pop: 0 20px 50px rgba(60, 45, 20, .22), 0 0 0 1px var(--pp-rule-2);
+  --shadow-panel: -20px 0 40px -20px rgba(60, 45, 20, .3);
+  --logo-filter: none;
+}
+
+/* ---- Type: serif headings, mono for the technical bits ---- */
+:root[data-style=paper] h1, :root[data-style=paper] h2, :root[data-style=paper] .topbar h1, :root[data-style=paper] .dk-title,
+:root[data-style=paper] .auth-card h1, :root[data-style=paper] .panel h1, :root[data-style=paper] .title-input {
+  font-family: var(--pp-serif) !important; font-weight: 500 !important; letter-spacing: -.01em !important;
+}
+:root[data-style=paper] .card-title { font-family: var(--pp-serif) !important; font-weight: 600 !important; font-size: 1.06em; }
+:root[data-style=paper] .key, :root[data-style=paper] .due, :root[data-style=paper] .nav-section, :root[data-style=paper] .count,
+:root[data-style=paper] .rcl-step .lbl, :root[data-style=paper] .rcl-track-meta {
+  font-family: var(--rcl-mono, 'IBM Plex Mono', monospace) !important; letter-spacing: .02em;
+}
+:root[data-style=paper] .nav-section { text-transform: uppercase; font-size: 10.5px !important; letter-spacing: .12em; }
+
+/* ---- Surfaces: sheets with hairlines, no glass, no big shadows ---- */
+:root[data-style=paper] .card, :root[data-style=paper] .stat, :root[data-style=paper] .hero, :root[data-style=paper] .list,
+:root[data-style=paper] .table, :root[data-style=paper] .settings-card, :root[data-style=paper] .auth-card, :root[data-style=paper] .imp-card,
+:root[data-style=paper] .notes-list-pane, :root[data-style=paper] .notes-editor-pane, :root[data-style=paper] .msg-list-pane, :root[data-style=paper] .msg-thread-pane {
+  background: var(--pp-sheet) !important; border: 1px solid var(--pp-rule) !important; border-radius: 4px !important;
+  box-shadow: 0 1px 0 rgba(28, 26, 23, .08) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+:root[data-style=paper] .card:hover { border-color: var(--pp-ink) !important; box-shadow: 0 8px 18px rgba(60, 45, 20, .12) !important; }
+:root[data-style=paper] .card:has(.due.overdue) { box-shadow: inset 3px 0 0 var(--pp-stamp), 0 1px 0 rgba(28, 26, 23, .08) !important; }
+:root[data-style=paper] .card:has(.due.today) { box-shadow: inset 3px 0 0 var(--pp-ink), 0 1px 0 rgba(28, 26, 23, .08) !important; }
+:root[data-style=paper] .due.overdue { color: var(--pp-stamp) !important; }
+:root[data-style=paper] .sidebar { background: var(--pp-sheet) !important; border: 1px solid var(--pp-rule) !important; border-radius: 6px !important; box-shadow: none !important; }
+:root[data-style=paper] .sidebar .nav-item { border-radius: 4px !important; }
+:root[data-style=paper] .sidebar .nav-item.active { background: var(--pp-ink) !important; color: var(--pp-paper) !important; border-color: var(--pp-ink) !important; box-shadow: none !important; }
+:root[data-style=paper] .sidebar .nav-item.active .count { color: var(--pp-paper) !important; }
+:root[data-style=paper] .sidebar .nav-item.active[data-rcl-icon]::before { background-color: var(--pp-paper); }
+:root[data-style=paper] .sidebar .nav-item.active[data-rcl-icon]::after { background: var(--pp-ink); }
+:root[data-style=paper] .modal, :root[data-style=paper] .panel, :root[data-style=paper] .tour-card { background: var(--pp-sheet) !important; border: 1px solid var(--pp-rule-2) !important; border-radius: 6px !important; }
+:root[data-style=paper] .panel { border-radius: 6px 0 0 6px !important; }
+
+/* ---- Controls ---- */
+:root[data-style=paper] .btn { background: var(--pp-sheet) !important; border: 1px solid var(--pp-rule-2) !important; color: var(--pp-ink) !important; border-radius: 3px !important; box-shadow: none !important; }
+:root[data-style=paper] .btn:hover { background: var(--pp-sheet-2) !important; }
+:root[data-style=paper] .btn.primary, :root[data-style=paper] .btn.new-task, :root[data-style=paper] .auth-card .btn { background: var(--pp-ink) !important; color: var(--pp-paper) !important; border-color: var(--pp-ink) !important; border-radius: 3px !important; }
+:root[data-style=paper] .btn.primary:hover, :root[data-style=paper] .btn.new-task:hover { background: #000 !important; }
+:root[data-style=paper] input, :root[data-style=paper] select, :root[data-style=paper] textarea { background: var(--pp-sheet) !important; border: 1px solid var(--pp-rule-2) !important; border-radius: 3px !important; box-shadow: none !important; color: var(--pp-ink) !important; }
+:root[data-style=paper] input:focus, :root[data-style=paper] select:focus, :root[data-style=paper] textarea:focus { border-color: var(--pp-ink) !important; box-shadow: 0 0 0 2px rgba(28, 26, 23, .12) !important; outline: none; }
+:root[data-style=paper] .tabs, :root[data-style=paper] .tabs .tab { box-shadow: none !important; border-radius: 3px !important; }
+:root[data-style=paper] .tabs .tab.on, :root[data-style=paper] .tabs .tab.active { background: var(--pp-ink) !important; color: var(--pp-paper) !important; }
+
+/* ---- Board: a call sheet, columns separated by rules ---- */
+:root[data-style=paper] .column { background: transparent !important; border: 0 !important; border-right: 1px dashed var(--pp-rule-2) !important; border-radius: 0 !important; box-shadow: none !important; }
+:root[data-style=paper] .column:last-child { border-right: 0 !important; }
+:root[data-style=paper] .column-head { font-family: var(--rcl-mono, monospace); text-transform: uppercase; font-size: 11.5px; letter-spacing: .1em; border-bottom: 2px solid var(--pp-ink); padding-bottom: 8px; }
+:root[data-style=paper] .empty-col { border: 1px dashed var(--pp-rule-2) !important; border-radius: 3px !important; }
+
+/* ---- Stage line: ink squares, the current stage stamped in vermilion ---- */
+:root[data-style=paper] .rcl-step::before { background: var(--pp-rule-2); height: 1px; top: 7px; }
+:root[data-style=paper] .rcl-step.done::before, :root[data-style=paper] .rcl-step.now::before { background: var(--pp-ink); height: 2px; top: 6px; }
+:root[data-style=paper] .rcl-step .dot { border-radius: 2px; background: var(--pp-sheet) !important; border: 2px solid var(--pp-rule-2) !important; box-shadow: none !important; }
+:root[data-style=paper] .rcl-step.done .dot { background: var(--pp-ink) !important; border-color: var(--pp-ink) !important; }
+:root[data-style=paper] .rcl-step.now .dot { background: var(--pp-sheet) !important; border: 4px solid var(--pp-stamp) !important; box-shadow: none !important; transform: rotate(45deg); }
+:root[data-style=paper] .rcl-step.warn .dot { border-color: var(--pp-stamp) !important; }
+:root[data-style=paper] .rcl-step.now .lbl { color: var(--pp-stamp); }
+:root[data-style=paper] .rcl-ring { background: conic-gradient(var(--pp-ink) calc(var(--p, 0) * 1%), rgba(28, 26, 23, .14) 0); }
+
+/* ---- Overview colours ---- */
+:root[data-style=paper] .s-finished { background: var(--pp-ink) !important; }
+:root[data-style=paper] .s-created { background: #b4ad9d !important; }
+:root[data-style=paper] .s-late { background: var(--pp-stamp) !important; }
+
+/* ---- My Work / Approvals dashboards ---- */
+:root[data-style=paper][data-theme] {
+  --dk-paper: #f4efe4; --dk-tile: #fbf8f1; --dk-line: rgba(28, 26, 23, .22); --dk-line-2: rgba(28, 26, 23, .1);
+  --dk-ink: #1c1a17; --dk-on-ink: #f4efe4; --dk-soft: #ece4d2; --dk-hi: #e6dcc6; --dk-text: #1c1a17; --dk-mute: #6f6a5f;
+  --dk-h0: #ece4d2; --dk-h1: #cfc6b0; --dk-h2: #9a9181; --dk-h3: #3a362f;
+}
+
+/* ---- Paper stock: fibre texture and a slightly warm grain ---- */
+:root[data-style=paper] body::after { opacity: .07; mix-blend-mode: multiply; }
+:root[data-style=paper] .auth::before { opacity: .35; }
+:root[data-style=paper] ::selection { background: rgba(181, 65, 44, .25); }
+:root[data-style=paper] a { color: var(--pp-ink); text-decoration-color: var(--pp-stamp); }

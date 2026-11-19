@@ -11,22 +11,24 @@
     { key: 'soft', label: 'Soft', note: 'Neumorphism: raised and pressed' },
     { key: 'editorial', label: 'Editorial', note: 'Report-like: rules, mono labels' },
     { key: 'cinema', label: 'Cinema', note: 'Always dark: amber, film grain' },
+    { key: 'paper', label: 'Paper', note: 'Always light: call sheet, serif' },
   ];
   function get() { try { var s = localStorage.getItem(KEY); return STYLES.some(function (x) { return x.key === s; }) ? s : DEF; } catch (e) { return DEF; } }
   function apply(s) {
     document.documentElement.dataset.style = s;
-    if (s === 'cinema') document.documentElement.dataset.theme = 'dark';
+    if (FORCED[s]) document.documentElement.dataset.theme = FORCED[s];
   }
-  // Cinema is always dark: if the app sets the light theme while Cinema is on, put dark back.
+  // Cinema is always dark and Paper always light: if the app sets the other theme, put it back.
+  var FORCED = { cinema: 'dark', paper: 'light' };
   new MutationObserver(function () {
-    var d = document.documentElement;
-    if (d.dataset.style === 'cinema' && d.dataset.theme !== 'dark') d.dataset.theme = 'dark';
+    var d = document.documentElement, f = FORCED[d.dataset.style];
+    if (f && d.dataset.theme !== f) d.dataset.theme = f;
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   function set(s) {
     var was = document.documentElement.dataset.style;
     try { localStorage.setItem(KEY, s); } catch (e) {}
     apply(s); sync();
-    if (was === 'cinema' && s !== 'cinema') location.reload();   // let the app restore its own light / dark choice
+    if (FORCED[was] && !FORCED[s]) location.reload();   // let the app restore its own light / dark choice
   }
 
   function preview(key) {
