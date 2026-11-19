@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <script>(function(){var s="soft";try{s=localStorage.getItem("rcl-style")||s}catch(e){}if(["classic","soft","editorial","cinema","paper","blueprint"].indexOf(s)<0)s="soft";document.documentElement.dataset.style=s;if(s==="cinema")document.documentElement.dataset.theme="dark";if(s==="paper")document.documentElement.dataset.theme="light";if(s==="blueprint")document.documentElement.dataset.theme="dark"})();</script>
+    <script>(function(){var s="soft";try{s=localStorage.getItem("rcl-style")||s}catch(e){}var A=["classic","soft","editorial","cinema","paper","blueprint","pastel","terminal","contrast","darkroom","slate","neon","sunset","newsprint","forest"],D=["cinema","blueprint","terminal","darkroom","slate","neon","forest"],L=["paper","pastel","contrast","sunset","newsprint"];if(A.indexOf(s)<0)s="soft";var h=document.documentElement;h.dataset.style=s;if(D.indexOf(s)>=0)h.dataset.theme="dark";else if(L.indexOf(s)>=0)h.dataset.theme="light"})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Import content calendar · Rough Cut Labs</title>
@@ -27,17 +27,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap">
     <link rel="stylesheet" href="/rcl-icons.css?v=1">
-    <link rel="stylesheet" href="/rcl-theme.css?v=11">
+    <link rel="stylesheet" href="/rcl-theme.css?v=12">
     <link rel="stylesheet" href="/rcl-neu.css?v=3">
     <link rel="stylesheet" href="/rcl-editorial.css?v=4">
     <link rel="stylesheet" href="/rcl-polish.css?v=6">
     <link rel="stylesheet" href="/rcl-cinema.css?v=4">
     <link rel="stylesheet" href="/rcl-paper.css?v=1">
     <link rel="stylesheet" href="/rcl-blueprint.css?v=2">
+    <link rel="stylesheet" href="/rcl-themes.css?v=1">
     <meta name="theme-color" content="#0b0b0c">
     <script defer src="/rcl-extras.js?v=14"></script>
     <script defer src="/rcl-icons.js?v=1"></script>
-    <script defer src="/rcl-style.js?v=6"></script>
+    <script defer src="/rcl-style.js?v=7"></script>
     <script defer src="/rcl-chat.js?v=1"></script>
     <script defer src="/rcl-import.js?v=4"></script>
   </head>
