@@ -10,13 +10,14 @@ if (preg_match('#^/notes/?$#', $path)) { readfile(__DIR__ . '/notes.html'); retu
 if (preg_match('#^/messages/?$#', $path)) { readfile(__DIR__ . '/messages.html'); return true; }
 if (preg_match('#^/import/?$#', $path)) { readfile(__DIR__ . '/import.html'); return true; }
 if (preg_match('#^/overview/?$#', $path)) { readfile(__DIR__ . '/overview.html'); return true; }
+if (preg_match('#^/team/?$#', $path)) { readfile(__DIR__ . '/team.html'); return true; }
 if (preg_match('#^/library/?$#', $path)) { readfile(__DIR__ . '/library.html'); return true; }
 if (preg_match('#^/api(/|$)#', $path)) { require __DIR__ . '/api/index.php'; return true; }
 
 $blocked = str_contains($path, '..') || preg_match('#/\.#', $path)                 // dotfiles and folders (.git)
   || preg_match('#^/(tools|deploy|api|studio-data)(/|$)#', $path);
 $static = preg_match('#\.(js|css|svg|png|jpg|jpeg|webp|ico|woff2?|xlsx)$#i', $path)
-  || preg_match('#^/(index|notes|messages|import|overview|library)\.html$#', $path);
+  || preg_match('#^/(index|notes|messages|import|overview|library|team)\.html$#', $path);
 if ($path !== '/' && is_file(__DIR__ . $path)) {
   if (!$blocked && $static) return false;   // let the built-in server send the file
   http_response_code(404); header('Content-Type: text/plain'); echo 'Not found'; return true;

@@ -74,6 +74,7 @@
   var MSGS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/></svg>';
   var IMPORT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.8 7L8 10.2 11.2 7M2.5 12.5h11"/></svg>';
   var OVERVIEW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 14V9M6 14V5M10 14V8M14 14V2"/></svg>';
+  var TEAM = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.5" r="2.3"/><path d="M1.8 13.5c.4-2.5 2.2-3.8 4.2-3.8s3.8 1.3 4.2 3.8M10.8 3.6a2.2 2.2 0 010 4M12 9.9c1.3.5 2.1 1.6 2.3 3.4"/></svg>';
   var ASSETS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>';
   var unread = 0, canImport = false, canOversee = false;
 
@@ -88,6 +89,8 @@
   function add() {
     var appr = document.querySelector('.sidebar a.nav-item[href="#/approvals"]');
     if (appr && canOversee && !appr.parentNode.querySelector('.rcl-overview-link')) appr.insertAdjacentElement('afterend', link('rcl-overview-link', '/overview', OVERVIEW, 'Overview'));
+    var ov = document.querySelector('.sidebar .rcl-overview-link');
+    if (ov && canOversee && !ov.parentNode.querySelector('.rcl-team-link')) ov.insertAdjacentElement('afterend', link('rcl-team-link', '/team', TEAM, 'Team performance'));
     var saved = document.querySelector('.sidebar a.nav-item[href="#/saved"]');
     if (saved && !saved.parentNode.querySelector('.rcl-notes-link')) {
       var notes = link('rcl-notes-link', '/notes', NOTES, 'Notes');
@@ -108,7 +111,7 @@
     // The Import link is only for people who may create tasks.
     fetch('/api/auth/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       var perms = (j && j.user && j.user.permissions) || [];
-      if (perms.indexOf('work.oversee') !== -1 || perms.indexOf('users.manage') !== -1) { canOversee = true; document.querySelectorAll('.rcl-overview-link[hidden]').forEach(function (a) { a.hidden = false; }); }
+      if (perms.indexOf('work.oversee') !== -1 || perms.indexOf('users.manage') !== -1) { canOversee = true; document.querySelectorAll('.rcl-overview-link[hidden], .rcl-team-link[hidden]').forEach(function (a) { a.hidden = false; }); }
       if (perms.indexOf('tasks.create') !== -1) { canImport = true; document.querySelectorAll('.rcl-import-link[hidden]').forEach(function (a) { a.hidden = false; }); }
       add();
     }).catch(function () {});

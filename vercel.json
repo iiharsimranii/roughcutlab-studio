@@ -34,7 +34,7 @@
       "continue": true
     },
     {
-      "src": "/(|index\\.html|notes|messages|import|overview|library|notes\\.html|messages\\.html|import\\.html|overview\\.html|library\\.html)/?",
+      "src": "/(|index\\.html|notes|messages|import|overview|library|team|notes\\.html|messages\\.html|import\\.html|overview\\.html|library\\.html|team\\.html)/?",
       "headers": {
         "Cache-Control": "no-cache"
       },
@@ -53,7 +53,7 @@
       "dest": "/api/index.php?__p=$1"
     },
     {
-      "src": "/(notes|messages|import|overview|library)/?",
+      "src": "/(notes|messages|import|overview|library|team)/?",
       "dest": "/$1.html"
     },
     {

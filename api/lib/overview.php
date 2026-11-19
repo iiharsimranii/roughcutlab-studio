@@ -67,6 +67,7 @@ route('GET', '/admin/overview', function () {
       'client' => (int) $t['project_id'] === $blank ? null : $t['client_name'], 'project' => (int) $t['project_id'] === $blank ? null : $t['project_name'],
       'assignee_id' => $t['assignee_id'] ? (int) $t['assignee_id'] : null, 'due_date' => $t['due_date'], 'overdue' => $overdue,
       'blocked' => (bool) $t['blocked'], 'versions' => count($subs[$id] ?? []), 'changes' => $changes[$id] ?? 0, 'updated_at' => $t['updated_at'],
+      'created_at' => $t['created_at'], 'finished_at' => $fin, 'stage_since' => $t['stage_entered_at'] ?: $t['updated_at'],
     ];
   }
 
@@ -100,12 +101,13 @@ route('GET', '/admin/overview', function () {
     if (!$doer && !$approver && !$mine) continue;
     $openT = array_filter($mine, fn ($t) => $t['stage'] !== 'delivered');
     $finished = array_values(array_filter($mine, fn ($t) => ($x = $finishedAt($t)) && $x >= $since));
-    $firstPass = 0; $onTime = 0; $withDue = 0; $versions = 0;
+    $firstPass = 0; $onTime = 0; $withDue = 0; $versions = 0; $late = 0; $days_sum = 0;
     foreach ($finished as $t) {
       $id = (int) $t['id'];
       if (empty($changes[$id])) $firstPass++;
       $versions += max(1, count($subs[$id] ?? []));
-      if ($t['due_date']) { $withDue++; if (substr($finishedAt($t), 0, 10) <= $t['due_date']) $onTime++; }
+      $days_sum += max(0, (strtotime($finishedAt($t)) - strtotime($t['created_at'])) / 86400);
+      if ($t['due_date']) { $withDue++; if (substr($finishedAt($t), 0, 10) <= $t['due_date']) $onTime++; else $late++; }
     }
     $n = count($finished);
     $fpRate = $n ? $firstPass / $n : null;
@@ -133,6 +135,8 @@ route('GET', '/admin/overview', function () {
       'overdue' => count(array_filter($openT, fn ($t) => $t['due_date'] && $t['due_date'] < $today)),
       'in_review' => count(array_filter($openT, fn ($t) => $t['stage'] === 'in_review')),
       'trend' => $trend, 'finished' => $n, 'first_pass' => $fpRate, 'on_time' => $otRate, 'avg_versions' => $avgV, 'score' => $score,
+      'late' => $late, 'avg_days' => $n ? round($days_sum / $n, 1) : null,
+      'blocked' => count(array_filter($openT, fn ($t) => $t['blocked'])),
       'changes_received' => array_sum(array_map(fn ($t) => $changes[(int) $t['id']] ?? 0, $mine)),
       'reviews_given' => count($given),
       'approved_given' => count(array_filter($given, fn ($r) => $r['decision'] === 'approved')),
