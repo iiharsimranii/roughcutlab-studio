@@ -130,3 +130,14 @@
   .notes-share { font-size: .88em; }
   .notes-title { font-size: calc(24px * var(--text-scale, 1)); }
 }
+
+/* The title and body are part of the page, not form boxes: keep every style's input box styling
+   (borders, fills, shadows) off them, and give the text some air. */
+:root[data-style] .notes-editor-pane input.notes-title,
+:root[data-style] .notes-editor-pane textarea.notes-body {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; outline: none !important;
+}
+:root[data-style] .notes-editor-pane input.notes-title { padding: 10px 2px 4px !important; line-height: 1.25 !important; }
+:root[data-style] .notes-editor-pane textarea.notes-body { padding: 6px 2px 20px !important; line-height: 1.8 !important; }
+.notes-editor { padding: 22px 40px 60px; }
+@media (max-width: 900px) { .notes-editor { padding: 14px 18px 60px; } }

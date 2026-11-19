@@ -74,6 +74,7 @@
   var MSGS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/></svg>';
   var IMPORT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.8 7L8 10.2 11.2 7M2.5 12.5h11"/></svg>';
   var OVERVIEW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 14V9M6 14V5M10 14V8M14 14V2"/></svg>';
+  var ASSETS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>';
   var unread = 0, canImport = false, canOversee = false;
 
   function link(cls, href, icon, label) {
@@ -96,6 +97,8 @@
       var n = saved.parentNode.querySelector('.rcl-notes-link');
       if (n) n.insertAdjacentElement('afterend', link('rcl-import-link', '/import', IMPORT, 'Import'));
     }
+    // Assets: right under Saved, above Notes
+    if (saved && !saved.parentNode.querySelector('.rcl-assets-link')) saved.insertAdjacentElement('afterend', link('rcl-assets-link', '/library', ASSETS, 'Assets'));
   }
 
   function start() {

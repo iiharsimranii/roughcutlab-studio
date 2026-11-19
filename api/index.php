@@ -1208,8 +1208,15 @@ route('POST', '/admin/users/:id/send-invite', function ($p) {
   if ($email['status'] !== 'sent') throw new HttpError(502, "The invitation email could not be sent: {$email['error']}");
   json_out(admin_view($row) + ['invite_email' => $email]);
 });
+// Clients and projects can be managed by administrators and by anyone who can "See all team work"
+// (Creative Heads). Deleting stays with administrators.
+function need_projects(): array {
+  $me = auth();
+  if (!can($me, 'users.manage') && !can($me, 'work.oversee')) forbid('Only administrators and Creative Heads can manage clients and projects.');
+  return $me;
+}
 route('GET', '/admin/projects', function () {
-  need('users.manage');
+  need_projects();
   json_out([
     'clients' => all('SELECT * FROM clients ORDER BY name'),
     'projects' => all('SELECT p.*, c.name AS client_name, (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id) AS task_count, (p.id = ?) AS is_blank FROM projects p JOIN clients c ON c.id = p.client_id ORDER BY c.name, p.name', blank_project_id()),
@@ -1258,8 +1265,51 @@ route('DELETE', '/admin/clients/:id', function ($p) {
   flush_changes();
   json_out(['ok' => true, 'moved' => $moved]);
 });
+// Rename a client everywhere.   PATCH /admin/clients/:id  {name}
+route('PATCH', '/admin/clients/:id', function ($p) {
+  $me = need_projects();
+  $c = one('SELECT * FROM clients WHERE id = ?', (int) $p['id']);
+  if (!$c) not_found('Client not found.');
+  if ((int) one('SELECT client_id FROM projects WHERE id = ?', blank_project_id())['client_id'] === (int) $c['id']) bad('This is where tasks without a client live. It cannot be renamed.');
+  $name = str(body()['name'] ?? '', 120);
+  if (!$name) bad('Enter a client name.');
+  if ($name === $c['name']) json_out(['ok' => true]);
+  $other = one('SELECT id FROM clients WHERE name = ? COLLATE NOCASE AND id != ?', $name, $c['id']);
+  if ($other) bad('There is already a client called “' . $name . '”. Move its projects there instead.');
+  run('UPDATE clients SET name = ? WHERE id = ?', $name, $c['id']);
+  flush_changes();
+  json_out(['ok' => true]);
+});
+// Rename a project and / or move it to another client (a new name makes a new client).
+//   PATCH /admin/projects/:id  {name?, client_name?}
+route('PATCH', '/admin/projects/:id', function ($p) {
+  $me = need_projects();
+  $id = (int) $p['id'];
+  $pr = one('SELECT * FROM projects WHERE id = ?', $id);
+  if (!$pr) not_found('Project not found.');
+  if ($id === blank_project_id()) bad('This is where tasks without a client live. It cannot be edited.');
+  $b = body();
+  $name = array_key_exists('name', $b) ? str($b['name'], 120) : $pr['name'];
+  if (!$name) bad('Enter a project name.');
+  $clientName = array_key_exists('client_name', $b) ? str($b['client_name'], 120) : null;
+  if ($clientName !== null && !$clientName) bad('Enter a client name.');
+  tx(function () use ($pr, $id, $name, $clientName) {
+    $cid = (int) $pr['client_id'];
+    if ($clientName !== null) {
+      $c = one('SELECT id FROM clients WHERE name = ? COLLATE NOCASE', $clientName);
+      $cid = $c ? (int) $c['id'] : (int) run('INSERT INTO clients (name) VALUES (?)', $clientName)['id'];
+    }
+    $dup = one('SELECT id FROM projects WHERE client_id = ? AND name = ? COLLATE NOCASE AND id != ?', $cid, $name, $id);
+    if ($dup) bad('That client already has a project called “' . $name . '”.');
+    run('UPDATE projects SET name = ?, client_id = ? WHERE id = ?', $name, $cid, $id);
+    // an old client left with no projects goes away (it has nothing to show)
+    if ($cid !== (int) $pr['client_id'] && !one('SELECT id FROM projects WHERE client_id = ?', $pr['client_id'])) run('DELETE FROM clients WHERE id = ?', $pr['client_id']);
+  });
+  flush_changes();
+  json_out(['ok' => true]);
+});
 route('POST', '/admin/projects', function () {
-  need('users.manage');
+  need_projects();
   $b = body();
   $name = str($b['name'] ?? '', 120);
   $clientName = str($b['client_name'] ?? '', 120);
@@ -1307,6 +1357,7 @@ require __DIR__ . '/lib/review_notes.php';
 require __DIR__ . '/lib/reminders.php';
 require __DIR__ . '/lib/import.php';
 require __DIR__ . '/lib/overview.php';
+require __DIR__ . '/lib/assets.php';
 
 // ---------- dispatch ----------
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';

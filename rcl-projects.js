@@ -1,12 +1,16 @@
-// Rough Cut Labs extras: delete clients and projects from Settings → Projects.
+// Rough Cut Labs extras: edit and delete clients and projects in Settings → Projects.
+// Edit (rename a project, move it to another client, or rename a client everywhere) is for
+// administrators and Creative Heads; Delete is for administrators only.
 // Nothing is lost: tasks under a deleted client or project move to "No client · No project",
 // the built-in home for tasks that have no client (it is also the default in New task).
 (function () {
   if (!(location.pathname === '/' || location.pathname === '/index.html')) return;
-  var data = null, loading = false, pop = null, sig = '';
+  var data = null, loading = false, pop = null, sig = '', canDelete = false;
 
-  function api(path, method) {
-    return fetch('/api' + path, { method: method || 'GET', credentials: 'same-origin', headers: { 'X-Requested-With': 'rcl-studio' } })
+  function api(path, method, body) {
+    var o = { method: method || 'GET', credentials: 'same-origin', headers: { 'X-Requested-With': 'rcl-studio' } };
+    if (body) { o.body = JSON.stringify(body); o.headers['Content-Type'] = 'application/json'; }
+    return fetch('/api' + path, o)
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }); });
   }
   function toast(msg, bad) {
@@ -46,7 +50,7 @@
     Array.prototype.forEach.call(tb.querySelectorAll('tbody tr'), function (tr, i) {
       var p = data.projects[i];
       var last = tr.cells[tr.cells.length - 1];
-      if (!last || last.querySelector('.rcl-del, .rcl-builtin')) return;
+      if (!last || last.querySelector('.rcl-del, .rcl-builtin, .rcl-edit')) return;
       // Only act when the row really is this project (same client, name and count).
       if (!p || tr.cells[0].textContent.trim() !== p.client_name || tr.cells[1].textContent.trim() !== p.name) return;
       if (+p.is_blank) {
@@ -57,6 +61,11 @@
         last.appendChild(tag);
         return;
       }
+      var ed = document.createElement('button');
+      ed.type = 'button'; ed.className = 'btn sm rcl-edit'; ed.textContent = 'Edit';
+      ed.addEventListener('click', function (e) { e.stopPropagation(); edit(ed, p); });
+      last.appendChild(ed);
+      if (!canDelete) return;
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'btn sm rcl-del';
@@ -67,6 +76,58 @@
   }
 
   function close() { if (pop) { pop.remove(); pop = null; } }
+
+  // Edit a project: its name, and which client it belongs to. Typing a client that already
+  // exists moves the project there; typing a new name makes a new client, unless the box
+  // "Rename this client for all its projects" is ticked.
+  function edit(btn, p) {
+    close();
+    pop = document.createElement('form');
+    pop.className = 'rcl-edit-pop';
+    pop.addEventListener('click', function (e) { e.stopPropagation(); });
+    pop.innerHTML = '<label>Project name<input type="text" name="name" maxlength="120" required></label>' +
+      '<label>Client<input type="text" name="client" maxlength="120" list="rcl-clients" required></label>' +
+      '<datalist id="rcl-clients"></datalist>' +
+      '<label class="rcl-edit-all" hidden><input type="checkbox" name="all"> Rename this client for all its projects</label>' +
+      '<div class="rcl-edit-err" hidden></div>' +
+      '<div class="rcl-edit-bar"><button type="button" class="btn sm rcl-edit-cancel">Cancel</button><button type="submit" class="btn primary sm">Save</button></div>';
+    var f = pop;
+    f.name.value = p.name; f.client.value = p.client_name;
+    var dl = f.querySelector('datalist');
+    (data.clients || []).forEach(function (c) { var o = document.createElement('option'); o.value = c.name; dl.appendChild(o); });
+    var allRow = f.querySelector('.rcl-edit-all');
+    var exists = function (n) { return (data.clients || []).some(function (c) { return c.name.toLowerCase() === n.trim().toLowerCase(); }); };
+    f.client.addEventListener('input', function () {
+      var v = f.client.value.trim();
+      allRow.hidden = !(v && v.toLowerCase() !== p.client_name.toLowerCase() && !exists(v));
+    });
+    f.querySelector('.rcl-edit-cancel').addEventListener('click', close);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = f.name.value.trim(), client = f.client.value.trim(), err = f.querySelector('.rcl-edit-err');
+      err.hidden = true;
+      var jobs = [], renameAll = f.all.checked && !allRow.hidden;
+      if (renameAll) {
+        if (client !== p.client_name) jobs.push(['/admin/clients/' + p.client_id, { name: client }]);
+        if (name !== p.name) jobs.push(['/admin/projects/' + p.id, { name: name }]);
+      } else {
+        var body = {};
+        if (name !== p.name) body.name = name;
+        if (client !== p.client_name) body.client_name = client;
+        if (Object.keys(body).length) jobs.push(['/admin/projects/' + p.id, body]);
+      }
+      if (!jobs.length) { close(); return; }
+      jobs.reduce(function (chain, j) { return chain.then(function () { return api(j[0], 'PATCH', j[1]); }); }, Promise.resolve())
+        .then(function () { close(); toast('Saved'); data = null; sig = ''; scan(); })
+        .catch(function (x) { err.textContent = x.message; err.hidden = false; });
+    });
+    document.body.appendChild(pop);
+    var r = btn.getBoundingClientRect(), w = 340;
+    pop.style.width = w + 'px';
+    pop.style.top = (r.bottom + 6 + window.scrollY) + 'px';
+    pop.style.left = Math.max(12, Math.min(r.right - w, window.innerWidth - w - 12)) + 'px';
+    f.name.focus(); f.name.select();
+  }
 
   function open(btn, p, tr) {
     close();
@@ -109,6 +170,10 @@
   }
 
   function start() {
+    fetch('/api/auth/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      canDelete = !!(j && j.user && (j.user.permissions || []).indexOf('users.manage') !== -1);
+      sig = ''; scan();
+    }).catch(function () {});
     new MutationObserver(scan).observe(document.body, { childList: true, subtree: true, characterData: true });
     scan();
     document.addEventListener('click', close);

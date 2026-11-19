@@ -163,3 +163,14 @@ body::after {
   background: var(--text); color: var(--bg); box-shadow: var(--shadow-pop); transition: opacity .3s; }
 .rcl-ptoast.bad { background: #c4503f; color: #fff; }
 .rcl-ptoast.out { opacity: 0; }
+
+/* ---------- Settings → Projects: Edit popover (rcl-projects.js) ---------- */
+.rcl-edit-pop { position: absolute; z-index: 1000; display: grid; gap: 10px; padding: 14px; box-sizing: border-box; border-radius: 14px; background: var(--surface-solid); color: var(--text);
+  border: 1px solid var(--border-strong); box-shadow: var(--shadow-pop); }
+.rcl-edit-pop label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.rcl-edit-pop input[type=text] { width: 100%; box-sizing: border-box; }
+.rcl-edit-pop .rcl-edit-all { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 12.5px; }
+.rcl-edit-pop .rcl-edit-all[hidden] { display: none; }
+.rcl-edit-err { color: #c4503f; font-size: 12.5px; }
+.rcl-edit-bar { display: flex; justify-content: flex-end; gap: 8px; }
+.rcl-edit { margin-right: 6px; }
