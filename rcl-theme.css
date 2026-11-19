@@ -333,6 +333,9 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea
 .rcl-sp-paper { background: #f4efe4; border-radius: 3px; }
 .rcl-sp-paper i { background: #fbf8f1; border-radius: 2px; border: 1px solid rgba(28, 26, 23, .18); }
 .rcl-sp-paper .a { background: #1c1a17; border-color: #1c1a17; }
+.rcl-sp-blueprint { background: #0c2745; background-image: linear-gradient(rgba(190, 220, 255, .18) 1px, transparent 1px), linear-gradient(90deg, rgba(190, 220, 255, .18) 1px, transparent 1px); background-size: 10px 10px; border-radius: 3px; }
+.rcl-sp-blueprint i { background: rgba(12, 39, 69, .9); border-radius: 1px; border: 1px solid rgba(190, 220, 255, .5); }
+.rcl-sp-blueprint .a { background: #e9f2ff; border-color: #e9f2ff; }
 .rcl-sp-editorial { background: #f4f4f0; border-radius: 4px; }
 .rcl-sp-editorial i { background: #fbfbf8; border: 1px solid rgba(11, 11, 12, .18); border-radius: 2px; }
 .rcl-sp-editorial .a { background: #0b0b0c; border-color: #0b0b0c; }

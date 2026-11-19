@@ -12,14 +12,15 @@
     { key: 'editorial', label: 'Editorial', note: 'Report-like: rules, mono labels' },
     { key: 'cinema', label: 'Cinema', note: 'Always dark: amber, film grain' },
     { key: 'paper', label: 'Paper', note: 'Always light: call sheet, serif' },
+    { key: 'blueprint', label: 'Blueprint', note: 'Always dark: drafting grid, mono' },
   ];
   function get() { try { var s = localStorage.getItem(KEY); return STYLES.some(function (x) { return x.key === s; }) ? s : DEF; } catch (e) { return DEF; } }
   function apply(s) {
     document.documentElement.dataset.style = s;
     if (FORCED[s]) document.documentElement.dataset.theme = FORCED[s];
   }
-  // Cinema is always dark and Paper always light: if the app sets the other theme, put it back.
-  var FORCED = { cinema: 'dark', paper: 'light' };
+  // Cinema and Blueprint are always dark, Paper always light: if the app sets the other theme, put it back.
+  var FORCED = { cinema: 'dark', paper: 'light', blueprint: 'dark' };
   new MutationObserver(function () {
     var d = document.documentElement, f = FORCED[d.dataset.style];
     if (f && d.dataset.theme !== f) d.dataset.theme = f;

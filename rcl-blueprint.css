@@ -1,0 +1,141 @@
+/* Blueprint: an always-dark drafting style. Deep blueprint blue with a drawing grid, pale
+   chalk-white lines, monospace labels, corner tick marks on cards and dimension lines on board
+   columns. One warm "marker" yellow for the current stage and what is due today.
+   Scoped to :root[data-style=blueprint], on top of the Classic base. */
+
+:root[data-style=blueprint] {
+  color-scheme: dark;
+  --bp-bg: #0c2745;
+  --bp-bg-2: #0f2f54;
+  --bp-panel: rgba(12, 39, 69, .92);
+  --bp-line: rgba(190, 220, 255, .22);
+  --bp-line-2: rgba(190, 220, 255, .42);
+  --bp-chalk: #e9f2ff;
+  --bp-cyan: #8fd3ff;
+  --bp-marker: #ffd166;
+  --bp-red: #ff8f7e;
+  --bp-mono: var(--rcl-mono, 'IBM Plex Mono', ui-monospace, monospace);
+
+  --brand: var(--bp-chalk); --brand-hover: #fff; --brand-text: var(--bp-chalk);
+  --on-brand: #0c2745; --accent: var(--bp-cyan); --accent-soft: rgba(143, 211, 255, .14);
+  --rcl-ink: var(--bp-chalk);
+
+  --canvas: none;
+  --bg: var(--bp-bg);
+  --surface: var(--bp-panel); --surface-solid: #10305a; --surface-2: rgba(12, 39, 69, .6);
+  --column: transparent; --subtle: rgba(190, 220, 255, .07);
+  --hover: rgba(190, 220, 255, .08); --active: rgba(190, 220, 255, .14); --fill: rgba(190, 220, 255, .09);
+  --border: var(--bp-line); --border-strong: var(--bp-line-2); --edge: transparent;
+  --text: var(--bp-chalk); --text-2: #cfe0f5; --muted: #98b4d4; --faint: #6d8db3;
+  --radius: 3px;
+  --chrome: rgba(12, 39, 69, .92); --chrome-edge: var(--bp-line);
+  --side-bg: #0a2240; --side-text: var(--bp-chalk); --side-muted: #98b4d4;
+  --side-hover: rgba(190, 220, 255, .08); --side-active: rgba(190, 220, 255, .16);
+  --chip: rgba(190, 220, 255, .1); --chip-edge: var(--bp-line);
+  --shadow-card: none;
+  --shadow-card-hover: 0 0 0 1px var(--bp-cyan), 0 8px 24px rgba(0, 10, 30, .5);
+  --shadow-pop: 0 24px 70px rgba(0, 10, 30, .7), 0 0 0 1px var(--bp-line-2);
+  --shadow-panel: -30px 0 70px -20px rgba(0, 10, 30, .75);
+  --logo-filter: invert(1) hue-rotate(180deg);
+  --p-green: #1f5a52; --p-green-ink: #9ae6d0; --p-lilac: #2d3a7a; --p-lilac-ink: #bcc6ff;
+  --p-peach: #5a4a22; --p-peach-ink: #ffd88e; --p-blue: #1d4f86; --p-blue-ink: #a8d4ff;
+  --p-rose: #5c2d3a; --p-rose-ink: #ffb0b8; --p-grey: #1b3a5e;
+}
+
+/* ---- The drawing grid: minor lines every 24px, major every 120px ---- */
+:root[data-style=blueprint] html, :root[data-style=blueprint] body { background-color: var(--bp-bg) !important; }
+:root[data-style=blueprint] body {
+  background-image:
+    linear-gradient(rgba(190, 220, 255, .12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(190, 220, 255, .12) 1px, transparent 1px),
+    linear-gradient(rgba(190, 220, 255, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(190, 220, 255, .05) 1px, transparent 1px) !important;
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px !important;
+  background-attachment: fixed !important;
+}
+:root[data-style=blueprint] body::after { opacity: .03; mix-blend-mode: screen; }
+
+/* ---- Type ---- */
+:root[data-style=blueprint] .key, :root[data-style=blueprint] .due, :root[data-style=blueprint] .nav-section, :root[data-style=blueprint] .count,
+:root[data-style=blueprint] .column-head, :root[data-style=blueprint] .rcl-step .lbl, :root[data-style=blueprint] .rcl-track-meta,
+:root[data-style=blueprint] .card-client, :root[data-style=blueprint] .tabs .tab {
+  font-family: var(--bp-mono) !important; letter-spacing: .03em;
+}
+:root[data-style=blueprint] .nav-section, :root[data-style=blueprint] .column-head { text-transform: uppercase; font-size: 11px !important; letter-spacing: .12em; }
+:root[data-style=blueprint] h1, :root[data-style=blueprint] .topbar h1 { letter-spacing: .01em !important; font-weight: 600 !important; }
+
+/* ---- Surfaces: drawn panels with chalk outlines and corner ticks ---- */
+:root[data-style=blueprint] .card, :root[data-style=blueprint] .stat, :root[data-style=blueprint] .hero, :root[data-style=blueprint] .list,
+:root[data-style=blueprint] .table, :root[data-style=blueprint] .settings-card, :root[data-style=blueprint] .auth-card, :root[data-style=blueprint] .imp-card,
+:root[data-style=blueprint] .notes-list-pane, :root[data-style=blueprint] .notes-editor-pane, :root[data-style=blueprint] .msg-list-pane, :root[data-style=blueprint] .msg-thread-pane {
+  background: var(--bp-panel) !important; border: 1px solid var(--bp-line-2) !important; border-radius: 2px !important;
+  box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+/* corner marks on board cards */
+:root[data-style=blueprint] .card { position: relative; }
+:root[data-style=blueprint] .card::before, :root[data-style=blueprint] .card::after {
+  content: ""; position: absolute; width: 7px; height: 7px; pointer-events: none; border: 0 solid var(--bp-cyan); opacity: .8;
+}
+:root[data-style=blueprint] .card::before { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+:root[data-style=blueprint] .card::after { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+:root[data-style=blueprint] .card:hover { border-color: var(--bp-cyan) !important; box-shadow: 0 8px 24px rgba(0, 10, 30, .5) !important; }
+:root[data-style=blueprint] .card:has(.due.overdue) { box-shadow: inset 3px 0 0 var(--bp-red) !important; }
+:root[data-style=blueprint] .card:has(.due.today) { box-shadow: inset 3px 0 0 var(--bp-marker) !important; }
+:root[data-style=blueprint] .due.overdue { color: var(--bp-red) !important; }
+:root[data-style=blueprint] .sidebar { background: var(--side-bg) !important; border: 1px solid var(--bp-line-2) !important; border-radius: 3px !important; box-shadow: none !important; }
+:root[data-style=blueprint] .sidebar .nav-item { border-radius: 2px !important; }
+:root[data-style=blueprint] .sidebar .nav-item.active { background: var(--bp-chalk) !important; color: var(--bp-bg) !important; border-color: var(--bp-chalk) !important; box-shadow: none !important; }
+:root[data-style=blueprint] .sidebar .nav-item.active .count { color: var(--bp-bg) !important; }
+:root[data-style=blueprint] .sidebar .nav-item.active[data-rcl-icon]::before { background-color: var(--bp-bg); }
+:root[data-style=blueprint] .sidebar .nav-item.active[data-rcl-icon]::after { background: var(--bp-chalk); }
+:root[data-style=blueprint] .modal, :root[data-style=blueprint] .panel, :root[data-style=blueprint] .tour-card { background: #0b2542 !important; border: 1px solid var(--bp-line-2) !important; border-radius: 3px !important; }
+:root[data-style=blueprint] .panel { border-radius: 3px 0 0 3px !important; }
+
+/* ---- Controls ---- */
+:root[data-style=blueprint] .btn { background: transparent !important; border: 1px solid var(--bp-line-2) !important; color: var(--bp-chalk) !important; border-radius: 2px !important; box-shadow: none !important; }
+:root[data-style=blueprint] .btn:hover { background: var(--hover) !important; border-color: var(--bp-cyan) !important; }
+:root[data-style=blueprint] .btn.primary, :root[data-style=blueprint] .btn.new-task, :root[data-style=blueprint] .auth-card .btn { background: var(--bp-chalk) !important; color: var(--bp-bg) !important; border-color: var(--bp-chalk) !important; border-radius: 2px !important; font-weight: 600; }
+:root[data-style=blueprint] .btn.primary:hover, :root[data-style=blueprint] .btn.new-task:hover { background: #fff !important; }
+:root[data-style=blueprint] input, :root[data-style=blueprint] select, :root[data-style=blueprint] textarea { background: rgba(5, 22, 42, .55) !important; border: 1px solid var(--bp-line-2) !important; border-radius: 2px !important; box-shadow: none !important; color: var(--bp-chalk) !important; }
+:root[data-style=blueprint] input:focus, :root[data-style=blueprint] select:focus, :root[data-style=blueprint] textarea:focus { border-color: var(--bp-cyan) !important; box-shadow: 0 0 0 2px rgba(143, 211, 255, .2) !important; outline: none; }
+:root[data-style=blueprint] .tabs, :root[data-style=blueprint] .tabs .tab { box-shadow: none !important; border-radius: 2px !important; }
+:root[data-style=blueprint] .tabs .tab.on, :root[data-style=blueprint] .tabs .tab.active { background: var(--bp-chalk) !important; color: var(--bp-bg) !important; }
+
+/* ---- Board: a dimension line (|<---->|) above each column title ---- */
+:root[data-style=blueprint] .column { position: relative; background: transparent !important; border: 1px dashed var(--bp-line) !important; border-radius: 2px !important; box-shadow: none !important; padding-top: 18px; }
+:root[data-style=blueprint] .column::before {
+  content: ""; position: absolute; top: 7px; left: 10px; right: 10px; height: 7px; pointer-events: none; opacity: .75;
+  background:
+    linear-gradient(var(--bp-line-2), var(--bp-line-2)) center / 100% 1px no-repeat,
+    linear-gradient(var(--bp-line-2), var(--bp-line-2)) left center / 1px 100% no-repeat,
+    linear-gradient(var(--bp-line-2), var(--bp-line-2)) right center / 1px 100% no-repeat;
+}
+:root[data-style=blueprint] .empty-col { border: 1px dashed var(--bp-line-2) !important; border-radius: 2px !important; }
+
+/* ---- Stage line: measured ticks, current stage in marker yellow ---- */
+:root[data-style=blueprint] .rcl-step::before { background: repeating-linear-gradient(90deg, var(--bp-line-2) 0 4px, transparent 4px 8px); height: 1px; top: 7px; }
+:root[data-style=blueprint] .rcl-step.done::before, :root[data-style=blueprint] .rcl-step.now::before { background: var(--bp-chalk); height: 1px; }
+:root[data-style=blueprint] .rcl-step .dot { border-radius: 50%; background: var(--bp-bg) !important; border: 1.5px solid var(--bp-line-2) !important; box-shadow: none !important; }
+:root[data-style=blueprint] .rcl-step.done .dot { background: var(--bp-chalk) !important; border-color: var(--bp-chalk) !important; }
+:root[data-style=blueprint] .rcl-step.now .dot { background: var(--bp-bg) !important; border: 4px solid var(--bp-marker) !important; box-shadow: 0 0 0 4px rgba(255, 209, 102, .16) !important; }
+:root[data-style=blueprint] .rcl-step.warn .dot { border-color: var(--bp-red) !important; box-shadow: 0 0 0 4px rgba(255, 143, 126, .18) !important; }
+:root[data-style=blueprint] .rcl-step.now .lbl { color: var(--bp-marker); }
+:root[data-style=blueprint] .rcl-ring { background: conic-gradient(var(--bp-chalk) calc(var(--p, 0) * 1%), rgba(190, 220, 255, .2) 0); }
+
+/* ---- Overview colours ---- */
+:root[data-style=blueprint] .s-finished { background: var(--bp-chalk) !important; }
+:root[data-style=blueprint] .s-created { background: #5f84b0 !important; }
+:root[data-style=blueprint] .s-late { background: var(--bp-red) !important; }
+:root[data-style=blueprint] .ov-spark i { background: var(--bp-cyan); }
+
+/* ---- My Work / Approvals dashboards ---- */
+:root[data-style=blueprint][data-theme] {
+  --dk-paper: #0c2745; --dk-tile: #0f2f54; --dk-line: rgba(190, 220, 255, .38); --dk-line-2: rgba(190, 220, 255, .18);
+  --dk-ink: #e9f2ff; --dk-on-ink: #0c2745; --dk-soft: #153b6a; --dk-hi: #1a4577; --dk-text: #e9f2ff; --dk-mute: #98b4d4;
+  --dk-h0: #153b6a; --dk-h1: #3c6aa0; --dk-h2: #7ea3cf; --dk-h3: #e9f2ff;
+}
+
+/* ---- Sign-in: the drifting frame lines become a tighter drafting grid ---- */
+:root[data-style=blueprint] .auth::before { opacity: .55; }
+:root[data-style=blueprint] ::selection { background: rgba(143, 211, 255, .3); }
+:root[data-style=blueprint] a { color: var(--bp-cyan); }
