@@ -16,11 +16,31 @@
       n.style.setProperty('--rcl-hue', hue(name.toLowerCase()));
     }
   }
+  var ORDER = ['backlog', 'planned', 'in_progress', 'in_review', 'changes_requested', 'ready_to_deliver', 'delivered'];
+  function rings() {
+    var cards = document.querySelectorAll('.column[data-stage] .card');
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i], st = c.closest('.column').getAttribute('data-stage'), idx = ORDER.indexOf(st);
+      if (idx < 0) continue;
+      var pct = Math.round(100 * idx / (ORDER.length - 1));
+      var r = c.querySelector('.rcl-ring');
+      if (!r) {
+        var top = c.querySelector('.card-top'); if (!top) continue;
+        r = document.createElement('span'); r.className = 'rcl-ring';
+        r.setAttribute('role', 'img');
+        var menu = top.querySelector('.menu-btn');
+        if (menu) top.insertBefore(r, menu); else top.appendChild(r);
+      }
+      r.style.setProperty('--p', pct);
+      r.title = 'Stage ' + (idx + 1) + ' of ' + ORDER.length;
+      r.setAttribute('aria-label', r.title);
+    }
+  }
   var pending = false;
   function schedule() {
     if (pending) return;
     pending = true;
-    requestAnimationFrame(function () { pending = false; tagClients(); skeleton(); });
+    requestAnimationFrame(function () { pending = false; tagClients(); rings(); skeleton(); });
   }
 
   // Shimmer placeholders inside the boot screen

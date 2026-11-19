@@ -168,3 +168,8 @@
   .ov-table th:nth-child(2), .ov-table td:nth-child(2), .ov-table th:nth-child(6), .ov-table td:nth-child(6) { display: none; }
 }
 @media (max-width: 560px) { .ov-stats { grid-template-columns: 1fr; } .ov-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.s-late { background: #c4503f; }
+:root[data-theme=dark] .s-late { background: #e0806f; }
+.ov-trend { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 10px; font-size: 12px; color: var(--muted, #6b6f78); }
+.ov-trend .ov-spark { width: 96px; height: 26px; flex: none; }

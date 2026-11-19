@@ -91,13 +91,13 @@
   }
 
   // ---------------- throughput: grouped columns, 2 series ----------------
-  var SERIES = [{ key: 'created', label: 'Created', cls: 's-created' }, { key: 'finished', label: 'Finished', cls: 's-finished' }];
+  var SERIES = [{ key: 'created', label: 'Created', cls: 's-created' }, { key: 'finished', label: 'Finished', cls: 's-finished' }, { key: 'late', label: 'Finished late', cls: 's-late' }];
   function renderThroughput(d) {
     var lg = $('tp-legend'); lg.innerHTML = '';
     SERIES.forEach(function (s) { var i = el('span', 'ov-key'); i.appendChild(el('i', s.cls)); i.appendChild(document.createTextNode(s.label)); lg.appendChild(i); });
     var box = $('tp-chart'); box.innerHTML = '';
     var max = 0;
-    d.weeks.forEach(function (w) { max = Math.max(max, w.created, w.finished); });
+    d.weeks.forEach(function (w) { max = Math.max(max, w.created, w.finished, w.late || 0); });
     var step = max <= 4 ? 1 : max <= 10 ? 2 : max <= 25 ? 5 : Math.ceil(max / 5 / 5) * 5;
     var top = Math.max(step, Math.ceil(max / step) * step);
     var plot = el('div', 'ov-plot');
@@ -122,7 +122,7 @@
       col.addEventListener('mousemove', function (e) { col.classList.add('hot'); showTip(e, html); });
       col.addEventListener('mouseleave', function () { col.classList.remove('hot'); hideTip(); });
       col.tabIndex = 0;
-      col.setAttribute('aria-label', 'Week of ' + label + ': ' + w.created + ' created, ' + w.finished + ' finished');
+      col.setAttribute('aria-label', 'Week of ' + label + ': ' + w.created + ' created, ' + w.finished + ' finished, ' + (w.late || 0) + ' of them late');
       cols.appendChild(col);
     });
     plot.appendChild(axis);
@@ -196,6 +196,10 @@
       var doesWork = p.doer || p.open || p.finished;
       if (doesWork) head.appendChild(ring(p.score));
       c.appendChild(head);
+      if (doesWork && p.trend && p.trend.some(function (v) { return v; })) {
+        var tr = el('div', 'ov-trend'); tr.appendChild(el('span', null, 'Finished per week')); tr.appendChild(spark(p.trend)); tr.title = p.trend.join(' · ');
+        c.appendChild(tr);
+      }
       var grid = el('div', 'ov-metrics');
       if (!doesWork) {
         grid.appendChild(metric('Reviews', String(p.reviews_given)));

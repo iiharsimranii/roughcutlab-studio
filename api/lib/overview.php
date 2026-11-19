@@ -75,17 +75,20 @@ route('GET', '/admin/overview', function () {
   $monday = (new DateTimeImmutable('now', $tz))->modify('monday this week')->setTime(0, 0);
   for ($i = 7; $i >= 0; $i--) {
     $start = $monday->modify("-$i weeks");
-    $weeks[] = ['start' => $start->format('Y-m-d'), 'from' => $start->getTimestamp(), 'to' => $start->modify('+1 week')->getTimestamp(), 'created' => 0, 'finished' => 0];
+    $weeks[] = ['start' => $start->format('Y-m-d'), 'from' => $start->getTimestamp(), 'to' => $start->modify('+1 week')->getTimestamp(), 'created' => 0, 'finished' => 0, 'late' => 0];
   }
   foreach ($tasks as $t) {
     $c = strtotime($t['created_at']); $f = ($x = $finishedAt($t)) ? strtotime($x) : null;
     foreach ($weeks as &$w) {
       if ($c >= $w['from'] && $c < $w['to']) $w['created']++;
-      if ($f && $f >= $w['from'] && $f < $w['to']) $w['finished']++;
+      if ($f && $f >= $w['from'] && $f < $w['to']) {
+        $w['finished']++;
+        if ($t['due_date'] && substr($x, 0, 10) > $t['due_date']) $w['late']++;
+      }
     }
     unset($w);
   }
-  $weeks = array_map(fn ($w) => ['start' => $w['start'], 'created' => $w['created'], 'finished' => $w['finished']], $weeks);
+  $weeks = array_map(fn ($w) => ['start' => $w['start'], 'created' => $w['created'], 'finished' => $w['finished'], 'late' => $w['late']], $weeks);
 
   // ---------- people ----------
   $people = [];
@@ -115,6 +118,12 @@ route('GET', '/admin/overview', function () {
       foreach ($parts as [$weight, $v]) if ($v !== null) { $w += $weight; $sum += $weight * $v; }
       $score = $w ? (int) round(100 * $sum / $w) : null;
     }
+    $trend = array_fill(0, count($weeks), 0);
+    foreach ($mine as $t) {
+      $f = ($x = $finishedAt($t)) ? strtotime($x) : null;
+      if (!$f) continue;
+      foreach ($weeks as $i => $w) if ($f >= strtotime($w['start'] . ' 00:00:00 ' . $tz->getName()) && $f < strtotime($w['start'] . ' 00:00:00 ' . $tz->getName() . ' +1 week')) $trend[$i]++;
+    }
     $given = array_values(array_filter($reviews, fn ($r) => (int) $r['reviewer_id'] === (int) $u['id'] && $r['created_at'] >= $since));
     $hours = array_map(fn ($r) => max(0, (strtotime($r['created_at']) - strtotime($r['submitted_at'])) / 3600), $given);
     $people[] = [
@@ -123,7 +132,7 @@ route('GET', '/admin/overview', function () {
       'open' => count($openT),
       'overdue' => count(array_filter($openT, fn ($t) => $t['due_date'] && $t['due_date'] < $today)),
       'in_review' => count(array_filter($openT, fn ($t) => $t['stage'] === 'in_review')),
-      'finished' => $n, 'first_pass' => $fpRate, 'on_time' => $otRate, 'avg_versions' => $avgV, 'score' => $score,
+      'trend' => $trend, 'finished' => $n, 'first_pass' => $fpRate, 'on_time' => $otRate, 'avg_versions' => $avgV, 'score' => $score,
       'changes_received' => array_sum(array_map(fn ($t) => $changes[(int) $t['id']] ?? 0, $mine)),
       'reviews_given' => count($given),
       'approved_given' => count(array_filter($given, fn ($r) => $r['decision'] === 'approved')),
