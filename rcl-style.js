@@ -64,10 +64,28 @@
     host.insertBefore(sec, host.firstChild);
     sync();
   }
+  // The product tour lives in Settings only; the sidebar link is hidden (rcl-theme.css) and this
+  // button presses it.
+  function addTour() {
+    var host = document.querySelector('.appearance');
+    if (!host || host.querySelector('.rcl-tour-section')) return;
+    var sec = document.createElement('section');
+    sec.className = 'rcl-tour-section';
+    sec.innerHTML = '<h3>Product tour</h3><div class="hint">A short walk through where everything is.</div>';
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn';
+    b.textContent = 'Take the tour';
+    b.addEventListener('click', function () {
+      var t = document.querySelector('.sidebar [data-tour="help"]');
+      if (t) t.click();
+    });
+    sec.appendChild(b);
+    host.appendChild(sec);
+  }
   function start() {
     apply(get());
-    add();
-    new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+    add(); addTour();
+    new MutationObserver(function () { add(); addTour(); }).observe(document.body, { childList: true, subtree: true });
     window.addEventListener('storage', function (e) { if (e.key === KEY) { apply(get()); sync(); } });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

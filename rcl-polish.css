@@ -135,3 +135,8 @@ body::after {
   -webkit-mask: radial-gradient(circle, transparent 5px, #000 5.5px); mask: radial-gradient(circle, transparent 5px, #000 5.5px); }
 :root[data-theme=dark] .rcl-ring { background: conic-gradient(#f5f5f7 calc(var(--p, 0) * 1%), rgba(255, 255, 255, .16) 0); }
 .card-top .menu-btn { margin-left: 0; }
+
+/* ---------- Take the tour: Settings only ---------- */
+.sidebar [data-tour="help"] { display: none !important; }
+.rcl-tour-section { margin-top: 22px; }
+.rcl-tour-section .hint { margin-bottom: 10px; }
