@@ -121,7 +121,7 @@
       permsState = 2;
       var perms = j.user.permissions || [];
       if (perms.indexOf('work.oversee') !== -1 || perms.indexOf('users.manage') !== -1) { canOversee = true; document.querySelectorAll('.rcl-overview-link[hidden], .rcl-team-link[hidden]').forEach(function (a) { a.hidden = false; }); }
-      if (perms.indexOf('tasks.create') !== -1) { canAssign = true; document.querySelectorAll('.rcl-assign-link[hidden]').forEach(function (a) { a.hidden = false; }); }
+      if (perms.indexOf('tasks.assign') !== -1) { canAssign = true; document.querySelectorAll('.rcl-assign-link[hidden]').forEach(function (a) { a.hidden = false; }); }
       if (perms.indexOf('tasks.create') !== -1) { canImport = true; document.querySelectorAll('.rcl-import-link[hidden]').forEach(function (a) { a.hidden = false; }); }
       add();
     }).catch(function () { permsState = 0; });

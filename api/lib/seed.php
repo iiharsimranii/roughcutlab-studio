@@ -33,14 +33,14 @@ function seed_demo(): void {
     $pWinter = $project('Winter menu campaign', $saffron);
     $pTrail = $project('Trail Series', $northpeak);
 
-    $aanya = $user('Aanya Shah', 'Creative Head', 'creative_head', '#7c5cff');
+    $aanya = $user('Aanya Shah', 'Creative Head', 'creative_head', '#7c5cff', ['permissions' => [...role_defaults('creative_head'), 'tasks.assign']]);
     $rohan = $user('Rohan Mehta', 'Video Editor', 'producer', '#0d74ce');
     $meera = $user('Meera Kapoor', 'Graphic Designer', 'producer', '#d6409f');
     // Kabir is explicitly authorised to approve (not a role default), so he can be a second approval step.
-    $kabir = $user('Kabir Sethi', 'Account Manager', 'account_manager', '#12a594', ['permissions' => [...role_defaults('account_manager'), 'review.approve']]);
+    $kabir = $user('Kabir Sethi', 'Account Manager', 'account_manager', '#12a594', ['permissions' => [...role_defaults('account_manager'), 'review.approve', 'tasks.assign']]);
     // Nisha is a client-side recipient who can only reach the Halden Audio projects.
     $nisha = $user('Nisha Rao', 'Marketing Recipient', 'recipient', '#f76b15', ['access' => [$pAurora, $pRetail]]);
-    $user('Studio Admin', 'Administrator', 'admin', '#4b5563');
+    $user('Studio Admin', 'Administrator', 'admin', '#4b5563', ['permissions' => [...role_defaults('admin'), 'tasks.assign']]);
 
     $order = 1;
     $task = function (array $t) use (&$order, $at) {

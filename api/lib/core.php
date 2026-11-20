@@ -266,7 +266,7 @@ CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, read);
 SQL;
 
 // Bumped whenever SCHEMA or the column checks below change.
-const SCHEMA_VERSION = 11;
+const SCHEMA_VERSION = 12;
 
 // Every table that holds workspace data, children first.
 const DATA_TABLES = ['reminder_log', 'review_notes', 'reviews', 'deliveries', 'submissions', 'approval_steps', 'comments', 'activity', 'notifications', 'notes', 'messages', 'conversation_members', 'conversations',
@@ -330,6 +330,19 @@ function migrate($pdo): void {
   // so the team can search and assign by them.
   if (!in_array('format', $cols('tasks'), true)) $pdo->exec('ALTER TABLE tasks ADD COLUMN format TEXT');
   if (!in_array('platform', $cols('tasks'), true)) $pdo->exec('ALTER TABLE tasks ADD COLUMN platform TEXT');
+  // "Assign and reassign tasks" is its own permission. For now only Pravesh and Anurag Datta have it
+  // (others can be given it in Settings → People).
+  foreach ($pdo->query('SELECT id, name, permissions FROM users')->fetchAll() as $u) {
+    $n = mb_strtolower(trim((string) $u['name']));
+    if (!str_starts_with($n, 'pravesh') && !str_starts_with($n, 'anurag datta')) continue;
+    $perms = json_decode((string) $u['permissions'], true);
+    if (is_array($perms) && !in_array('tasks.assign', $perms, true)) {
+      $perms[] = 'tasks.assign';
+      $st = $pdo->prepare('UPDATE users SET permissions = ? WHERE id = ?');
+      $st->bindValue(1, json_encode(array_values($perms))); $st->bindValue(2, (int) $u['id']);
+      $st->execute();
+    }
+  }
   if (!in_array('task_id', $cols('conversations'), true)) $pdo->exec('ALTER TABLE conversations ADD COLUMN task_id INTEGER REFERENCES tasks(id) ON DELETE CASCADE');
   if ($turso) {
     // Turso keeps the schema version in the settings table (PRAGMA user_version is not portable there).

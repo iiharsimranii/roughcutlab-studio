@@ -135,7 +135,7 @@
   function start() {
     api('/auth/me').then(function (r) {
       var u = r.user, perms = u.permissions || [];
-      if (perms.indexOf('tasks.create') === -1) { location.href = '/#/my-work'; return; }
+      if (perms.indexOf('tasks.assign') === -1) { location.href = '/#/my-work'; return; }
       $('me-name').textContent = u.name; $('me-title').textContent = u.title || '';
       $('me-avatar').textContent = initials(u.name); if (u.color) $('me-avatar').style.background = u.color;
       document.querySelectorAll('.rcl-assign-link, .rcl-import-link').forEach(function (a) { a.hidden = false; });

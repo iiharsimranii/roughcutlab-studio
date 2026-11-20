@@ -53,6 +53,7 @@ function import_setup_data(array $me): array {
     'people' => $people,
     'clients' => array_column(all('SELECT name FROM clients ORDER BY name'), 'name'),
     'can_create_clients' => can($me, 'users.manage'),
+    'can_assign' => can($me, 'tasks.assign'),
     'me' => (int) $me['id'],
     'me_can_deliver' => can($me, 'delivery.record'),
     'max_rows' => IMPORT_MAX_ROWS,
@@ -62,7 +63,8 @@ function import_setup_data(array $me): array {
 // Works out what each row would become. Does not write anything.
 function import_plan(array $me, array $rows, array $opts): array {
   $createMissing = !empty($opts['create_missing']) && can($me, 'users.manage');
-  $autoAssign = !empty($opts['auto_assign']);
+  $canAssign = can($me, 'tasks.assign');   // choosing who does the work is its own permission
+  $autoAssign = !empty($opts['auto_assign']) && $canAssign;
   $skipDupes = !array_key_exists('skip_duplicates', $opts) || !empty($opts['skip_duplicates']);
   $pool = array_map('intval', (array) ($opts['pool'] ?? []));
   $defaultClient = str($opts['default_client'] ?? '', 120);
@@ -147,6 +149,7 @@ function import_plan(array $me, array $rows, array $opts): array {
     // ----- who does the work -----
     $assignee = null; $auto = false;
     $assigneeText = str($row['assignee'] ?? '', 240);
+    if ($assigneeText !== '' && !$canAssign) { $warn[] = 'Assigning needs the "Assign and reassign tasks" permission, so this is left unassigned'; $assigneeText = ''; }
     $coAssignees = [];
     $eligible = array_values(array_filter($users, fn ($u) => in_array('assets.submit', $u['permissions'], true)
       && ($projectId ? has_project_access($u, $projectId) : true)));

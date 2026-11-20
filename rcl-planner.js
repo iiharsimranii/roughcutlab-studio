@@ -1,7 +1,7 @@
 /* Weekly Planner: drag a task to another week (changes its deadline) or to another person's row
    (changes who it is assigned to), and a quick-edit pencil on every card. Only for people who
    may edit tasks: "Edit briefs and deadlines" moves and edits dates, titles and priority;
-   "Create and assign tasks" also changes the person. The server enforces the same rules. */
+   "Assign and reassign tasks" also changes the person. The server enforces the same rules. */
 (function () {
   'use strict';
   var perms = null, people = null, drag = null, pop = null;
@@ -18,7 +18,7 @@
   }
   function can(p) { return !!perms && perms.indexOf(p) !== -1; }
   function canEdit() { return can('tasks.edit'); }
-  function canAssign() { return can('tasks.create'); }
+  function canAssign() { return can('tasks.assign'); }
   function allowed() { return canEdit() || canAssign(); }
 
   function toast(msg, bad) {

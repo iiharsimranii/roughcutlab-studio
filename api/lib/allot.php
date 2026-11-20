@@ -34,7 +34,7 @@ function allot_people(): array {
 }
 
 route('GET', '/allot/overview', function () {
-  $me = need('tasks.create');
+  $me = need('tasks.assign');
   $blank = blank_project_id();
   $ctx = task_context();
   $tasks = [];
@@ -51,7 +51,7 @@ route('GET', '/allot/overview', function () {
 // { task_ids: [..], to: <person id> }  all of them to one person
 // { task_ids: [..], pool: [<person ids>] }  evenly: each to the person with the lightest workload
 route('POST', '/allot', function () {
-  $me = need('tasks.create');
+  $me = need('tasks.assign');
   $b = body();
   $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($b['task_ids'] ?? [])))));
   if (!$ids) bad('Choose at least one task.');

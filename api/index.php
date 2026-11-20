@@ -272,6 +272,7 @@ function allowed_actions(array $user, array $task, array $steps, ?array $sub): a
   return [
     'edit' => can($user, 'tasks.edit') && $task['stage'] !== 'delivered',
     'assign' => can($user, 'tasks.create') && $task['stage'] !== 'delivered',
+    'assign_people' => can($user, 'tasks.assign') && $task['stage'] !== 'delivered',
     'handover' => can($user, 'tasks.handover') && in_array((int) $user['id'], assignee_ids($task), true) && $task['stage'] !== 'delivered',
     'edit_steps' => can($user, 'tasks.create') && !in_array($task['stage'], ['in_review', 'delivered'], true),
     'move_to' => $moveTargets,
@@ -642,6 +643,7 @@ route('POST', '/tasks', function () {
   if (!one('SELECT id FROM projects WHERE id = ?', $projectId)) bad('Choose a project.');
   if (!has_project_access($me, $projectId)) forbid('You do not have access to that project.');
   [$assignee, $coAssignees, $assigneeNames, $assigneeUsers] = check_assignees($b, $projectId);
+  if ($assignee && !can($me, 'tasks.assign')) forbid('You need the "' . permission_label('tasks.assign') . '" permission to choose who does the work. Create the task without an assignee, and the people who assign work will pick it up.');
   $delivery = check_person(opt_id($b['delivery_owner_id'] ?? null) ?? $me['id'], $projectId, 'Delivery owner', 'delivery.record');
   $recipient = check_person(opt_id($b['recipient_id'] ?? null), $projectId, 'Recipient');
   $steps = check_steps($b['steps'] ?? [], $projectId);
@@ -671,7 +673,8 @@ route('PATCH', '/tasks/:id', function ($p) {
   $changes = [];
   $sets = [];
   foreach (['title', 'brief', 'priority', 'due_date', 'format', 'platform'] as $f) if (has($b, $f) && !can($me, 'tasks.edit')) forbid('You need the "Edit briefs and deadlines" permission.');
-  foreach (['assignee_id', 'assignee_ids', 'delivery_owner_id', 'recipient_id', 'project_id'] as $f) if (has($b, $f) && !can($me, 'tasks.create')) forbid('You need the "Create and assign tasks" permission to change who is responsible.');
+  foreach (['assignee_id', 'assignee_ids'] as $f) if (has($b, $f) && !can($me, 'tasks.assign')) forbid('You need the "' . permission_label('tasks.assign') . '" permission to assign or reassign tasks.');
+  foreach (['delivery_owner_id', 'recipient_id', 'project_id'] as $f) if (has($b, $f) && !can($me, 'tasks.create')) forbid('You need the "Create tasks" permission to change the delivery owner, recipient or project.');
   if (has($b, 'title')) { $v = str($b['title'], 200); if (!$v) bad('Title cannot be empty.'); $sets['title'] = $v; $changes[] = 'title'; }
   if (has($b, 'brief')) { $sets['brief'] = str($b['brief'], 20000); $changes[] = 'brief'; }
   if (has($b, 'format')) { $sets['format'] = str($b['format'], 80) ?: null; $changes[] = 'format to ' . (str($b['format'], 80) ?: 'none'); }

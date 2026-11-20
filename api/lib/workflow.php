@@ -3,7 +3,8 @@
 // through these, so the rules are enforced on the server whatever the interface shows.
 
 const PERMISSIONS = [
-  ['key' => 'tasks.create', 'label' => 'Create and assign tasks', 'help' => 'Create tasks, set the assignee, approvers, delivery owner and recipient.'],
+  ['key' => 'tasks.create', 'label' => 'Create tasks', 'help' => 'Create tasks and set their approvers, delivery owner and recipient. Choosing who does the work needs "Assign and reassign tasks".'],
+  ['key' => 'tasks.assign', 'label' => 'Assign and reassign tasks', 'help' => 'Choose who does a task: assign unassigned tasks, reassign tasks, use the Assign work page and let an import allot work. People with it also see every task in the projects they can access, because you cannot assign what you cannot see. Give it only to the people who hand out the work.'],
   ['key' => 'tasks.edit', 'label' => 'Edit briefs and deadlines', 'help' => 'Change the brief, priority and due dates of tasks they can see.'],
   ['key' => 'assets.submit', 'label' => 'Add Drive links and submit versions', 'help' => 'Submit a new asset version for review on tasks assigned to them.'],
   ['key' => 'comments.write', 'label' => 'Comment and request changes', 'help' => 'Post comments. Requesting changes still requires being the assigned reviewer.'],
@@ -20,7 +21,7 @@ function permission_label(string $k): string { foreach (PERMISSIONS as $p) if ($
 const ROLES = [
   ['key' => 'admin', 'label' => 'Administrator', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'workflow.move', 'tasks.handover', 'work.oversee', 'users.manage']],
   // Hands the work out: sees every task, creates and assigns tasks. Any number of people can hold this role.
-  ['key' => 'head_assigner', 'label' => 'Head Assigner', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'workflow.move', 'tasks.handover', 'work.oversee']],
+  ['key' => 'head_assigner', 'label' => 'Head Assigner', 'permissions' => ['tasks.create', 'tasks.assign', 'tasks.edit', 'comments.write', 'workflow.move', 'tasks.handover', 'work.oversee']],
   ['key' => 'creative_head', 'label' => 'Creative Head', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'review.approve', 'workflow.move', 'tasks.handover', 'work.oversee']],
   // Approval is deliberately off: account managers approve only when explicitly authorised.
   ['key' => 'account_manager', 'label' => 'Account Manager', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'workflow.move', 'tasks.handover', 'delivery.record']],
@@ -93,6 +94,8 @@ function view_level(array $user, array $task, array $steps): ?string {
   if ($user['status'] !== 'active') return null;
   if (!has_project_access($user, $task['project_id'])) return null;
   if (can($user, 'work.oversee')) return 'full';
+  // Whoever assigns work has to see the work: every task in the projects they can access.
+  if (can($user, 'tasks.assign')) return 'full';
   $inv = involvement($user, $task, $steps);
   foreach (['creator', 'assignee', 'delivery_owner', 'approver', 'resolver'] as $k) if (!empty($inv[$k])) return 'full';
   // Recipients see only what has been delivered to them.

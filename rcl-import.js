@@ -640,7 +640,7 @@
       if (e.message === 'signed out') return;
       $('app').hidden = false;
       var box = $('file-error');
-      box.textContent = /permission/i.test(e.message) ? 'Importing needs the "Create and assign tasks" permission. Ask an administrator.' : e.message;
+      box.textContent = /permission/i.test(e.message) ? 'Importing needs the "Create tasks" permission. Ask an administrator.' : e.message;
       box.hidden = false;
       $('drop').hidden = true;
       document.querySelector('.imp-file-actions').hidden = true;
