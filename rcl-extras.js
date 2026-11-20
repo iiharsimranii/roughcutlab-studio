@@ -344,7 +344,7 @@
     bar.setAttribute('aria-label', 'Turn on notifications');
     bar.innerHTML =
       '<img src="/rcl-icon.png" alt="">' +
-      '<div class="rcl-notif-text"><b>Get notified on this computer</b>' +
+      '<div class="rcl-notif-text"><b>Get notified on this device</b>' +
       '<span>A pop-up when someone assigns you work, approves it, asks for changes or comments.</span></div>' +
       '<div class="rcl-notif-actions"><button type="button" class="rcl-later">Not now</button>' +
       '<button type="button" class="rcl-on">Turn on</button></div>';

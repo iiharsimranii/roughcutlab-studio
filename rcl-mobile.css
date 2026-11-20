@@ -104,6 +104,29 @@ body { overscroll-behavior-y: none; }
   body:has(.panel) .rcl-tabbar, body:has(.panel) .rcl-chat-launcher, body:has(.modal-wrap:not([hidden])) .rcl-tabbar, body:has(.modal-wrap:not([hidden])) .rcl-chat-launcher { display: none !important; }
   body.notes-open .rcl-tabbar { display: none; }
   body.notes-open .rcl-chat-launcher { display: none !important; }
+
+  /* Team Board: swipe sideways between columns (the page itself never scrolls sideways) */
+  html body .content:has(.board) { overflow-x: auto !important; overflow-y: visible; scroll-snap-type: x mandatory; scroll-padding-left: 0; padding: 0 !important; -webkit-overflow-scrolling: touch; }
+  html body .board { padding: 4px 0 16px !important; gap: 12px !important; width: max-content; min-width: 0; }
+  html body .column, html body .column:has(.empty-col) { width: 86vw !important; min-width: 0 !important; max-width: 340px !important; scroll-snap-align: start; }
+  html body .column .card { padding: 14px !important; }
+  html body .card .title, html body .card h3 { font-size: 16px; line-height: 1.3; }
+  html body .content:has(.board) .filters, html body .content:has(.board) .topbar { position: sticky; left: 0; width: calc(100vw - 28px); max-width: calc(100vw - 28px); box-sizing: border-box; }
+  /* filters: search on its own line, two dropdowns per line */
+  html body .filters { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; padding: 0 0 12px !important; }
+  html body .filters > * { min-width: 0; width: 100% !important; margin: 0 !important; }
+  html body .filters > .search-wrap, html body .filters > .toggle, html body .filters > .rcl-dates, html body .filters > .more-btn, html body .filters > .hint { grid-column: 1 / -1; }
+  html body .filters select, html body .filters .filter { height: 42px; padding: 0 12px; font-size: 15px !important; }
+  .rcl-dates { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+
+  /* the "turn on notifications" card sits above the bottom bar, fully visible */
+  .rcl-notif-ask { left: 10px !important; right: 10px !important; bottom: calc(86px + env(safe-area-inset-bottom)) !important; width: auto !important; z-index: 80 !important; padding: 14px !important; grid-template-columns: 44px 1fr !important; }
+  .rcl-notif-ask { background: var(--surface-solid, #fff) !important; color: var(--text, #111) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 12px 40px rgba(0, 0, 0, .35) !important; border: 1px solid var(--border, rgba(0,0,0,.12)) !important; animation: none !important; }
+  :root[data-theme=dark] .rcl-notif-ask { background: var(--surface-solid, #1b1c1f) !important; }
+  body:has(.rcl-notif-ask) .rcl-chat-launcher, body:has(.rcl-notif-ask) #rcl-chat-launcher { display: none !important; }
+  .rcl-notif-text { font-size: 14px; }
+  .rcl-notif-actions button { height: 44px; flex: 1; font-size: 15px; }
+  body:has(.panel) .rcl-notif-ask, body:has(.modal-wrap:not([hidden])) .rcl-notif-ask { display: none !important; }
 }
 
 @media (max-width: 420px) {
