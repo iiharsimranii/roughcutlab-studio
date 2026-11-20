@@ -486,3 +486,16 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea
 .rcl-preset { font: inherit; font-size: 12.5px; padding: 6px 12px; border-radius: 999px; cursor: pointer; background: var(--surface-2) !important; color: var(--text) !important; border: 1px solid var(--border-strong) !important; box-shadow: none !important; }
 .rcl-preset[aria-pressed=true] { background: var(--accent) !important; color: var(--on-brand, #fff) !important; border-color: var(--accent) !important; }
 @media (prefers-reduced-motion: reduce) { .rcl-wheel { scroll-behavior: auto; } .rcl-wheel-item { transition: none; } }
+
+/* ---------- first-sign-in look picker: a full screen of its own ---------- */
+.rcl-welcome { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; background: var(--bg, var(--surface-solid, #f4f4f6)); color: var(--text, #111); overflow: hidden; }
+.rcl-welcome-box { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; width: 100%; max-width: 760px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top)) 20px 20px; box-sizing: border-box; }
+.rcl-welcome-eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #6b6f78); font-weight: 600; }
+.rcl-welcome h2 { margin: 6px 0 8px; font-size: 30px; line-height: 1.15; font-weight: 700; }
+.rcl-welcome p { margin: 0 0 18px; color: var(--muted, #6b6f78); font-size: 15px; line-height: 1.5; max-width: 56ch; }
+.rcl-welcome .rcl-presets { margin-top: 18px; }
+.rcl-welcome-bar { padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border, rgba(0,0,0,.1)); background: var(--surface-solid, var(--bg, #fff)); display: flex; justify-content: center; }
+.rcl-welcome-go { width: 100%; max-width: 420px; height: 52px; border: 0; border-radius: 16px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; background: var(--accent, var(--brand, #111)); color: var(--on-accent, #fff); }
+.rcl-welcome-go:disabled { opacity: .6; }
+body.rcl-welcome-open { overflow: hidden; }
+@media (max-width: 760px) { .rcl-welcome h2 { font-size: 26px; } .rcl-welcome .rcl-wheel-row { gap: 14px; } .rcl-welcome .rcl-wheel-col { flex-basis: 100%; max-width: none; } }

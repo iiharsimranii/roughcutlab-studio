@@ -65,7 +65,52 @@
   function setLook(shape, palette) {
     if (shape) cur.shape = shape;
     if (palette) cur.palette = palette;
-    save(); apply(); sync();
+    save(); apply(); sync(); saveToAccount();
+  }
+  // ---------- the look belongs to the account (email), not the device ----------
+  var me = null, saveTimer = 0;
+  function api(path, method, body) {
+    return fetch('/api' + path, { method: method || 'GET', credentials: 'same-origin', headers: { 'X-Requested-With': 'rcl-studio', 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
+  }
+  function saveToAccount() {
+    if (!me) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { api('/me/look', 'POST', { shape: cur.shape, palette: cur.palette }).catch(function () {}); }, 400);
+  }
+  function loadAccountLook() {
+    api('/auth/me').then(function (r) {
+      me = r.user; var l = me.look;
+      if (l && l.charAt(0) === '{') {
+        try {
+          var o = JSON.parse(l);
+          if (has(SHAPES, o.shape) && has(PALETTES, o.palette) && (o.shape !== cur.shape || o.palette !== cur.palette)) { cur = { shape: o.shape, palette: o.palette }; save(); apply(); sync(); }
+        } catch (e) {}
+      } else if (l === null || l === undefined) welcome();
+    }).catch(function () {});
+  }
+  // First time someone signs in: a full-screen picker. The look applies live as they choose.
+  function welcome() {
+    if (document.querySelector('.rcl-welcome')) return;
+    var first = (me.name || '').split(/\s+/)[0] || 'there';
+    var ov = document.createElement('div'); ov.className = 'rcl-welcome'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Choose your look');
+    var box = document.createElement('div'); box.className = 'rcl-welcome-box';
+    box.innerHTML = '<div class="rcl-welcome-eyebrow">Welcome to Rough Cut Labs</div><h2>Hi ' + first.replace(/[<>&]/g, '') + ', pick your look</h2>' +
+      '<p>Scroll the wheels to mix a Shape with a Colour. The studio changes as you go. It is saved to your account, so it stays the same on every phone and computer you sign in on. You can change it any time in Settings.</p>';
+    var picker = buildPicker(); picker.querySelector('h3').remove(); var hint = picker.querySelector('.hint'); if (hint) hint.remove();
+    box.appendChild(picker);
+    var go = document.createElement('button'); go.type = 'button'; go.className = 'rcl-welcome-go'; go.textContent = 'Use this look';
+    go.addEventListener('click', function () {
+      go.disabled = true; go.textContent = 'Saving…';
+      api('/me/look', 'POST', { shape: cur.shape, palette: cur.palette }).then(function () { me.look = '{}'; ov.remove(); document.body.classList.remove('rcl-welcome-open'); })
+        .catch(function () { go.disabled = false; go.textContent = 'Use this look'; });
+    });
+    var bar = document.createElement('div'); bar.className = 'rcl-welcome-bar'; bar.appendChild(go);
+    ov.appendChild(box); ov.appendChild(bar);
+    document.body.appendChild(ov); document.body.classList.add('rcl-welcome-open');
+    sync(); ov.querySelectorAll('.rcl-wheel').forEach(function (w) { paint(w); });
+    // the wheels must be laid out before they can be centred on the current choice
+    requestAnimationFrame(function () { ov.querySelectorAll('.rcl-wheel').forEach(function (w) { paint(w); }); sync(); });
   }
   function isDark() { return document.documentElement.dataset.theme === 'dark'; }
 
@@ -216,6 +261,7 @@
     new MutationObserver(function () { add(); addTour(); }).observe(document.body, { childList: true, subtree: true });
     // keep the wheel swatches in step with Light / Dark
     new MutationObserver(paintSw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    loadAccountLook();
     window.addEventListener('storage', function (e) { if (e.key === 'rcl-shape' || e.key === 'rcl-palette') { cur = load(); apply(); sync(); } });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

@@ -9,7 +9,8 @@ body { overscroll-behavior-y: none; }
 @media (max-width: 760px) {
   /* the sidebar becomes the bottom bar below */
   html body .sidebar { display: none !important; }
-  html body .app { display: block !important; padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+  html, html body { height: auto !important; overflow-y: auto !important; }
+  html body .app { display: block !important; height: auto !important; min-height: 100vh; overflow: visible !important; padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
   html body .main, html body .ov-main, html body main { height: auto !important; min-height: 100vh; overflow: visible !important; }
   body { padding-top: env(safe-area-inset-top); }
 

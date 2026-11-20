@@ -497,6 +497,14 @@ route('POST', '/me/tour', function () {
   run('UPDATE users SET tour_done = ? WHERE id = ?', (body()['done'] ?? true) === false ? 0 : 1, $u['id']);
   json_out(['ok' => true]);
 });
+// Save your look (Shape + Colour). Stored against your account, so it is the same wherever you sign in.
+route('POST', '/me/look', function () {
+  $u = auth(); $b = body();
+  $shape = (string) ($b['shape'] ?? ''); $palette = (string) ($b['palette'] ?? '');
+  if (!preg_match('/^[a-z]{3,20}$/', $shape) || !preg_match('/^[a-z]{3,20}$/', $palette)) bad('Pick a shape and a colour.');
+  run('UPDATE users SET look = ? WHERE id = ?', json_encode(['shape' => $shape, 'palette' => $palette]), $u['id']);
+  json_out(['ok' => true]);
+});
 // Change your own password (needs the current one).
 route('POST', '/me/password', function () {
   $u = auth();

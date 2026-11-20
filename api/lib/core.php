@@ -266,7 +266,7 @@ CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, read);
 SQL;
 
 // Bumped whenever SCHEMA or the column checks below change.
-const SCHEMA_VERSION = 12;
+const SCHEMA_VERSION = 13;
 
 // Every table that holds workspace data, children first.
 const DATA_TABLES = ['reminder_log', 'review_notes', 'reviews', 'deliveries', 'submissions', 'approval_steps', 'comments', 'activity', 'notifications', 'notes', 'messages', 'conversation_members', 'conversations',
@@ -342,6 +342,13 @@ function migrate($pdo): void {
       $st->bindValue(1, json_encode(array_values($perms))); $st->bindValue(2, (int) $u['id']);
       $st->execute();
     }
+  }
+  // The look (Shape + Colour) each person picked, kept on their account so it follows their email to
+  // every device. NULL = never chosen (they get the welcome picker); '' = existing account, keeps
+  // whatever its device already uses until they change it.
+  if (!in_array('look', $cols('users'), true)) {
+    $pdo->exec('ALTER TABLE users ADD COLUMN look TEXT');
+    $pdo->exec("UPDATE users SET look = ''");
   }
   if (!in_array('task_id', $cols('conversations'), true)) $pdo->exec('ALTER TABLE conversations ADD COLUMN task_id INTEGER REFERENCES tasks(id) ON DELETE CASCADE');
   if ($turso) {
