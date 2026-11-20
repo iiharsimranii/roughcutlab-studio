@@ -3,7 +3,10 @@
    block. Brand colours: ink black block, paper tiles, grey ramp. Flat on purpose (no
    neumorphic shadows here), like a printed report. */
 
-:root {
+:root { --dk-mono: var(--rcl-mono); }
+/* Original Classic / Soft / Editorial (Mono) colours. Every other Shape and Colour look sets
+   these tokens itself (rcl-engine.css), so they must not be overridden here. */
+:root:not([data-engine]) {
   --dk-paper: #f6f6f3;
   --dk-tile: #fbfbf9;
   --dk-line: rgba(11, 11, 12, .14);
@@ -14,11 +17,10 @@
   --dk-hi: #e3e5dc;          /* highlighted result */
   --dk-text: #0b0b0c;
   --dk-mute: #5d6068;
-  --dk-mono: var(--rcl-mono);
   /* sequential ramp for the heat map (validated light->dark) */
   --dk-h0: #eeefe9; --dk-h1: #c5c8be; --dk-h2: #8a8e84; --dk-h3: #3b3e37;
 }
-:root[data-theme=dark] {
+:root[data-theme=dark]:not([data-engine]) {
   --dk-paper: #18191c;
   --dk-tile: #1d1e22;
   --dk-line: rgba(255, 255, 255, .14);
