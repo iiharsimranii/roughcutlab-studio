@@ -220,7 +220,7 @@
 }
 
 :root[data-shape=glass] {
-  --t-radius:20px; --t-bw:1px; --t-shadow:0 10px 30px rgba(0,0,0,.14); --t-col:color-mix(in srgb, var(--t-panel) 30%, transparent); --t-colb:color-mix(in srgb, var(--t-text) 8%, transparent);
+  --t-radius:20px; --t-bw:1px; --t-shadow:0 10px 30px rgba(0,0,0,.14); --t-col:color-mix(in srgb, var(--t-panel) 48%, transparent); --t-colb:color-mix(in srgb, var(--t-text) 8%, transparent);
   --t-font:'Plus Jakarta Sans', system-ui, sans-serif; --t-head:inherit; --t-lab:inherit; --t-case:none; --t-grain:.03;
 }
 
@@ -367,13 +367,23 @@
 
 
 /* shape: glass */
-:root[data-engine][data-shape=glass] { --t-panel-eff: color-mix(in srgb, var(--t-panel) 52%, transparent); }
+:root[data-engine][data-shape=glass] { --t-panel-eff: color-mix(in srgb, var(--t-panel) 74%, transparent); }
 :root[data-engine][data-shape=glass] body { background-image: radial-gradient(640px 420px at 14% 8%, color-mix(in srgb, var(--t-accent) 30%, transparent), transparent 70%), radial-gradient(700px 480px at 92% 92%, color-mix(in srgb, var(--t-accent) 20%, transparent), transparent 70%), var(--t-canvas) !important; }
 :root[data-engine][data-shape=glass] .card, :root[data-engine][data-shape=glass] .stat, :root[data-engine][data-shape=glass] .hero, :root[data-engine][data-shape=glass] .sidebar, :root[data-engine][data-shape=glass] .settings-card, :root[data-engine][data-shape=glass] .auth-card, :root[data-engine][data-shape=glass] .modal, :root[data-engine][data-shape=glass] .panel, :root[data-engine][data-shape=glass] .list, :root[data-engine][data-shape=glass] .table, :root[data-engine][data-shape=glass] .imp-card, :root[data-engine][data-shape=glass] .notes-list-pane, :root[data-engine][data-shape=glass] .notes-editor-pane, :root[data-engine][data-shape=glass] .msg-list-pane, :root[data-engine][data-shape=glass] .msg-thread-pane {
-  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4);
   border-color: color-mix(in srgb, var(--t-text) 14%, transparent) !important;
 }
-:root[data-engine][data-shape=glass] .btn { background: color-mix(in srgb, var(--t-panel) 60%, transparent) !important; }
+:root[data-engine][data-shape=glass] .card, :root[data-engine][data-shape=glass] .stat, :root[data-engine][data-shape=glass] .hero, :root[data-engine][data-shape=glass] .settings-card, :root[data-engine][data-shape=glass] .list, :root[data-engine][data-shape=glass] .table, :root[data-engine][data-shape=glass] .imp-card, :root[data-engine][data-shape=glass] .notes-list-pane, :root[data-engine][data-shape=glass] .notes-editor-pane, :root[data-engine][data-shape=glass] .msg-list-pane, :root[data-engine][data-shape=glass] .msg-thread-pane { background: color-mix(in srgb, var(--t-panel) 78%, transparent) !important; }
+:root[data-engine][data-shape=glass] .sidebar, :root[data-engine][data-shape=glass] .modal, :root[data-engine][data-shape=glass] .panel { background: color-mix(in srgb, var(--t-panel) 88%, transparent) !important; }
+/* anything that floats over other content (menus, pop-overs, pickers, toasts, hints) is nearly solid, so what is behind never shows through the words */
+:root[data-engine][data-shape=glass] .pop, :root[data-engine][data-shape=glass] .notif-pop, :root[data-engine][data-shape=glass] .toast, :root[data-engine][data-shape=glass] .tour-card, :root[data-engine][data-shape=glass] .msg-picker, :root[data-engine][data-shape=glass] .imp-bar, :root[data-engine][data-shape=glass] .rcl-notif-ask, :root[data-engine][data-shape=glass] .rcl-mention-pop, :root[data-engine][data-shape=glass] .rcl-hand-pop, :root[data-engine][data-shape=glass] .rcl-del-pop, :root[data-engine][data-shape=glass] .rcl-mtoast, :root[data-engine][data-shape=glass] [role=listbox], :root[data-engine][data-shape=glass] [role=menu], :root[data-engine][data-shape=glass] .picker-menu, :root[data-engine][data-shape=glass] .dropdown, :root[data-engine][data-shape=glass] .select-menu, :root[data-engine][data-shape=glass] .rcl-sheet, :root[data-engine][data-shape=glass] .rcl-tabbar {
+  background: color-mix(in srgb, var(--t-panel) 97%, transparent) !important; opacity: 1;
+  -webkit-backdrop-filter: blur(30px) saturate(1.3); backdrop-filter: blur(30px) saturate(1.3);
+  border: 1px solid color-mix(in srgb, var(--t-text) 18%, transparent) !important; color: var(--t-text);
+}
+:root[data-engine][data-shape=glass] .pop *, :root[data-engine][data-shape=glass] .notif-pop * { text-shadow: none; }
+:root[data-engine][data-shape=glass] .modal-wrap, :root[data-engine][data-shape=glass] .modal-backdrop { background: rgba(0,0,0,.5) !important; }
+:root[data-engine][data-shape=glass] .btn { background: color-mix(in srgb, var(--t-panel) 72%, transparent) !important; }
 :root[data-engine][data-shape=glass] .btn.primary, :root[data-engine][data-shape=glass] .btn.new-task, :root[data-engine][data-shape=glass] .auth-card .btn { background: var(--t-accent) !important; }
 :root[data-engine][data-shape=glass] .btn, :root[data-engine][data-shape=glass] .tabs .tab { border-radius: 999px !important; }
 

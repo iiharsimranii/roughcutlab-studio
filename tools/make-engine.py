@@ -78,7 +78,7 @@ S = {
  'classic':   dict(radius='20px', bw='1px', shadow='0 1px 2px rgba(0,0,0,.05), 0 8px 22px rgba(0,0,0,.08)', col='color-mix(in srgb, var(--t-panel) 45%, transparent)', colb='transparent', font=SANS, head='inherit', lab='inherit', case='none', grain='.04'),
  'soft':      dict(radius='18px', bw='0px', shadow='7px 7px 16px var(--t-shd), -7px -7px 16px var(--t-hi)', col='transparent', colb='transparent', font=POP, head='inherit', lab='inherit', case='none', grain='.02'),
  'editorial': dict(radius='4px', bw='1px', shadow='none', col='transparent', colb='var(--t-line)', font=TIGHT, head='inherit', lab=MONO, case='uppercase', grain='.04'),
- 'glass':     dict(radius='20px', bw='1px', shadow='0 10px 30px rgba(0,0,0,.14)', col='color-mix(in srgb, var(--t-panel) 30%, transparent)', colb='color-mix(in srgb, var(--t-text) 8%, transparent)', font=SANS, head='inherit', lab='inherit', case='none', grain='.03'),
+ 'glass':     dict(radius='20px', bw='1px', shadow='0 10px 30px rgba(0,0,0,.14)', col='color-mix(in srgb, var(--t-panel) 48%, transparent)', colb='color-mix(in srgb, var(--t-text) 8%, transparent)', font=SANS, head='inherit', lab='inherit', case='none', grain='.03'),
  'brutalist': dict(radius='0px', bw='3px', shadow='5px 5px 0 var(--t-text)', col='transparent', colb='var(--t-text)', font=TIGHT, head='inherit', lab=MONO, case='uppercase', grain='0'),
  'clay':      dict(radius='28px', bw='0px', shadow='inset -5px -5px 10px var(--t-claydk), inset 6px 6px 12px var(--t-claylt), 8px 10px 22px var(--t-claysh)', col='color-mix(in srgb, var(--t-accent) 7%, transparent)', colb='transparent', font=POP, head='inherit', lab='inherit', case='none', grain='.02'),
  'cinema':    dict(radius='12px', bw='1px', shadow='none', col='color-mix(in srgb, var(--t-text) 3%, transparent)', colb='var(--t-line)', font=TIGHT, head='inherit', lab=MONO, case='uppercase', grain='.08'),
@@ -205,13 +205,23 @@ SH .column-head { border-bottom: 1px solid var(--t-bc2); padding-bottom: 8px; }
 SH .nav-section { color: var(--t-faint); }
 """
 X['glass'] = """
-SH { --t-panel-eff: color-mix(in srgb, var(--t-panel) 52%, transparent); }
+SH { --t-panel-eff: color-mix(in srgb, var(--t-panel) 74%, transparent); }
 SH body { background-image: radial-gradient(640px 420px at 14% 8%, color-mix(in srgb, var(--t-accent) 30%, transparent), transparent 70%), radial-gradient(700px 480px at 92% 92%, color-mix(in srgb, var(--t-accent) 20%, transparent), transparent 70%), var(--t-canvas) !important; }
 SH .card, SH .stat, SH .hero, SH .sidebar, SH .settings-card, SH .auth-card, SH .modal, SH .panel, SH .list, SH .table, SH .imp-card, SH .notes-list-pane, SH .notes-editor-pane, SH .msg-list-pane, SH .msg-thread-pane {
-  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4);
   border-color: color-mix(in srgb, var(--t-text) 14%, transparent) !important;
 }
-SH .btn { background: color-mix(in srgb, var(--t-panel) 60%, transparent) !important; }
+SH .card, SH .stat, SH .hero, SH .settings-card, SH .list, SH .table, SH .imp-card, SH .notes-list-pane, SH .notes-editor-pane, SH .msg-list-pane, SH .msg-thread-pane { background: color-mix(in srgb, var(--t-panel) 78%, transparent) !important; }
+SH .sidebar, SH .modal, SH .panel { background: color-mix(in srgb, var(--t-panel) 88%, transparent) !important; }
+/* anything that floats over other content (menus, pop-overs, pickers, toasts, hints) is nearly solid, so what is behind never shows through the words */
+SH .pop, SH .notif-pop, SH .toast, SH .tour-card, SH .msg-picker, SH .imp-bar, SH .rcl-notif-ask, SH .rcl-mention-pop, SH .rcl-hand-pop, SH .rcl-del-pop, SH .rcl-mtoast, SH [role=listbox], SH [role=menu], SH .picker-menu, SH .dropdown, SH .select-menu, SH .rcl-sheet, SH .rcl-tabbar {
+  background: color-mix(in srgb, var(--t-panel) 97%, transparent) !important; opacity: 1;
+  -webkit-backdrop-filter: blur(30px) saturate(1.3); backdrop-filter: blur(30px) saturate(1.3);
+  border: 1px solid color-mix(in srgb, var(--t-text) 18%, transparent) !important; color: var(--t-text);
+}
+SH .pop *, SH .notif-pop * { text-shadow: none; }
+SH .modal-wrap, SH .modal-backdrop { background: rgba(0,0,0,.5) !important; }
+SH .btn { background: color-mix(in srgb, var(--t-panel) 72%, transparent) !important; }
 SH .btn.primary, SH .btn.new-task, SH .auth-card .btn { background: var(--t-accent) !important; }
 SH .btn, SH .tabs .tab { border-radius: 999px !important; }
 """
