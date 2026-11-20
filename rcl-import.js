@@ -190,6 +190,7 @@
   var TARGETS = [
     ['title', 'Task title'], ['due', 'Deadline'], ['client', 'Client'], ['project', 'Project'], ['brief', 'Brief'],
     ['assignee', 'Assigned to'], ['priority', 'Priority'], ['approver', 'Approver'], ['delivery', 'Delivery owner'], ['recipient', 'Final recipient'], ['stage', 'Stage'],
+    ['format', 'Format (Reel, Carousel…)'], ['platform', 'Platform (Instagram, LinkedIn…)'],
     ['extra', 'Add to the brief'], ['ignore', 'Ignore'],
   ];
   var EXACT = {
@@ -204,7 +205,9 @@
     delivery: ['deliveryowner', 'handoff', 'accountmanager', 'am', 'deliveredby'],
     recipient: ['recipient', 'finalrecipient', 'sendto'],
     stage: ['stage'],
-    extra: ['tasktype', 'type', 'format', 'platform', 'channel', 'contenttype', 'pillar', 'category', 'day', 'week', 'theme', 'cta', 'hashtags'],
+    format: ['format', 'contentformat', 'postformat', 'creativeformat', 'tasktype', 'contenttype', 'type', 'posttype'],
+    platform: ['platform', 'channel', 'placement', 'publishedon', 'publishon', 'postedon', 'madefor', 'socialplatform'],
+    extra: ['pillar', 'category', 'day', 'week', 'theme', 'cta', 'hashtags'],
     ignore: ['sno', 'sr', 'srno', 'slno', 'no', 'id', 'serial', 'status', 'index', ''],
   };
   var CONTAINS = [['title', ['title']], ['due', ['deadline', 'duedate', 'due', 'publish', 'golive']], ['client', ['client', 'brand']], ['project', ['project', 'campaign']],
@@ -226,7 +229,7 @@
       if (n === 'task' || n === 'tasks') out[i] = hasTitle ? 'extra' : 'title';
     });
     // Only one column can be the title / deadline / client: keep the first, send others to the brief.
-    ['title', 'due', 'client', 'project', 'assignee', 'priority', 'approver', 'delivery', 'recipient', 'stage'].forEach(function (t) {
+    ['title', 'due', 'client', 'project', 'assignee', 'priority', 'approver', 'delivery', 'recipient', 'stage', 'format', 'platform'].forEach(function (t) {
       var seen = false;
       out.forEach(function (x, i) { if (x === t) { if (seen) out[i] = 'extra'; seen = true; } });
     });
@@ -363,7 +366,7 @@
       sel.onchange = function () {
         S.targets[c] = sel.value;
         // Only one column can be each of these; the previous one goes to the brief.
-        if (['title', 'due', 'client', 'project', 'assignee', 'priority', 'approver', 'delivery', 'recipient', 'stage'].indexOf(sel.value) !== -1) {
+        if (['title', 'due', 'client', 'project', 'assignee', 'priority', 'approver', 'delivery', 'recipient', 'stage', 'format', 'platform'].indexOf(sel.value) !== -1) {
           S.targets.forEach(function (t, i) { if (i !== c && t === sel.value) S.targets[i] = 'extra'; });
         }
         renderMap(); queuePreview();
@@ -480,6 +483,7 @@
       st.appendChild(row.status === 'ok' ? chip('ok', '✓') : row.status === 'duplicate' ? chip('dup', 'Skip') : chip('bad', '!'));
       tr.appendChild(st);
       var tt = el('td', 'imp-t'); tt.appendChild(el('b', '', row.title || '(no title)'));
+      if (row.platform || row.format) tt.appendChild(el('span', 'imp-sub', [row.platform, row.format].filter(Boolean).join(' · ')));
       if (row.brief) tt.appendChild(el('span', 'imp-brief', row.brief.replace(/\s+/g, ' ').slice(0, 90)));
       tr.appendChild(tt);
       tr.appendChild(el('td', 'imp-d', row.due ? new Date(row.due + 'T00:00:00').toLocaleDateString([], { day: 'numeric', month: 'short' }) : '–'));

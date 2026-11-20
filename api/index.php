@@ -233,7 +233,7 @@ function summarize(array $task, array $ctx, string $view, ?array $viewer = null)
     'id' => $task['id'], 'title' => $task['title'], 'stage' => $task['stage'], 'priority' => $task['priority'], 'due_date' => $task['due_date'],
     'project' => ['id' => $p['id'], 'name' => $p['name']], 'client' => ['id' => $p['client_id'], 'name' => $p['client_name']],
     'creator' => $u($task['creator_id']), 'assignee' => $u($task['assignee_id']), 'assignees' => array_values(array_filter(array_map($u, assignee_ids($task)))), 'delivery_owner' => $u($task['delivery_owner_id']), 'recipient' => $u($task['recipient_id']),
-    'is_demo' => (bool) $task['is_demo'], 'view' => $view, 'updated_at' => $task['updated_at'], 'created_at' => $task['created_at'], 'sort_order' => $task['sort_order'],
+    'format' => (string) ($task['format'] ?? ''), 'platform' => (string) ($task['platform'] ?? ''), 'is_demo' => (bool) $task['is_demo'], 'view' => $view, 'updated_at' => $task['updated_at'], 'created_at' => $task['created_at'], 'sort_order' => $task['sort_order'],
     'stage_entered_at' => $task['stage_entered_at'] ?: $task['created_at'],
   ];
   if ($view === 'deliverable') return $base + ['next_action' => ['kind' => 'done', 'user' => null]];
@@ -649,9 +649,9 @@ route('POST', '/tasks', function () {
   $stage = in_array($b['stage'] ?? null, ['backlog', 'planned', 'in_progress'], true) ? $b['stage'] : ($assignee ? 'planned' : 'backlog');
   $id = tx(function () use ($b, $me, $title, $projectId, $assignee, $coAssignees, $assigneeNames, $assigneeUsers, $delivery, $recipient, $steps, $priority, $stage) {
     $t = now();
-    $taskId = run('INSERT INTO tasks (title, project_id, brief, priority, stage, creator_id, assignee_id, co_assignees, delivery_owner_id, recipient_id, due_date, sort_order, created_at, updated_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)', $title, $projectId, str($b['brief'] ?? '', 20000), $priority, $stage, $me['id'], $assignee['id'] ?? null,
-      $coAssignees ? json_encode(array_values($coAssignees)) : null,
+    $taskId = run('INSERT INTO tasks (title, project_id, brief, priority, stage, creator_id, assignee_id, co_assignees, format, platform, delivery_owner_id, recipient_id, due_date, sort_order, created_at, updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', $title, $projectId, str($b['brief'] ?? '', 20000), $priority, $stage, $me['id'], $assignee['id'] ?? null,
+      $coAssignees ? json_encode(array_values($coAssignees)) : null, str($b['format'] ?? '', 80) ?: null, str($b['platform'] ?? '', 80) ?: null,
       $delivery['id'] ?? null, $recipient['id'] ?? null, is_date($b['due_date'] ?? null) ? $b['due_date'] : null, now_ms(), $t, $t)['id'];
     write_steps($taskId, $steps);
     log_activity($taskId, $me['id'], 'created', 'Created the task' . ($assigneeNames ? ' and assigned ' . implode(', ', $assigneeNames) : ''));
@@ -670,10 +670,12 @@ route('PATCH', '/tasks/:id', function ($p) {
   $b = body();
   $changes = [];
   $sets = [];
-  foreach (['title', 'brief', 'priority', 'due_date'] as $f) if (has($b, $f) && !can($me, 'tasks.edit')) forbid('You need the "Edit briefs and deadlines" permission.');
+  foreach (['title', 'brief', 'priority', 'due_date', 'format', 'platform'] as $f) if (has($b, $f) && !can($me, 'tasks.edit')) forbid('You need the "Edit briefs and deadlines" permission.');
   foreach (['assignee_id', 'assignee_ids', 'delivery_owner_id', 'recipient_id', 'project_id'] as $f) if (has($b, $f) && !can($me, 'tasks.create')) forbid('You need the "Create and assign tasks" permission to change who is responsible.');
   if (has($b, 'title')) { $v = str($b['title'], 200); if (!$v) bad('Title cannot be empty.'); $sets['title'] = $v; $changes[] = 'title'; }
   if (has($b, 'brief')) { $sets['brief'] = str($b['brief'], 20000); $changes[] = 'brief'; }
+  if (has($b, 'format')) { $sets['format'] = str($b['format'], 80) ?: null; $changes[] = 'format to ' . (str($b['format'], 80) ?: 'none'); }
+  if (has($b, 'platform')) { $sets['platform'] = str($b['platform'], 80) ?: null; $changes[] = 'platform to ' . (str($b['platform'], 80) ?: 'none'); }
   if (has($b, 'priority')) { if (!in_array($b['priority'], ['urgent', 'high', 'medium', 'low'], true)) bad('Unknown priority.'); $sets['priority'] = $b['priority']; $changes[] = "priority to {$b['priority']}"; }
   if (has($b, 'due_date')) { $sets['due_date'] = is_date($b['due_date']) ? $b['due_date'] : null; $changes[] = 'deadline to ' . ($sets['due_date'] ?: 'none'); }
   $projectId = has($b, 'project_id') ? (int) $b['project_id'] : $task['project_id'];

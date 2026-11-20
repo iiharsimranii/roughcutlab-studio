@@ -35,3 +35,5 @@
   .as-row { grid-template-columns: 22px minmax(0, 1fr); } .as-due, .as-pri { grid-column: 2; justify-self: start; } .as-pick { grid-column: 2; }
   .as-bar { position: static; } .as-bar .select { flex: 1 1 140px; }
 }
+
+.as-fmt { align-self: flex-start; margin-top: 3px; font-size: 11px; font-weight: 650; padding: 2px 8px; border-radius: 999px; background: var(--fill); color: var(--text-2); }

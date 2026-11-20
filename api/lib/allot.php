@@ -42,7 +42,7 @@ route('GET', '/allot/overview', function () {
     if (view_level($me, $t, $ctx['steps'][$t['id']] ?? []) !== 'full') continue;
     $p = $ctx['projects'][$t['project_id']] ?? null;
     $tasks[] = ['id' => (int) $t['id'], 'title' => $t['title'], 'stage' => $t['stage'], 'priority' => $t['priority'], 'due_date' => $t['due_date'],
-      'project_id' => (int) $t['project_id'],
+      'project_id' => (int) $t['project_id'], 'format' => (string) ($t['format'] ?? ''), 'platform' => (string) ($t['platform'] ?? ''),
       'client' => (int) $t['project_id'] === $blank || !$p ? null : $p['client_name'], 'project' => (int) $t['project_id'] === $blank || !$p ? null : $p['name']];
   }
   json_out(['tasks' => $tasks, 'people' => allot_people(), 'today' => (new DateTimeImmutable('now', reminder_tz()))->format('Y-m-d')]);

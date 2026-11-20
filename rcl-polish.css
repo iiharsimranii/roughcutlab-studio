@@ -218,3 +218,6 @@ body::after {
 .rcl-hand-note { width: 100%; box-sizing: border-box; resize: vertical; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-solid, transparent); color: var(--text); font: inherit; font-size: .92em; padding: 8px 10px; }
 .rcl-hand-err { color: #d1281d; font-size: .88em; }
 .rcl-hand-bar { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ---------- platform / format chip on cards ---------- */
+.rcl-fmt { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 650; letter-spacing: .02em; padding: 2px 8px; border-radius: 999px; background: var(--fill); color: var(--text-2); margin: 2px 0 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

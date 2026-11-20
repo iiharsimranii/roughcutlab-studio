@@ -26,9 +26,11 @@
   function canTake(p, t) { return p.project_access === 'all' || (Array.isArray(p.project_access) && p.project_access.indexOf(t.project_id) !== -1); }
 
   function visible() {
-    var d = S.data, q = $('q').value.trim().toLowerCase(), c = $('f-client').value, pr = $('f-project').value, from = $('f-from').value, to = $('f-to').value;
+    var d = S.data, q = $('q').value.trim().toLowerCase(), c = $('f-client').value, pr = $('f-project').value, pl = $('f-platform').value, fm = $('f-format').value, from = $('f-from').value, to = $('f-to').value;
     return d.tasks.filter(function (t) {
-      if (q && (t.title + ' ' + (t.client || '') + ' ' + (t.project || '')).toLowerCase().indexOf(q) === -1) return false;
+      if (q && (t.title + ' ' + (t.client || '') + ' ' + (t.project || '') + ' ' + (t.platform || '') + ' ' + (t.format || '')).toLowerCase().indexOf(q) === -1) return false;
+      if (pl && (t.platform || '') !== pl) return false;
+      if (fm && (t.format || '') !== fm) return false;
       if (c && (t.client || '') !== c) return false;
       if (pr && (t.project || '') !== pr) return false;
       if (from && (!t.due_date || t.due_date < from)) return false;
@@ -43,6 +45,10 @@
     d.tasks.forEach(function (t) { if (t.client) clients[t.client] = 1; if (t.project) projects[t.project] = 1; });
     fc.length = 1; Object.keys(clients).sort().forEach(function (n) { var o = el('option', null, n); o.value = n; fc.appendChild(o); }); fc.value = kc;
     fp.length = 1; Object.keys(projects).sort().forEach(function (n) { var o = el('option', null, n); o.value = n; fp.appendChild(o); }); fp.value = kp;
+    var fpl = $('f-platform'), ffm = $('f-format'), kpl = fpl.value, kfm = ffm.value, pls = {}, fms = {};
+    d.tasks.forEach(function (t) { if (t.platform) pls[t.platform] = 1; if (t.format) fms[t.format] = 1; });
+    fpl.length = 1; Object.keys(pls).sort().forEach(function (n) { var o = el('option', null, n); o.value = n; fpl.appendChild(o); }); fpl.value = kpl;
+    ffm.length = 1; Object.keys(fms).sort().forEach(function (n) { var o = el('option', null, n); o.value = n; ffm.appendChild(o); }); ffm.value = kfm;
     var to = $('to'), kt = to.value; to.length = 1;
     d.people.forEach(function (p) { var o = el('option', null, p.name); o.value = String(p.id); to.appendChild(o); }); to.value = kt;
   }
@@ -63,6 +69,7 @@
       mid.appendChild(a);
       var meta = el('span', 'as-meta', [t.client, t.project].filter(Boolean).join(' · ') || 'No client');
       mid.appendChild(meta);
+      if (t.platform || t.format) mid.appendChild(el('span', 'as-fmt', [t.platform, t.format].filter(Boolean).join(' · ')));
       var due = el('span', 'as-due' + (t.due_date && t.due_date < d.today ? ' late' : ''), fmt(t.due_date) + (t.due_date && t.due_date < d.today ? ' · overdue' : ''));
       var pri = el('span', 'as-pri ' + t.priority, t.priority);
       var sel = el('select', 'select as-pick'); sel.setAttribute('aria-label', 'Assign ' + t.title + ' to');
@@ -136,7 +143,7 @@
       $('app').hidden = false;
       load();
     }).catch(function (e) { if (e.message !== 'signed out') { $('app').hidden = false; $('error').textContent = e.message; $('error').hidden = false; } });
-    ['q', 'f-client', 'f-project', 'f-from', 'f-to'].forEach(function (id) { $(id).addEventListener(id === 'q' ? 'input' : 'change', function () { if (S.data) renderList(); }); });
+    ['q', 'f-client', 'f-project', 'f-platform', 'f-format', 'f-from', 'f-to'].forEach(function (id) { $(id).addEventListener(id === 'q' ? 'input' : 'change', function () { if (S.data) renderList(); }); });
     $('all').addEventListener('change', function () { visible().forEach(function (t) { if ($('all').checked) S.sel[t.id] = 1; else delete S.sel[t.id]; }); renderList(); });
     $('to').addEventListener('change', syncBar);
     $('go-to').addEventListener('click', function () { assign(selectedIds(), { to: +$('to').value }); });

@@ -229,7 +229,7 @@ function import_plan(array $me, array $rows, array $opts): array {
 
     $plan[] = [
       'line' => $line, 'status' => $status, 'errors' => $err, 'warnings' => $warn,
-      'title' => $title, 'due' => $due, 'brief' => str($row['brief'] ?? '', 20000), 'priority' => $priority,
+      'title' => $title, 'format' => str($row['format'] ?? '', 80), 'platform' => str($row['platform'] ?? '', 80), 'due' => $due, 'brief' => str($row['brief'] ?? '', 20000), 'priority' => $priority,
       'client' => $client ? ['name' => $client['name'], 'new' => $clientIsNew] : null,
       'project' => $project ? ['name' => $project['name'], 'new' => $projectIsNew] : null,
       'assignee' => $assignee ? ['id' => (int) $assignee['id'], 'name' => $assignee['name'], 'auto' => $auto] : null,
@@ -303,9 +303,9 @@ route('POST', '/import/tasks', function () {
       $stage = $p['stage'] ?? ($assignee ? 'planned' : 'backlog');
       if ($stage !== 'backlog' && !$assignee) $stage = 'backlog';
       $t = now();
-      $taskId = run('INSERT INTO tasks (title, project_id, brief, priority, stage, creator_id, assignee_id, co_assignees, delivery_owner_id, recipient_id, due_date, sort_order, created_at, updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)', $p['title'], $pid, $p['brief'], $p['priority'], $stage, $me['id'], $assignee['id'] ?? null,
-        $p['co_assignees'] ? json_encode(array_column($p['co_assignees'], 'id')) : null,
+      $taskId = run('INSERT INTO tasks (title, project_id, brief, priority, stage, creator_id, assignee_id, co_assignees, format, platform, delivery_owner_id, recipient_id, due_date, sort_order, created_at, updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', $p['title'], $pid, $p['brief'], $p['priority'], $stage, $me['id'], $assignee['id'] ?? null,
+        $p['co_assignees'] ? json_encode(array_column($p['co_assignees'], 'id')) : null, $p['format'] ?: null, $p['platform'] ?: null,
         $delivery['id'] ?? null, $recipient['id'] ?? null, $p['due'] ?: null, now_ms() + count($created), $t, $t)['id'];
       write_steps($taskId, $steps);
       log_activity($taskId, $me['id'], 'created', 'Created from a content calendar import' . ($assignee ? ($p['assignee']['auto'] ? " and allotted to {$assignee['name']}" : " and assigned {$assignee['name']}") : ''));

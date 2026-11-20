@@ -266,7 +266,7 @@ CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, read);
 SQL;
 
 // Bumped whenever SCHEMA or the column checks below change.
-const SCHEMA_VERSION = 10;
+const SCHEMA_VERSION = 11;
 
 // Every table that holds workspace data, children first.
 const DATA_TABLES = ['reminder_log', 'review_notes', 'reviews', 'deliveries', 'submissions', 'approval_steps', 'comments', 'activity', 'notifications', 'notes', 'messages', 'conversation_members', 'conversations',
@@ -326,6 +326,10 @@ function migrate($pdo): void {
       $st->execute();
     }
   }
+  // What a piece of work is (Reel, Carousel, Long video…) and where it is made for (Instagram, LinkedIn…),
+  // so the team can search and assign by them.
+  if (!in_array('format', $cols('tasks'), true)) $pdo->exec('ALTER TABLE tasks ADD COLUMN format TEXT');
+  if (!in_array('platform', $cols('tasks'), true)) $pdo->exec('ALTER TABLE tasks ADD COLUMN platform TEXT');
   if (!in_array('task_id', $cols('conversations'), true)) $pdo->exec('ALTER TABLE conversations ADD COLUMN task_id INTEGER REFERENCES tasks(id) ON DELETE CASCADE');
   if ($turso) {
     // Turso keeps the schema version in the settings table (PRAGMA user_version is not portable there).
