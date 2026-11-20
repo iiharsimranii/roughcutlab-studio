@@ -96,17 +96,18 @@
     var ov = document.createElement('div'); ov.className = 'rcl-welcome'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Choose your look');
     var box = document.createElement('div'); box.className = 'rcl-welcome-box';
     box.innerHTML = '<div class="rcl-welcome-eyebrow">Welcome to Rough Cut Labs</div><h2>Hi ' + first.replace(/[<>&]/g, '') + ', pick your look</h2>' +
-      '<p>Scroll the wheels to mix a Shape with a Colour. The studio changes as you go. It is saved to your account, so it stays the same on every phone and computer you sign in on. You can change it any time in Settings.</p>';
+      '<p>This is your workspace. Scroll the wheels, or tap a ready-made look, and it changes right behind this panel. It is saved to your account, so it stays the same on every phone and computer you sign in on. You can change it any time in Settings.</p>';
     var picker = buildPicker(); picker.querySelector('h3').remove(); var hint = picker.querySelector('.hint'); if (hint) hint.remove();
     box.appendChild(picker);
     var go = document.createElement('button'); go.type = 'button'; go.className = 'rcl-welcome-go'; go.textContent = 'Use this look';
     go.addEventListener('click', function () {
       go.disabled = true; go.textContent = 'Saving…';
-      api('/me/look', 'POST', { shape: cur.shape, palette: cur.palette }).then(function () { me.look = '{}'; ov.remove(); document.body.classList.remove('rcl-welcome-open'); })
+      api('/me/look', 'POST', { shape: cur.shape, palette: cur.palette }).then(function () { me.look = '{}'; ov.remove(); shield.remove(); document.body.classList.remove('rcl-welcome-open'); })
         .catch(function () { go.disabled = false; go.textContent = 'Use this look'; });
     });
     var bar = document.createElement('div'); bar.className = 'rcl-welcome-bar'; bar.appendChild(go);
     ov.appendChild(box); ov.appendChild(bar);
+    var shield = document.createElement('div'); shield.className = 'rcl-welcome-shield'; ov._shield = shield; document.body.appendChild(shield);
     document.body.appendChild(ov); document.body.classList.add('rcl-welcome-open');
     sync(); ov.querySelectorAll('.rcl-wheel').forEach(function (w) { paint(w); });
     // the wheels must be laid out before they can be centred on the current choice
