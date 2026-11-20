@@ -3,3 +3,5 @@ api/config.php
 data/
 *.db
 .DS_Store
+.vercel
+.env*

@@ -10,3 +10,6 @@ api/config.local.php
 *.db
 *.db-wal
 *.db-shm
+.env*
+.vercel
+.git
