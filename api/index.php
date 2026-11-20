@@ -1234,6 +1234,34 @@ function move_tasks_to_blank(array $projectIds, array $me, string $why): int {
   }
   return count($tasks);
 }
+// Deletes every task in the given projects (the projects and clients stay). Comments, versions,
+// reviews, approval steps, chats and notifications of those tasks go with them (cascading).
+function delete_tasks_in(array $projectIds): int {
+  if (!$projectIds) return 0;
+  $in = implode(',', array_map('intval', $projectIds));
+  $n = (int) (one("SELECT COUNT(*) AS n FROM tasks WHERE project_id IN ($in)")['n'] ?? 0);
+  if ($n) run("DELETE FROM tasks WHERE project_id IN ($in)");
+  return $n;
+}
+route('POST', '/admin/projects/:id/reset-tasks', function ($p) {
+  need('users.manage');
+  if (trim((string) (body()['confirm'] ?? '')) !== 'DELETE') bad('Type DELETE to confirm.');
+  $pr = one('SELECT id FROM projects WHERE id = ?', (int) $p['id']);
+  if (!$pr) not_found('Project not found.');
+  $n = tx(fn () => delete_tasks_in([(int) $pr['id']]));
+  flush_changes();
+  json_out(['ok' => true, 'deleted' => $n]);
+});
+route('POST', '/admin/clients/:id/reset-tasks', function ($p) {
+  need('users.manage');
+  if (trim((string) (body()['confirm'] ?? '')) !== 'DELETE') bad('Type DELETE to confirm.');
+  $c = one('SELECT id FROM clients WHERE id = ?', (int) $p['id']);
+  if (!$c) not_found('Client not found.');
+  $ids = array_map(fn ($r) => (int) $r['id'], all('SELECT id FROM projects WHERE client_id = ?', (int) $c['id']));
+  $n = tx(fn () => delete_tasks_in($ids));
+  flush_changes();
+  json_out(['ok' => true, 'deleted' => $n]);
+});
 route('DELETE', '/admin/projects/:id', function ($p) {
   $me = need('users.manage');
   $id = (int) $p['id'];

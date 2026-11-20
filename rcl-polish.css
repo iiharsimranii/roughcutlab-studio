@@ -187,3 +187,12 @@ body::after {
 .rcl-dfilter .column-head .n { display: none; }
 .rcl-dn { margin-left: 6px; font-size: .78em; font-weight: 600; opacity: .7; }
 @media (max-width: 760px) { .rcl-dates { width: 100%; } .rcl-dates select.filter { flex: 1 1 140px; } }
+
+/* ---------- Settings → Projects: reset tasks (administrators) ---------- */
+.rcl-danger { display: flex; flex-direction: column; gap: 6px; padding: 10px 0 2px; margin-top: 4px; border-top: 1px solid var(--border); }
+.rcl-danger b { font-size: .85em; color: #d1281d; }
+:root[data-theme=dark] .rcl-danger b { color: #ff6b61; }
+.rcl-danger-note { color: var(--muted); font-size: .82em; }
+.rcl-danger-btn { justify-content: flex-start; text-align: left; border-color: rgba(209, 40, 29, .35) !important; color: #d1281d !important; }
+:root[data-theme=dark] .rcl-danger-btn { color: #ff6b61 !important; }
+.rcl-danger-btn:disabled { opacity: .45; cursor: default; }

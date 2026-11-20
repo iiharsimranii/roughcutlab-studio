@@ -90,6 +90,9 @@
       '<datalist id="rcl-clients"></datalist>' +
       '<label class="rcl-edit-all" hidden><input type="checkbox" name="all"> Rename this client for all its projects</label>' +
       '<div class="rcl-edit-err" hidden></div>' +
+      (canDelete ? '<div class="rcl-danger"><b>Reset tasks</b><span class="rcl-danger-note">Deletes the tasks only. The project and client stay.</span>' +
+        '<button type="button" class="btn sm rcl-danger-btn" data-k="project"></button>' +
+        '<button type="button" class="btn sm rcl-danger-btn" data-k="client"></button></div>' : '') +
       '<div class="rcl-edit-bar"><button type="button" class="btn sm rcl-edit-cancel">Cancel</button><button type="submit" class="btn primary sm">Save</button></div>';
     var f = pop;
     f.name.value = p.name; f.client.value = p.client_name;
@@ -102,6 +105,23 @@
       allRow.hidden = !(v && v.toLowerCase() !== p.client_name.toLowerCase() && !exists(v));
     });
     f.querySelector('.rcl-edit-cancel').addEventListener('click', close);
+    if (canDelete) {
+      var sib = data.projects.filter(function (x) { return x.client_id === p.client_id; });
+      var cTasks = sib.reduce(function (n, x) { return n + (+x.task_count); }, 0), pTasks = +p.task_count;
+      var pl = function (n) { return n + ' task' + (n === 1 ? '' : 's'); };
+      var bp = f.querySelector('[data-k=project]'), bc = f.querySelector('[data-k=client]');
+      bp.textContent = pTasks ? 'Delete all ' + pl(pTasks) + ' in this project' : 'This project has no tasks';
+      bc.textContent = cTasks ? 'Delete all ' + pl(cTasks) + ' for client ' + p.client_name : 'This client has no tasks';
+      bp.disabled = !pTasks; bc.disabled = !cTasks; bc.hidden = sib.length < 2 && cTasks === pTasks;
+      var wipe = function (path, count, what) {
+        var typed = window.prompt('This permanently deletes ' + pl(count) + ' in ' + what + ', with their versions, comments, reviews and chats. It cannot be undone.\n\nThe project and client stay.\n\nType DELETE to confirm.');
+        if (typed === null) return;
+        if (typed.trim() !== 'DELETE') { toast('Nothing deleted: you did not type DELETE', true); return; }
+        api(path, 'POST', { confirm: 'DELETE' }).then(function (r) { close(); toast('Deleted ' + pl(r.deleted)); data = null; sig = ''; scan(); }).catch(function (x) { toast(x.message, true); });
+      };
+      bp.addEventListener('click', function () { wipe('/admin/projects/' + p.id + '/reset-tasks', pTasks, 'the project “' + p.name + '”'); });
+      bc.addEventListener('click', function () { wipe('/admin/clients/' + p.client_id + '/reset-tasks', cTasks, 'every project of “' + p.client_name + '”'); });
+    }
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = f.name.value.trim(), client = f.client.value.trim(), err = f.querySelector('.rcl-edit-err');
