@@ -174,3 +174,16 @@ body::after {
 .rcl-edit-err { color: #c4503f; font-size: 12.5px; }
 .rcl-edit-bar { display: flex; justify-content: flex-end; gap: 8px; }
 .rcl-edit { margin-right: 6px; }
+
+/* ---------- Team Board: deadline window (rcl-boarddates.js) ---------- */
+.rcl-dhide { display: none !important; }
+.rcl-dates { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rcl-dates select.filter { min-width: 130px; }
+.rcl-dates .rcl-dstep { min-width: 30px; padding: 0 8px; font-size: 16px; line-height: 1; }
+.rcl-dates .rcl-dlabel { font-weight: 600; color: var(--text); font-size: .9em; white-space: nowrap; }
+.rcl-dates input[type=date] { height: 34px; padding: 0 8px; border-radius: var(--radius, 10px); border: 1px solid var(--border); background: var(--surface-solid, var(--surface)); color: var(--text); font: inherit; font-size: .9em; }
+.rcl-dates.on select.filter { box-shadow: 0 0 0 2px var(--accent, var(--text)); }
+.rcl-dcount:empty { display: none; }
+.rcl-dfilter .column-head .n { display: none; }
+.rcl-dn { margin-left: 6px; font-size: .78em; font-weight: 600; opacity: .7; }
+@media (max-width: 760px) { .rcl-dates { width: 100%; } .rcl-dates select.filter { flex: 1 1 140px; } }
