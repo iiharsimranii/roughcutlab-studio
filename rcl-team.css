@@ -65,3 +65,14 @@
 @media (max-width: 1180px) { .tm-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tm-cols { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { .tm-layout { grid-template-columns: 1fr; } .tm-list-card { position: static; max-height: none; } .tm-list { max-height: 260px; } .tm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tm-head .tm-big { margin-left: 0; } }
 @media (max-width: 560px) { .tm-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* People list: the name and the "late" badge sit side by side, nothing is cut with "…", long titles wrap */
+.tm-row { align-items: flex-start; gap: 12px; padding: 11px 12px; }
+.tm-row .ov-av { margin-top: 1px; flex: none; }
+.tm-rank { margin-top: 3px; }
+.tm-row .ov-who { gap: 2px; }
+.tm-row .ov-who b { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; overflow: visible; white-space: normal; line-height: 1.25; }
+.tm-row .ov-who b .tm-nm { min-width: 0; overflow-wrap: anywhere; }
+.tm-row .ov-who b .tm-badge { margin-left: 0; flex: none; white-space: nowrap; }
+.tm-row .ov-who > span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
+.tm-row .tm-score { margin-top: 2px; flex: none; white-space: nowrap; padding-left: 4px; }

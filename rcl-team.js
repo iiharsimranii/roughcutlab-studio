@@ -73,7 +73,7 @@
       var b = el('button', 'tm-row' + (p.id === S.sel ? ' on' : '')); b.type = 'button'; b.setAttribute('role', 'option'); b.setAttribute('aria-selected', p.id === S.sel ? 'true' : 'false');
       b.appendChild(el('span', 'tm-rank', S.sort === 'name' ? '' : String(i + 1)));
       b.appendChild(avatar(p));
-      var who = el('div', 'ov-who'), nm = el('b', null, p.name);
+      var who = el('div', 'ov-who'), nm = el('b'); nm.appendChild(el('span', 'tm-nm', p.name));
       if (p.overdue) nm.appendChild(el('span', 'tm-badge', p.overdue + ' late'));
       who.appendChild(nm); who.appendChild(el('span', null, p.title || (doesWork(p) ? 'Team member' : 'Approver')));
       if (p.score !== null) { var bar = el('div', 'tm-bar'), fill = el('i'); fill.style.width = p.score + '%'; bar.appendChild(fill); who.appendChild(bar); }
