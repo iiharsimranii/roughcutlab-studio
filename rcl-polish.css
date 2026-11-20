@@ -196,3 +196,11 @@ body::after {
 .rcl-danger-btn { justify-content: flex-start; text-align: left; border-color: rgba(209, 40, 29, .35) !important; color: #d1281d !important; }
 :root[data-theme=dark] .rcl-danger-btn { color: #ff6b61 !important; }
 .rcl-danger-btn:disabled { opacity: .45; cursor: default; }
+
+/* ---------- several assignees / approvers (RclMulti in the app bundle) ---------- */
+.rcl-multi { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rcl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rcl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 8px; border-radius: 999px; background: var(--fill); color: var(--text); font-size: .9em; max-width: 100%; }
+.rcl-chip button { border: 0; background: transparent; color: var(--muted); width: 20px; height: 20px; border-radius: 50%; cursor: pointer; font-size: 15px; line-height: 1; display: grid; place-items: center; padding: 0; }
+.rcl-chip button:hover { background: var(--active); color: var(--text); }
+.rcl-multi .picker { align-self: flex-start; }

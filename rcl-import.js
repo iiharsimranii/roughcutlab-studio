@@ -489,7 +489,7 @@
       if (row.project) { cp.appendChild(el('span', 'imp-sub', row.project.name)); if (row.project.new) cp.appendChild(chip('new', 'new')); }
       tr.appendChild(cp);
       var as = el('td');
-      if (row.assignee) { as.appendChild(document.createTextNode(row.assignee.name)); if (row.assignee.auto) as.appendChild(chip('auto', 'auto')); } else as.appendChild(el('span', 'imp-sub', '–'));
+      if (row.assignee) { as.appendChild(document.createTextNode(row.assignee.name + (row.co_assignees && row.co_assignees.length ? ' + ' + row.co_assignees.map(function (c) { return c.name; }).join(', ') : ''))); if (row.assignee.auto) as.appendChild(chip('auto', 'auto')); } else as.appendChild(el('span', 'imp-sub', '–'));
       tr.appendChild(as);
       var nt = el('td', 'imp-notes');
       row.errors.forEach(function (m) { nt.appendChild(el('div', 'imp-err', m)); });

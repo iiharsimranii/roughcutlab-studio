@@ -65,7 +65,7 @@ route('GET', '/admin/overview', function () {
     $list[] = [
       'id' => $id, 'title' => $t['title'], 'stage' => $t['stage'], 'stage_label' => stage_label($t['stage']), 'priority' => $t['priority'],
       'client' => (int) $t['project_id'] === $blank ? null : $t['client_name'], 'project' => (int) $t['project_id'] === $blank ? null : $t['project_name'],
-      'assignee_id' => $t['assignee_id'] ? (int) $t['assignee_id'] : null, 'due_date' => $t['due_date'], 'overdue' => $overdue,
+      'assignee_id' => $t['assignee_id'] ? (int) $t['assignee_id'] : null, 'assignee_ids' => assignee_ids($t), 'due_date' => $t['due_date'], 'overdue' => $overdue,
       'blocked' => (bool) $t['blocked'], 'versions' => count($subs[$id] ?? []), 'changes' => $changes[$id] ?? 0, 'updated_at' => $t['updated_at'],
       'created_at' => $t['created_at'], 'finished_at' => $fin, 'stage_since' => $t['stage_entered_at'] ?: $t['updated_at'],
     ];
@@ -97,7 +97,7 @@ route('GET', '/admin/overview', function () {
     $u = row_to_user($row);
     $doer = in_array('assets.submit', $u['permissions'], true);
     $approver = in_array('review.approve', $u['permissions'], true);
-    $mine = array_values(array_filter($tasks, fn ($t) => (int) $t['assignee_id'] === (int) $u['id']));
+    $mine = array_values(array_filter($tasks, fn ($t) => in_array((int) $u['id'], assignee_ids($t), true)));
     if (!$doer && !$approver && !$mine) continue;
     $openT = array_filter($mine, fn ($t) => $t['stage'] !== 'delivered');
     $finished = array_values(array_filter($mine, fn ($t) => ($x = $finishedAt($t)) && $x >= $since));

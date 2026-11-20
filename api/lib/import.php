@@ -146,14 +146,20 @@ function import_plan(array $me, array $rows, array $opts): array {
 
     // ----- who does the work -----
     $assignee = null; $auto = false;
-    $assigneeText = str($row['assignee'] ?? '', 120);
+    $assigneeText = str($row['assignee'] ?? '', 240);
+    $coAssignees = [];
     $eligible = array_values(array_filter($users, fn ($u) => in_array('assets.submit', $u['permissions'], true)
       && ($projectId ? has_project_access($u, $projectId) : true)));
     if ($assigneeText !== '') {
-      $assignee = imp_find_person($assigneeText, $eligible);
-      if (!$assignee) {
-        $any = imp_find_person($assigneeText, array_values($users));
-        $err[] = $any ? "{$any['name']} cannot be assigned work (no permission to submit versions or no access to this project)" : "Unknown person \"$assigneeText\"";
+      // Several people: "Rohan; Meera" (the first is the lead).
+      $names = preg_split('/\s*(?:;|&|\band\b|\n)\s*/i', $assigneeText, -1, PREG_SPLIT_NO_EMPTY) ?: [$assigneeText];
+      foreach ($names as $k => $nm) {
+        $found = imp_find_person($nm, $eligible);
+        if (!$found) {
+          $any = imp_find_person($nm, array_values($users));
+          $err[] = $any ? "{$any['name']} cannot be assigned work (no permission to submit versions or no access to this project)" : "Unknown person \"$nm\"";
+        } elseif ($k === 0 || !$assignee) $assignee = $assignee ?: $found;
+        elseif ((int) $found['id'] !== (int) $assignee['id'] && !in_array((int) $found['id'], array_column($coAssignees, 'id'), true)) $coAssignees[] = ['id' => (int) $found['id'], 'name' => $found['name']];
       }
     } elseif ($autoAssign) {
       $cands = array_values(array_filter($eligible, fn ($u) => !$pool || in_array((int) $u['id'], $pool, true)));
@@ -227,6 +233,7 @@ function import_plan(array $me, array $rows, array $opts): array {
       'client' => $client ? ['name' => $client['name'], 'new' => $clientIsNew] : null,
       'project' => $project ? ['name' => $project['name'], 'new' => $projectIsNew] : null,
       'assignee' => $assignee ? ['id' => (int) $assignee['id'], 'name' => $assignee['name'], 'auto' => $auto] : null,
+      'co_assignees' => $coAssignees,
       'approver' => $approver ? ['id' => (int) $approver['id'], 'name' => $approver['name']] : null,
       'approvers' => $approverList,
       'delivery' => $delivery ? ['id' => (int) $delivery['id'], 'name' => $delivery['name']] : null,
@@ -296,8 +303,9 @@ route('POST', '/import/tasks', function () {
       $stage = $p['stage'] ?? ($assignee ? 'planned' : 'backlog');
       if ($stage !== 'backlog' && !$assignee) $stage = 'backlog';
       $t = now();
-      $taskId = run('INSERT INTO tasks (title, project_id, brief, priority, stage, creator_id, assignee_id, delivery_owner_id, recipient_id, due_date, sort_order, created_at, updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', $p['title'], $pid, $p['brief'], $p['priority'], $stage, $me['id'], $assignee['id'] ?? null,
+      $taskId = run('INSERT INTO tasks (title, project_id, brief, priority, stage, creator_id, assignee_id, co_assignees, delivery_owner_id, recipient_id, due_date, sort_order, created_at, updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)', $p['title'], $pid, $p['brief'], $p['priority'], $stage, $me['id'], $assignee['id'] ?? null,
+        $p['co_assignees'] ? json_encode(array_column($p['co_assignees'], 'id')) : null,
         $delivery['id'] ?? null, $recipient['id'] ?? null, $p['due'] ?: null, now_ms() + count($created), $t, $t)['id'];
       write_steps($taskId, $steps);
       log_activity($taskId, $me['id'], 'created', 'Created from a content calendar import' . ($assignee ? ($p['assignee']['auto'] ? " and allotted to {$assignee['name']}" : " and assigned {$assignee['name']}") : ''));

@@ -209,23 +209,30 @@ function step_states(array $steps, ?array $sub, array $task): array {
     if ($sub && $sub['status'] === 'approved') $state = 'approved';
     elseif ($sub && $sub['status'] === 'in_review') $state = $i < $sub['current_step'] ? 'approved' : ($i === $sub['current_step'] ? 'current' : 'pending');
     if ($task['stage'] === 'delivered' && ($sub['status'] ?? null) === 'approved') $state = 'approved';
-    $out[] = ['id' => $s['id'], 'position' => $s['position'], 'label' => $s['label'], 'approver_id' => $s['approver_id'], 'state' => $state];
+    $out[] = ['id' => $s['id'], 'position' => $s['position'], 'label' => $s['label'], 'approver_id' => $s['approver_id'], 'approver_ids' => step_approver_ids($s), 'state' => $state];
   }
   return $out;
 }
 
-function summarize(array $task, array $ctx, string $view): array {
+function summarize(array $task, array $ctx, string $view, ?array $viewer = null): array {
   $steps = $ctx['steps'][$task['id']] ?? [];
   $sub = $ctx['subs'][$task['id']] ?? null;
   $u = fn ($id) => $id === null ? null : user_ref($ctx['users'][$id] ?? null);
   $p = $ctx['projects'][$task['project_id']];
   $na = next_action($task, $steps, $sub);
+  // With several assignees or approvers it is "your turn" for each of them: show a co-assignee or
+  // a co-approver as the person whose turn it is, so My Work and Approvals list the task for them.
+  if ($viewer && !empty($na['user_id']) && (int) $na['user_id'] !== (int) $viewer['id']) {
+    $vid = (int) $viewer['id'];
+    if (in_array($na['kind'], ['start', 'work', 'revise'], true) && in_array($vid, assignee_ids($task), true)) $na['user_id'] = $vid;
+    elseif ($na['kind'] === 'approve' && $sub && ($st = $steps[$sub['current_step']] ?? null) && in_array($vid, step_approver_ids($st), true)) $na['user_id'] = $vid;
+  }
   $waitingSince = $task['updated_at'];
   if ($task['stage'] === 'in_review' && $sub) $waitingSince = $ctx['lastReview'][$sub['id']] ?? $sub['submitted_at'];
   $base = [
     'id' => $task['id'], 'title' => $task['title'], 'stage' => $task['stage'], 'priority' => $task['priority'], 'due_date' => $task['due_date'],
     'project' => ['id' => $p['id'], 'name' => $p['name']], 'client' => ['id' => $p['client_id'], 'name' => $p['client_name']],
-    'creator' => $u($task['creator_id']), 'assignee' => $u($task['assignee_id']), 'delivery_owner' => $u($task['delivery_owner_id']), 'recipient' => $u($task['recipient_id']),
+    'creator' => $u($task['creator_id']), 'assignee' => $u($task['assignee_id']), 'assignees' => array_values(array_filter(array_map($u, assignee_ids($task)))), 'delivery_owner' => $u($task['delivery_owner_id']), 'recipient' => $u($task['recipient_id']),
     'is_demo' => (bool) $task['is_demo'], 'view' => $view, 'updated_at' => $task['updated_at'], 'created_at' => $task['created_at'], 'sort_order' => $task['sort_order'],
     'stage_entered_at' => $task['stage_entered_at'] ?: $task['created_at'],
   ];
@@ -233,7 +240,7 @@ function summarize(array $task, array $ctx, string $view): array {
   return $base + [
     'blocked' => $task['blocked'] ? ['reason' => $task['blocked_reason'], 'resolver' => $u($task['blocked_resolver_id']), 'by' => $u($task['blocked_by_id']), 'at' => $task['blocked_at']] : null,
     'next_action' => $na + ['user' => $u($na['user_id'])],
-    'steps' => array_map(fn ($s) => $s + ['approver' => $u($s['approver_id'])], step_states($steps, $sub, $task)),
+    'steps' => array_map(fn ($s) => $s + ['approver' => $u($s['approver_id']), 'approvers' => array_values(array_filter(array_map($u, $s['approver_ids'])))], step_states($steps, $sub, $task)),
     'current_submission' => $sub ? [
       'id' => $sub['id'], 'version' => $sub['version'], 'status' => $sub['status'], 'access_issue' => (bool) $sub['access_issue'], 'submitted_at' => $sub['submitted_at'],
       'review_deadline' => $sub['review_deadline'], 'submitted_by' => $u($sub['submitted_by']),
@@ -249,7 +256,7 @@ function visible_tasks(array $user): array {
   $out = [];
   foreach ($tasks as $t) {
     $view = view_level($user, $t, $ctx['steps'][$t['id']] ?? []);
-    if ($view) $out[] = summarize($t, $ctx, $view);
+    if ($view) $out[] = summarize($t, $ctx, $view, $user);
   }
   return $out;
 }
@@ -257,7 +264,7 @@ function visible_tasks(array $user): array {
 function allowed_actions(array $user, array $task, array $steps, ?array $sub): array {
   $inv = involvement($user, $task, $steps);
   $oversee = can($user, 'work.oversee');
-  $isCurrentApprover = $sub && $sub['status'] === 'in_review' && (($steps[$sub['current_step']]['approver_id'] ?? null) === $user['id']);
+  $isCurrentApprover = $sub && $sub['status'] === 'in_review' && isset($steps[$sub['current_step']]) && in_array((int) $user['id'], step_approver_ids($steps[$sub['current_step']]), true);
   $moveTargets = [];
   foreach (stage_keys() as $s) {
     try { check_manual_move($user, $task, $steps, $s); if ($s !== $task['stage']) $moveTargets[] = $s; } catch (HttpError $e) { /* not allowed */ }
@@ -281,7 +288,7 @@ function task_detail(array $user, $taskId): array {
   [$task, $steps, $view] = require_view($user, $taskId, 'any');
   $ctx = task_context([$task['id']]);
   $sub = $ctx['subs'][$task['id']] ?? null;
-  $summary = summarize($task, $ctx, $view);
+  $summary = summarize($task, $ctx, $view, $user);
   $u = fn ($id) => $id === null ? null : user_ref($ctx['users'][$id] ?? null);
   $allSubs = all('SELECT * FROM submissions WHERE task_id = ? ORDER BY id DESC', $task['id']);
   $subById = array_column($allSubs, null, 'id');
@@ -317,21 +324,39 @@ function check_person(?int $id, int $projectId, string $roleLabel, ?string $perm
   }
   return $p;
 }
+// Reads the assignees from a request: "assignee_ids" (a list, the first is the lead) or the older
+// single "assignee_id". Returns [lead user or null, other ids, all names].
+function check_assignees(array $b, int $projectId): array {
+  $raw = is_array($b['assignee_ids'] ?? null) ? $b['assignee_ids'] : [$b['assignee_id'] ?? null];
+  $ids = [];
+  foreach ($raw as $x) { $x = opt_id($x); if ($x && !in_array($x, $ids, true)) $ids[] = $x; }
+  if (count($ids) > 8) bad('Use at most eight assignees on one task.');
+  $users = [];
+  foreach ($ids as $x) $users[] = check_person($x, $projectId, 'Assignee', 'assets.submit');
+  return [$users[0] ?? null, array_slice($ids, 1), array_map(fn ($u) => $u['name'], $users), $users];
+}
+// "Meera or Rohan": the people who can approve a step.
+function approver_names(array $step): string { return implode(' or ', array_filter(array_map(fn ($i) => get_user($i)['name'] ?? '', step_approver_ids($step)))); }
 function check_steps($rawSteps, int $projectId): array {
   if (!is_array($rawSteps)) return [];
   if (count($rawSteps) > 6) bad('Use at most six approval steps.');
   $out = [];
   foreach (array_values($rawSteps) as $i => $s) {
-    $approverId = opt_id($s['approver_id'] ?? null);
-    if (!$approverId) bad('Approval step ' . ($i + 1) . ' needs an approver.');
-    $p = check_person($approverId, $projectId, 'Approver', 'review.approve');
-    $out[] = ['label' => str($s['label'] ?? '', 60) ?: 'Approval ' . ($i + 1), 'approver_id' => $approverId, 'name' => $p['name']];
+    // "approver_ids" (several people, any one of them can approve) or the older single "approver_id".
+    $raw = is_array($s['approver_ids'] ?? null) ? $s['approver_ids'] : [$s['approver_id'] ?? null];
+    $ids = [];
+    foreach ($raw as $x) { $x = opt_id($x); if ($x && !in_array($x, $ids, true)) $ids[] = $x; }
+    if (!$ids) bad('Approval step ' . ($i + 1) . ' needs an approver.');
+    if (count($ids) > 8) bad('Use at most eight approvers on one step.');
+    $names = [];
+    foreach ($ids as $x) $names[] = check_person($x, $projectId, 'Approver', 'review.approve')['name'];
+    $out[] = ['label' => str($s['label'] ?? '', 60) ?: 'Approval ' . ($i + 1), 'approver_id' => $ids[0], 'co' => array_slice($ids, 1), 'name' => implode(' or ', $names)];
   }
   return $out;
 }
 function write_steps(int $taskId, array $steps): void {
   run('DELETE FROM approval_steps WHERE task_id = ?', $taskId);
-  foreach ($steps as $i => $s) run('INSERT INTO approval_steps (task_id, position, label, approver_id) VALUES (?,?,?,?)', $taskId, $i, $s['label'], $s['approver_id']);
+  foreach ($steps as $i => $s) run('INSERT INTO approval_steps (task_id, position, label, approver_id, co_approvers) VALUES (?,?,?,?,?)', $taskId, $i, $s['label'], $s['approver_id'], !empty($s['co']) ? json_encode(array_values($s['co'])) : null);
 }
 function describe_steps(array $steps): string { return implode(' → ', array_map(fn ($s) => "{$s['label']} ({$s['name']})", $steps)); }
 
@@ -615,21 +640,22 @@ route('POST', '/tasks', function () {
   $projectId = (int) ($b['project_id'] ?? 0) ?: blank_project_id();
   if (!one('SELECT id FROM projects WHERE id = ?', $projectId)) bad('Choose a project.');
   if (!has_project_access($me, $projectId)) forbid('You do not have access to that project.');
-  $assignee = check_person(opt_id($b['assignee_id'] ?? null), $projectId, 'Assignee', 'assets.submit');
+  [$assignee, $coAssignees, $assigneeNames, $assigneeUsers] = check_assignees($b, $projectId);
   $delivery = check_person(opt_id($b['delivery_owner_id'] ?? null) ?? $me['id'], $projectId, 'Delivery owner', 'delivery.record');
   $recipient = check_person(opt_id($b['recipient_id'] ?? null), $projectId, 'Recipient');
   $steps = check_steps($b['steps'] ?? [], $projectId);
   $priority = in_array($b['priority'] ?? null, ['urgent', 'high', 'medium', 'low'], true) ? $b['priority'] : 'medium';
   $stage = in_array($b['stage'] ?? null, ['backlog', 'planned', 'in_progress'], true) ? $b['stage'] : ($assignee ? 'planned' : 'backlog');
-  $id = tx(function () use ($b, $me, $title, $projectId, $assignee, $delivery, $recipient, $steps, $priority, $stage) {
+  $id = tx(function () use ($b, $me, $title, $projectId, $assignee, $coAssignees, $assigneeNames, $assigneeUsers, $delivery, $recipient, $steps, $priority, $stage) {
     $t = now();
-    $taskId = run('INSERT INTO tasks (title, project_id, brief, priority, stage, creator_id, assignee_id, delivery_owner_id, recipient_id, due_date, sort_order, created_at, updated_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', $title, $projectId, str($b['brief'] ?? '', 20000), $priority, $stage, $me['id'], $assignee['id'] ?? null,
+    $taskId = run('INSERT INTO tasks (title, project_id, brief, priority, stage, creator_id, assignee_id, co_assignees, delivery_owner_id, recipient_id, due_date, sort_order, created_at, updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)', $title, $projectId, str($b['brief'] ?? '', 20000), $priority, $stage, $me['id'], $assignee['id'] ?? null,
+      $coAssignees ? json_encode(array_values($coAssignees)) : null,
       $delivery['id'] ?? null, $recipient['id'] ?? null, is_date($b['due_date'] ?? null) ? $b['due_date'] : null, now_ms(), $t, $t)['id'];
     write_steps($taskId, $steps);
-    log_activity($taskId, $me['id'], 'created', 'Created the task' . ($assignee ? " and assigned {$assignee['name']}" : ''));
+    log_activity($taskId, $me['id'], 'created', 'Created the task' . ($assigneeNames ? ' and assigned ' . implode(', ', $assigneeNames) : ''));
     if ($steps) log_activity($taskId, $me['id'], 'steps', 'Set approval steps: ' . describe_steps($steps));
-    if ($assignee) notify($assignee['id'], $taskId, "{$me['name']} assigned you \"$title\"", $me['id']);
+    foreach ($assigneeUsers as $au) notify($au['id'], $taskId, "{$me['name']} assigned you \"$title\"", $me['id']);
     return $taskId;
   });
   flush_changes();
@@ -644,7 +670,7 @@ route('PATCH', '/tasks/:id', function ($p) {
   $changes = [];
   $sets = [];
   foreach (['title', 'brief', 'priority', 'due_date'] as $f) if (has($b, $f) && !can($me, 'tasks.edit')) forbid('You need the "Edit briefs and deadlines" permission.');
-  foreach (['assignee_id', 'delivery_owner_id', 'recipient_id', 'project_id'] as $f) if (has($b, $f) && !can($me, 'tasks.create')) forbid('You need the "Create and assign tasks" permission to change who is responsible.');
+  foreach (['assignee_id', 'assignee_ids', 'delivery_owner_id', 'recipient_id', 'project_id'] as $f) if (has($b, $f) && !can($me, 'tasks.create')) forbid('You need the "Create and assign tasks" permission to change who is responsible.');
   if (has($b, 'title')) { $v = str($b['title'], 200); if (!$v) bad('Title cannot be empty.'); $sets['title'] = $v; $changes[] = 'title'; }
   if (has($b, 'brief')) { $sets['brief'] = str($b['brief'], 20000); $changes[] = 'brief'; }
   if (has($b, 'priority')) { if (!in_array($b['priority'], ['urgent', 'high', 'medium', 'low'], true)) bad('Unknown priority.'); $sets['priority'] = $b['priority']; $changes[] = "priority to {$b['priority']}"; }
@@ -654,17 +680,28 @@ route('PATCH', '/tasks/:id', function ($p) {
     if (!one('SELECT id FROM projects WHERE id = ?', $projectId) || !has_project_access($me, $projectId)) bad('Choose a project you can access.');
     $sets['project_id'] = $projectId; $changes[] = 'project';
   }
-  $newAssignee = null;
-  if (has($b, 'assignee_id')) { $x = check_person(opt_id($b['assignee_id']), $projectId, 'Assignee', 'assets.submit'); $sets['assignee_id'] = $x['id'] ?? null; $changes[] = 'assignee to ' . ($x['name'] ?? 'nobody'); $newAssignee = $x; }
+  $newAssignees = [];
+  if (has($b, 'assignee_ids') || has($b, 'assignee_id')) {
+    [$lead, $co, $names, $users] = check_assignees($b, $projectId);
+    if (!has($b, 'assignee_ids')) {   // only the lead was sent: keep the other assignees
+      $keep = array_values(array_diff(id_list($task['co_assignees'] ?? null), [(int) ($lead['id'] ?? 0)]));
+      $co = $lead ? $keep : []; $names = $lead ? array_merge([$lead['name']], array_map(fn ($i) => get_user($i)['name'] ?? '', $keep)) : [];
+    }
+    $sets['assignee_id'] = $lead['id'] ?? null;
+    $sets['co_assignees'] = $co ? json_encode(array_values($co)) : null;
+    $changes[] = 'assignee to ' . ($names ? implode(', ', array_filter($names)) : 'nobody');
+    $before = assignee_ids($task);
+    foreach ($users as $au) if (!in_array((int) $au['id'], $before, true)) $newAssignees[] = $au;
+  }
   if (has($b, 'delivery_owner_id')) { $x = check_person(opt_id($b['delivery_owner_id']), $projectId, 'Delivery owner', 'delivery.record'); $sets['delivery_owner_id'] = $x['id'] ?? null; $changes[] = 'delivery owner to ' . ($x['name'] ?? 'nobody'); }
   if (has($b, 'recipient_id')) { $x = check_person(opt_id($b['recipient_id']), $projectId, 'Recipient'); $sets['recipient_id'] = $x['id'] ?? null; $changes[] = 'final recipient to ' . ($x['name'] ?? 'nobody'); }
   // creator_id is never writable.
   if (!$sets) bad('Nothing to update.');
-  tx(function () use ($sets, $task, $me, $changes, $newAssignee) {
+  tx(function () use ($sets, $task, $me, $changes, $newAssignees) {
     $cols = implode(', ', array_map(fn ($k) => "$k = ?", array_keys($sets)));
     run("UPDATE tasks SET $cols, updated_at = ? WHERE id = ?", ...array_values($sets), ...[now(), $task['id']]);
     log_activity($task['id'], $me['id'], 'edited', 'Changed ' . implode(', ', $changes));
-    if ($newAssignee) notify($newAssignee['id'], $task['id'], "{$me['name']} assigned you \"{$task['title']}\"", $me['id']);
+    foreach ($newAssignees as $na) notify($na['id'], $task['id'], "{$me['name']} assigned you \"{$task['title']}\"", $me['id']);
   });
   flush_changes();
   json_out(task_detail($me, $task['id']));
@@ -761,9 +798,9 @@ route('POST', '/tasks/:id/submissions', function ($p) {
     run("UPDATE tasks SET stage = 'in_review', blocked = 0, updated_at = ?, stage_entered_at = ?, sort_order = ? WHERE id = ?", $t, $t, now_ms(), $task['id']);
     $first = $steps[0];
     $approver = get_user($first['approver_id']);
-    log_activity($task['id'], $me['id'], 'submitted', "Submitted $version for review. Waiting for {$approver['name']} ({$first['label']})");
+    log_activity($task['id'], $me['id'], 'submitted', "Submitted $version for review. Waiting for " . approver_names($first) . " ({$first['label']})");
     if ($hadApproved) log_activity($task['id'], $me['id'], 'submitted', "$version replaces an approved version and needs fresh approval");
-    notify($approver['id'], $task['id'], "{$me['name']} submitted $version of \"{$task['title']}\" for your approval", $me['id']);
+    foreach (step_approver_ids($first) as $aid) notify($aid, $task['id'], "{$me['name']} submitted $version of \"{$task['title']}\" for your approval", $me['id']);
     return $id;
   });
   flush_changes();
@@ -792,7 +829,7 @@ route('POST', '/submissions/:id/review', function ($p) {
     $current = current_submission($task['id']);
     if (!$current || $current['id'] !== $sub['id'] || $sub['status'] !== 'in_review') bad('This version is no longer awaiting review. Decisions apply only to the current version.');
     $step = $steps[$sub['current_step']] ?? null;
-    if (!$step || $step['approver_id'] !== $me['id']) forbid('Only ' . ($step ? get_user($step['approver_id'])['name'] : 'the assigned approver') . ' can review this step.');
+    if (!$step || !in_array((int) $me['id'], step_approver_ids($step), true)) forbid('Only ' . ($step ? implode(' or ', array_map(fn ($i) => get_user($i)['name'] ?? '', step_approver_ids($step))) : 'the assigned approver') . ' can review this step.');
     if (!can($me, 'review.approve')) forbid('You need the "Approve a review stage" permission.');
     if ($sub['access_issue']) bad('You reported you cannot open this file. Wait for the submitter to fix sharing first.');
     if (!in_array($decision, ['approved', 'changes_requested', 'cannot_access'], true)) bad('Choose Approve, Request changes or Cannot access file.');
@@ -806,9 +843,9 @@ route('POST', '/submissions/:id/review', function ($p) {
         run('UPDATE submissions SET current_step = ? WHERE id = ?', $sub['current_step'] + 1, $sub['id']);
         touch_task($task['id']);
         $na = get_user($next['approver_id']);
-        log_activity($task['id'], $me['id'], 'approved', "Approved {$sub['version']} ({$step['label']}). Waiting for {$na['name']} ({$next['label']})");
-        notify($na['id'], $task['id'], "\"{$task['title']}\" {$sub['version']} is waiting for your approval ({$next['label']})", $me['id']);
-        notify($submitter['id'], $task['id'], "{$me['name']} approved {$sub['version']} of \"{$task['title']}\". Now with {$na['name']}", $me['id']);
+        log_activity($task['id'], $me['id'], 'approved', "Approved {$sub['version']} ({$step['label']}). Waiting for " . approver_names($next) . " ({$next['label']})");
+        foreach (step_approver_ids($next) as $aid) notify($aid, $task['id'], "\"{$task['title']}\" {$sub['version']} is waiting for your approval ({$next['label']})", $me['id']);
+        notify($submitter['id'], $task['id'], "{$me['name']} approved {$sub['version']} of \"{$task['title']}\". Now with " . approver_names($next) . "", $me['id']);
       } else {
         run("UPDATE submissions SET status = 'approved' WHERE id = ?", $sub['id']);
         run("UPDATE tasks SET stage = 'ready_to_deliver', sort_order = ?, updated_at = ?, stage_entered_at = ? WHERE id = ?", now_ms(), $t, $t, $task['id']);
@@ -821,7 +858,7 @@ route('POST', '/submissions/:id/review', function ($p) {
       run("UPDATE submissions SET status = 'changes_requested' WHERE id = ?", $sub['id']);
       run("UPDATE tasks SET stage = 'changes_requested', sort_order = ?, updated_at = ?, stage_entered_at = ? WHERE id = ?", now_ms(), $t, $t, $task['id']);
       log_activity($task['id'], $me['id'], 'changes', "Requested changes on {$sub['version']} ({$step['label']}): $feedback");
-      notify($task['assignee_id'] ?: $submitter['id'], $task['id'], "{$me['name']} requested changes on {$sub['version']} of \"{$task['title']}\"", $me['id']);
+      foreach (assignee_ids($task) ?: [(int) $submitter['id']] as $aid) notify($aid, $task['id'], "{$me['name']} requested changes on {$sub['version']} of \"{$task['title']}\"", $me['id']);
     } else {
       run('UPDATE submissions SET access_issue = 1 WHERE id = ?', $sub['id']);
       touch_task($task['id']);
@@ -846,8 +883,8 @@ route('POST', '/submissions/:id/access-restored', function ($p) {
   tx(function () use ($sub, $step, $me, $note, $task, $approver) {
     run('UPDATE submissions SET access_issue = 0 WHERE id = ?', $sub['id']);
     run('INSERT INTO reviews (submission_id, step_position, step_label, reviewer_id, decision, feedback, created_at) VALUES (?,?,?,?,?,?,?)', $sub['id'], $step['position'], $step['label'], $me['id'], 'access_restored', $note, now());
-    log_activity($task['id'], $me['id'], 'access', "Updated Drive sharing for {$sub['version']}" . ($note ? ": $note" : '') . ". Back with {$approver['name']}");
-    notify($step['approver_id'], $task['id'], "{$me['name']} updated sharing on {$sub['version']} of \"{$task['title']}\". Please try again.", $me['id']);
+    log_activity($task['id'], $me['id'], 'access', "Updated Drive sharing for {$sub['version']}" . ($note ? ": $note" : '') . ". Back with " . approver_names($step));
+    foreach (step_approver_ids($step) as $aid) notify($aid, $task['id'], "{$me['name']} updated sharing on {$sub['version']} of \"{$task['title']}\". Please try again.", $me['id']);
     touch_task($task['id']);
   });
   flush_changes();
@@ -870,7 +907,7 @@ route('POST', '/tasks/:id/comments', function ($p) {
   tx(function () use ($task, $me, $text, $na, $mentioned) {
     run('INSERT INTO comments (task_id, author_id, body, created_at) VALUES (?,?,?,?)', $task['id'], $me['id'], $text, now());
     foreach ($mentioned as $id) notify($id, $task['id'], "{$me['name']} mentioned you in a comment on \"{$task['title']}\"", $me['id']);
-    foreach (array_diff(array_unique(array_filter([$task['creator_id'], $task['assignee_id'], $na])), $mentioned) as $id) notify($id, $task['id'], "{$me['name']} commented on \"{$task['title']}\"", $me['id']);
+    foreach (array_diff(array_unique(array_filter(array_merge([$task['creator_id'], $na], assignee_ids($task)))), $mentioned) as $id) notify($id, $task['id'], "{$me['name']} commented on \"{$task['title']}\"", $me['id']);
     touch_task($task['id']);
   });
   flush_changes();
@@ -978,7 +1015,7 @@ route('GET', '/saved', function () {
     foreach (all('SELECT * FROM tasks WHERE id IN (' . implode(',', array_map('intval', $taskIds)) . ')') as $t) {
       // Saving a card never widens access: it shows only while you can still see the task.
       $view = view_level($me, $t, $ctx['steps'][$t['id']] ?? []);
-      if ($view) $tasks[$t['id']] = summarize($t, $ctx, $view);
+      if ($view) $tasks[$t['id']] = summarize($t, $ctx, $view, $me);
     }
   }
   json_out(['folders' => array_map(fn ($f) => $f + ['items' => array_values(array_map(function ($i) use ($tasks) {

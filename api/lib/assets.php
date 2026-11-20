@@ -48,7 +48,7 @@ route('GET', '/assets', function () {
       'submitted_by' => $name($s['submitted_by']), 'submitted_at' => $s['submitted_at'],
       'is_latest' => $latest[$tid] === (int) $s['id'],
       'delivered' => $isDelivered, 'delivered_at' => $d['delivered_at'] ?? null, 'delivered_to' => $d ? $name($d['recipient_id']) : null,
-      'assignee' => $name($t['assignee_id']), 'mine' => $v['mine'],
+      'assignee' => implode(', ', array_filter(array_map($name, assignee_ids($t)))) ?: null, 'mine' => $v['mine'],
       'thumbnail_url' => $s['link_kind'] !== 'folder' && $s['drive_id'] && !str_starts_with($s['drive_id'], 'DEMO-')
         ? "https://drive.google.com/thumbnail?id={$s['drive_id']}&sz=w400" : null,
     ];

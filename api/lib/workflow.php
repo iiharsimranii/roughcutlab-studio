@@ -57,15 +57,31 @@ function current_submission(int $taskId): ?array {
 }
 
 // How a user relates to a task. Used for both visibility and authority.
+// A JSON list of user ids stored in a text column (co_assignees / co_approvers).
+function id_list($json): array {
+  if (!$json) return [];
+  $a = json_decode((string) $json, true);
+  return is_array($a) ? array_values(array_unique(array_filter(array_map('intval', $a)))) : [];
+}
+// Everyone assigned to a task: the lead first, then the others.
+function assignee_ids(array $task): array {
+  $lead = !empty($task['assignee_id']) ? [(int) $task['assignee_id']] : [];
+  return array_values(array_unique(array_merge($lead, id_list($task['co_assignees'] ?? null))));
+}
+// Everyone who can approve a step: any one of them is enough.
+function step_approver_ids(array $step): array {
+  return array_values(array_unique(array_merge([(int) $step['approver_id']], id_list($step['co_approvers'] ?? null))));
+}
+
 function involvement(array $user, array $task, array $steps): array {
   $id = $user['id'];
   $r = [];
   if ($task['creator_id'] === $id) $r['creator'] = true;
-  if ($task['assignee_id'] === $id) $r['assignee'] = true;
+  if (in_array((int) $id, assignee_ids($task), true)) $r['assignee'] = true;
   if ($task['delivery_owner_id'] === $id) $r['delivery_owner'] = true;
   if ($task['recipient_id'] === $id) $r['recipient'] = true;
   if ($task['blocked'] && $task['blocked_resolver_id'] === $id) $r['resolver'] = true;
-  foreach ($steps as $s) if ($s['approver_id'] === $id) $r['approver'] = true;
+  foreach ($steps as $s) if (in_array((int) $id, step_approver_ids($s), true)) $r['approver'] = true;
   return $r;
 }
 

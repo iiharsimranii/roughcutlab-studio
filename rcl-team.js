@@ -119,7 +119,7 @@
     var p = d.people.filter(function (x) { return x.id === S.sel; })[0];
     if (!p) { box.appendChild(el('p', 'tm-note', 'Pick a person to see how their work is going.')); return; }
     var T = team(d), work = doesWork(p);
-    var mine = d.tasks.filter(function (t) { return t.assignee_id === p.id; });
+    var mine = d.tasks.filter(function (t) { return (t.assignee_ids || [t.assignee_id]).indexOf(p.id) !== -1; });
     var since = new Date(Date.now() - d.days * 86400000).toISOString();
 
     var head = el('div', 'ov-card tm-head');

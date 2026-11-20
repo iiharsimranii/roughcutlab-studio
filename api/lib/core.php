@@ -266,7 +266,7 @@ CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, read);
 SQL;
 
 // Bumped whenever SCHEMA or the column checks below change.
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
 
 // Every table that holds workspace data, children first.
 const DATA_TABLES = ['reminder_log', 'review_notes', 'reviews', 'deliveries', 'submissions', 'approval_steps', 'comments', 'activity', 'notifications', 'notes', 'messages', 'conversation_members', 'conversations',
@@ -311,6 +311,10 @@ function migrate($pdo): void {
   if (!in_array('tour_done', $cols('users'), true)) $pdo->exec('ALTER TABLE users ADD COLUMN tour_done INTEGER NOT NULL DEFAULT 0');
   if (!in_array('requested_at', $cols('users'), true)) $pdo->exec('ALTER TABLE users ADD COLUMN requested_at TEXT');
   if (!in_array('stage_entered_at', $cols('tasks'), true)) $pdo->exec('ALTER TABLE tasks ADD COLUMN stage_entered_at TEXT');
+  // Several assignees and several approvers per step: the lead stays in assignee_id / approver_id,
+  // the others are kept as a JSON list of user ids.
+  if (!in_array('co_assignees', $cols('tasks'), true)) $pdo->exec('ALTER TABLE tasks ADD COLUMN co_assignees TEXT');
+  if (!in_array('co_approvers', $cols('approval_steps'), true)) $pdo->exec('ALTER TABLE approval_steps ADD COLUMN co_approvers TEXT');
   if (!in_array('task_id', $cols('conversations'), true)) $pdo->exec('ALTER TABLE conversations ADD COLUMN task_id INTEGER REFERENCES tasks(id) ON DELETE CASCADE');
   if ($turso) {
     // Turso keeps the schema version in the settings table (PRAGMA user_version is not portable there).

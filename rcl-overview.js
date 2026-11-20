@@ -243,7 +243,7 @@
       if (st && t.stage !== st) return false;
       if (!st && t.stage === 'delivered' && !q) return false;   // finished work hides unless asked for
       if (who === 'none' && t.assignee_id) return false;
-      if (who && who !== 'none' && String(t.assignee_id) !== who) return false;
+      if (who && who !== 'none' && (t.assignee_ids || [t.assignee_id]).map(String).indexOf(who) === -1) return false;
       if (od && !t.overdue) return false;
       if (q && (t.title + ' rcl-' + t.id + ' ' + (t.client || '') + ' ' + (t.project || '')).toLowerCase().indexOf(q) === -1) return false;
       return true;

@@ -216,8 +216,8 @@ route('DELETE', '/messages/:id', function ($p) {
 route('POST', '/messages/task/:id', function ($p) {
   $me = auth();
   [$task, $steps] = require_view($me, $p['id']);
-  $ids = array_merge([(int) $me['id'], (int) $task['creator_id'], (int) $task['assignee_id'], (int) $task['delivery_owner_id']],
-    array_map(fn ($s) => (int) $s['approver_id'], $steps));
+  $ids = array_merge([(int) $me['id'], (int) $task['creator_id'], (int) $task['delivery_owner_id']], assignee_ids($task),
+    ...array_map('step_approver_ids', $steps));
   $ids = array_values(array_unique(array_filter($ids)));
   $id = tx(function () use ($task, $me, $ids) {
     $c = one('SELECT id FROM conversations WHERE task_id = ? ORDER BY id LIMIT 1', $task['id']);
