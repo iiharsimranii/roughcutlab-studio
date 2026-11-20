@@ -104,17 +104,28 @@
     if (saved && !saved.parentNode.querySelector('.rcl-assets-link')) saved.insertAdjacentElement('afterend', link('rcl-assets-link', '/library', ASSETS, 'Assets'));
   }
 
-  function start() {
-    var onStudio = location.pathname === '/' || location.pathname === '/index.html';
-    if (onStudio) new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
-    add();
-    // The Import link is only for people who may create tasks.
+  // Who may see Overview / Team performance / Import. Read once the sidebar exists, so a person who
+  // has just signed in or set up (no page reload) still gets the links; retried if signed out.
+  var permsState = 0;   // 0 not asked, 1 asking, 2 known
+  function loadPerms() {
+    if (permsState) return;
+    permsState = 1;
     fetch('/api/auth/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      var perms = (j && j.user && j.user.permissions) || [];
+      if (!j || !j.user) { permsState = 0; return; }
+      permsState = 2;
+      var perms = j.user.permissions || [];
       if (perms.indexOf('work.oversee') !== -1 || perms.indexOf('users.manage') !== -1) { canOversee = true; document.querySelectorAll('.rcl-overview-link[hidden], .rcl-team-link[hidden]').forEach(function (a) { a.hidden = false; }); }
       if (perms.indexOf('tasks.create') !== -1) { canImport = true; document.querySelectorAll('.rcl-import-link[hidden]').forEach(function (a) { a.hidden = false; }); }
       add();
-    }).catch(function () {});
+    }).catch(function () { permsState = 0; });
+  }
+  var addBase = add;
+  add = function () { addBase(); if (document.querySelector('.sidebar')) loadPerms(); };
+  function start() {
+    var onStudio = location.pathname === '/' || location.pathname === '/index.html';
+    if (onStudio) new MutationObserver(function () { add(); }).observe(document.body, { childList: true, subtree: true });
+    add();
+    loadPerms();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
