@@ -1,0 +1,37 @@
+/* Rough Cut Labs · Assign work page. Builds on rcl-overview.css. */
+.as-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 330px); gap: 16px; align-items: start; }
+.as-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.as-filters .input { flex: 1 1 200px; height: 36px; padding: 0 12px; }
+.as-filters .select { height: 36px; width: auto !important; padding: 0 28px 0 12px; }
+.as-date { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9em; }
+.as-date input { height: 34px; padding: 0 8px; border-radius: var(--radius, 10px); border: 1px solid var(--border); background: var(--surface-solid, var(--surface)); color: var(--text); font: inherit; }
+.as-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 4px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface-solid, var(--surface)); z-index: 2; }
+.as-bar .grow { flex: 1; }
+.as-bar .select { height: 34px; width: auto !important; padding: 0 28px 0 12px; }
+.as-all { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.as-all input, .as-row input[type=checkbox], .as-person input { width: 18px; height: 18px; accent-color: var(--text); flex: none; }
+.as-list { display: flex; flex-direction: column; }
+.as-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto minmax(150px, 190px); align-items: center; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--border); }
+.as-row.on { background: var(--hover); }
+.as-mid { display: flex; flex-direction: column; min-width: 0; }
+.as-title { font-weight: 600; color: var(--text); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-title:hover { text-decoration: underline; }
+.as-meta { color: var(--muted); font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-due { color: var(--text-2); font-size: .88em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.as-due.late { color: #d1281d; font-weight: 600; } :root[data-theme=dark] .as-due.late { color: #ff6b61; }
+.as-pri { font-size: .75em; font-weight: 700; text-transform: capitalize; padding: 2px 8px; border-radius: 999px; background: var(--fill); color: var(--text-2); }
+.as-pri.urgent { background: rgba(255, 59, 48, .14); color: #d1281d; } .as-pri.high { background: rgba(255, 149, 0, .16); color: #b86200; }
+.as-pick { height: 34px; width: 100% !important; padding: 0 26px 0 10px; }
+.as-empty { color: var(--muted); text-align: center; padding: 28px 8px; margin: 0; }
+.as-team { position: sticky; top: 0; }
+.as-person { display: grid; grid-template-columns: 22px 26px minmax(0, 1fr) 54px 24px auto; align-items: center; gap: 8px; padding: 8px 4px; cursor: pointer; border-radius: 12px; }
+.as-person:hover { background: var(--hover); }
+.as-who { display: flex; flex-direction: column; min-width: 0; } .as-who b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .as-who span { color: var(--muted); font-size: .8em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-bar-w { height: 6px; border-radius: 6px; background: var(--fill); overflow: hidden; } .as-bar-w i { display: block; height: 100%; background: var(--text); border-radius: 6px; }
+.as-n { font-variant-numeric: tabular-nums; font-weight: 650; text-align: right; }
+.as-late { font-size: .72em; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(255, 59, 48, .12); color: #d1281d; }
+@media (max-width: 1100px) { .as-layout { grid-template-columns: 1fr; } .as-team { position: static; order: -1; } }
+@media (max-width: 760px) {
+  .as-row { grid-template-columns: 22px minmax(0, 1fr); } .as-due, .as-pri { grid-column: 2; justify-self: start; } .as-pick { grid-column: 2; }
+  .as-bar { position: static; } .as-bar .select { flex: 1 1 140px; }
+}

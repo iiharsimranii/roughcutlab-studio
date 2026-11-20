@@ -76,7 +76,8 @@
   var OVERVIEW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 14V9M6 14V5M10 14V8M14 14V2"/></svg>';
   var TEAM = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.5" r="2.3"/><path d="M1.8 13.5c.4-2.5 2.2-3.8 4.2-3.8s3.8 1.3 4.2 3.8M10.8 3.6a2.2 2.2 0 010 4M12 9.9c1.3.5 2.1 1.6 2.3 3.4"/></svg>';
   var ASSETS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>';
-  var unread = 0, canImport = false, canOversee = false;
+  var ASSIGN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="5" r="2.2"/><path d="M1.8 13c.3-2.2 1.8-3.4 3.7-3.4 1.2 0 2.2.4 2.8 1.2M11.5 6v6M8.5 9h6"/></svg>';
+  var unread = 0, canImport = false, canOversee = false, canAssign = false;
 
   function link(cls, href, icon, label) {
     var a = document.createElement('a');
@@ -91,6 +92,11 @@
     if (appr && canOversee && !appr.parentNode.querySelector('.rcl-overview-link')) appr.insertAdjacentElement('afterend', link('rcl-overview-link', '/overview', OVERVIEW, 'Overview'));
     var ov = document.querySelector('.sidebar .rcl-overview-link');
     if (ov && canOversee && !ov.parentNode.querySelector('.rcl-team-link')) ov.insertAdjacentElement('afterend', link('rcl-team-link', '/team', TEAM, 'Team performance'));
+    // Assign work: for people who can create and assign tasks, under Team performance / Overview / Approvals
+    if (canAssign && !document.querySelector('.sidebar .rcl-assign-link')) {
+      var anchor = document.querySelector('.sidebar .rcl-team-link') || document.querySelector('.sidebar .rcl-overview-link') || appr;
+      if (anchor) anchor.insertAdjacentElement('afterend', link('rcl-assign-link', '/assign', ASSIGN, 'Assign work'));
+    }
     var saved = document.querySelector('.sidebar a.nav-item[href="#/saved"]');
     if (saved && !saved.parentNode.querySelector('.rcl-notes-link')) {
       var notes = link('rcl-notes-link', '/notes', NOTES, 'Notes');
@@ -115,6 +121,7 @@
       permsState = 2;
       var perms = j.user.permissions || [];
       if (perms.indexOf('work.oversee') !== -1 || perms.indexOf('users.manage') !== -1) { canOversee = true; document.querySelectorAll('.rcl-overview-link[hidden], .rcl-team-link[hidden]').forEach(function (a) { a.hidden = false; }); }
+      if (perms.indexOf('tasks.create') !== -1) { canAssign = true; document.querySelectorAll('.rcl-assign-link[hidden]').forEach(function (a) { a.hidden = false; }); }
       if (perms.indexOf('tasks.create') !== -1) { canImport = true; document.querySelectorAll('.rcl-import-link[hidden]').forEach(function (a) { a.hidden = false; }); }
       add();
     }).catch(function () { permsState = 0; });

@@ -1457,6 +1457,7 @@ require __DIR__ . '/lib/reminders.php';
 require __DIR__ . '/lib/import.php';
 require __DIR__ . '/lib/overview.php';
 require __DIR__ . '/lib/assets.php';
+require __DIR__ . '/lib/allot.php';
 
 // ---------- dispatch ----------
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';

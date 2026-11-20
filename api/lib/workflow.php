@@ -19,6 +19,8 @@ function permission_label(string $k): string { foreach (PERMISSIONS as $p) if ($
 
 const ROLES = [
   ['key' => 'admin', 'label' => 'Administrator', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'workflow.move', 'tasks.handover', 'work.oversee', 'users.manage']],
+  // Hands the work out: sees every task, creates and assigns tasks. Any number of people can hold this role.
+  ['key' => 'head_assigner', 'label' => 'Head Assigner', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'workflow.move', 'tasks.handover', 'work.oversee']],
   ['key' => 'creative_head', 'label' => 'Creative Head', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'review.approve', 'workflow.move', 'tasks.handover', 'work.oversee']],
   // Approval is deliberately off: account managers approve only when explicitly authorised.
   ['key' => 'account_manager', 'label' => 'Account Manager', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'workflow.move', 'tasks.handover', 'delivery.record']],

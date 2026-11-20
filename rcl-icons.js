@@ -3,7 +3,7 @@
 (function () {
   var BY_HREF = {
     '#/my-work': 'inbox', '#/approvals': 'approve', '#/board': 'board', '#/planner': 'calendar',
-    '#/saved': 'bookmark', '#/settings': 'gear', '/notes': 'note', '/messages': 'chat', '/import': 'upload', '/overview': 'chart', '/library': 'grid', '/team': 'users',
+    '#/saved': 'bookmark', '#/settings': 'gear', '/notes': 'note', '/messages': 'chat', '/import': 'upload', '/overview': 'chart', '/library': 'grid', '/team': 'users', '/assign': 'briefcase',
   };
   var BY_TEXT = { 'take the tour': 'help', 'notifications': 'bell', 'export report': 'download', 'new task': 'plus', 'import calendar': 'upload', 'overview': 'chart' };
 
