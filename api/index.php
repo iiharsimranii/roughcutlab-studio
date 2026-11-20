@@ -272,6 +272,7 @@ function allowed_actions(array $user, array $task, array $steps, ?array $sub): a
   return [
     'edit' => can($user, 'tasks.edit') && $task['stage'] !== 'delivered',
     'assign' => can($user, 'tasks.create') && $task['stage'] !== 'delivered',
+    'handover' => can($user, 'tasks.handover') && in_array((int) $user['id'], assignee_ids($task), true) && $task['stage'] !== 'delivered',
     'edit_steps' => can($user, 'tasks.create') && !in_array($task['stage'], ['in_review', 'delivered'], true),
     'move_to' => $moveTargets,
     'submit' => can($user, 'assets.submit') && (!empty($inv['assignee']) || $oversee) && $task['stage'] !== 'delivered' && count($steps) > 0,
@@ -705,6 +706,39 @@ route('PATCH', '/tasks/:id', function ($p) {
   });
   flush_changes();
   json_out(task_detail($me, $task['id']));
+});
+
+// An assignee hands their place on a task to someone else. They are replaced by that person in the
+// same position (so a lead stays the lead); if the person is already on the task, the assignee just steps off.
+route('POST', '/tasks/:id/handover', function ($p) {
+  $me = auth();
+  [$task] = require_view($me, $p['id']);
+  if (!can($me, 'tasks.handover')) forbid('You need the "' . permission_label('tasks.handover') . '" permission.');
+  if (!in_array((int) $me['id'], assignee_ids($task), true)) forbid('Only someone assigned to this task can hand it over.');
+  if ($task['stage'] === 'delivered') bad('Delivered tasks are closed.');
+  $b = body();
+  $toId = opt_id($b['to'] ?? null);
+  if (!$toId) bad('Choose who to hand it to.');
+  if ($toId === (int) $me['id']) bad('Choose someone other than yourself.');
+  $to = check_person($toId, (int) $task['project_id'], 'New assignee', 'assets.submit');
+  $note = str($b['note'] ?? '', 1000);
+  $old = assignee_ids($task);
+  $new = [];
+  foreach ($old as $i) {
+    if ($i === (int) $me['id']) { if (!in_array($toId, $old, true) && !in_array($toId, $new, true)) $new[] = $toId; }
+    else $new[] = $i;
+  }
+  tx(function () use ($task, $me, $to, $new, $note) {
+    run('UPDATE tasks SET assignee_id = ?, co_assignees = ?, updated_at = ? WHERE id = ?', $new[0] ?? null,
+      count($new) > 1 ? json_encode(array_slice($new, 1)) : null, now(), $task['id']);
+    log_activity($task['id'], $me['id'], 'edited', "Handed over to {$to['name']}" . ($note ? ": $note" : ''));
+    notify($to['id'], $task['id'], "{$me['name']} handed over \"{$task['title']}\" to you" . ($note ? ": $note" : ''), $me['id']);
+    if ((int) $task['creator_id'] !== (int) $me['id'] && (int) $task['creator_id'] !== (int) $to['id']) notify($task['creator_id'], $task['id'], "{$me['name']} handed over \"{$task['title']}\" to {$to['name']}", $me['id']);
+  });
+  flush_changes();
+  // The person who handed it over may no longer see it.
+  $stillVisible = view_level($me, one('SELECT * FROM tasks WHERE id = ?', $task['id']), load_steps((int) $task['id']));
+  json_out($stillVisible ? task_detail($me, $task['id']) : ['ok' => true, 'handed_over_to' => $to['name']]);
 });
 
 route('PUT', '/tasks/:id/steps', function ($p) {

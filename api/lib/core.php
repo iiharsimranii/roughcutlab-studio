@@ -266,7 +266,7 @@ CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, read);
 SQL;
 
 // Bumped whenever SCHEMA or the column checks below change.
-const SCHEMA_VERSION = 9;
+const SCHEMA_VERSION = 10;
 
 // Every table that holds workspace data, children first.
 const DATA_TABLES = ['reminder_log', 'review_notes', 'reviews', 'deliveries', 'submissions', 'approval_steps', 'comments', 'activity', 'notifications', 'notes', 'messages', 'conversation_members', 'conversations',
@@ -315,6 +315,17 @@ function migrate($pdo): void {
   // the others are kept as a JSON list of user ids.
   if (!in_array('co_assignees', $cols('tasks'), true)) $pdo->exec('ALTER TABLE tasks ADD COLUMN co_assignees TEXT');
   if (!in_array('co_approvers', $cols('approval_steps'), true)) $pdo->exec('ALTER TABLE approval_steps ADD COLUMN co_approvers TEXT');
+  // New permission "Hand over their tasks": everyone except recipients gets it once on upgrade
+  // (administrators can switch it off per person in Settings).
+  foreach ($pdo->query("SELECT id, role, permissions FROM users WHERE role != 'recipient'")->fetchAll() as $u) {
+    $perms = json_decode((string) $u['permissions'], true);
+    if (is_array($perms) && !in_array('tasks.handover', $perms, true)) {
+      $perms[] = 'tasks.handover';
+      $st = $pdo->prepare('UPDATE users SET permissions = ? WHERE id = ?');
+      $st->bindValue(1, json_encode(array_values($perms))); $st->bindValue(2, (int) $u['id']);
+      $st->execute();
+    }
+  }
   if (!in_array('task_id', $cols('conversations'), true)) $pdo->exec('ALTER TABLE conversations ADD COLUMN task_id INTEGER REFERENCES tasks(id) ON DELETE CASCADE');
   if ($turso) {
     // Turso keeps the schema version in the settings table (PRAGMA user_version is not portable there).

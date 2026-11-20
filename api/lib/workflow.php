@@ -10,6 +10,7 @@ const PERMISSIONS = [
   ['key' => 'review.approve', 'label' => 'Approve a review stage', 'help' => 'Can be named as an approver. They only approve the steps they are assigned to on each task.'],
   ['key' => 'workflow.move', 'label' => 'Move tasks through permitted stages', 'help' => 'Move tasks between Backlog, Planned and In Progress. Review and delivery stages are reached only through submissions, approvals and delivery records.'],
   ['key' => 'delivery.record', 'label' => 'Record final delivery', 'help' => 'Record delivery on tasks where they are the delivery owner.'],
+  ['key' => 'tasks.handover', 'label' => 'Hand over their tasks', 'help' => 'Hand a task assigned to them over to another person who can take it. Only tasks they are assigned to; nothing else changes.'],
   ['key' => 'work.oversee', 'label' => 'See all team work', 'help' => 'See every task in the projects they can access, not only work they are involved in, and export the status report.'],
   ['key' => 'users.manage', 'label' => 'Manage users and permissions', 'help' => 'Invite, update and deactivate people, set their passwords, change roles, permissions and project access, and manage projects.'],
 ];
@@ -17,11 +18,11 @@ function permission_keys(): array { return array_column(PERMISSIONS, 'key'); }
 function permission_label(string $k): string { foreach (PERMISSIONS as $p) if ($p['key'] === $k) return $p['label']; return $k; }
 
 const ROLES = [
-  ['key' => 'admin', 'label' => 'Administrator', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'workflow.move', 'work.oversee', 'users.manage']],
-  ['key' => 'creative_head', 'label' => 'Creative Head', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'review.approve', 'workflow.move', 'work.oversee']],
+  ['key' => 'admin', 'label' => 'Administrator', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'workflow.move', 'tasks.handover', 'work.oversee', 'users.manage']],
+  ['key' => 'creative_head', 'label' => 'Creative Head', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'review.approve', 'workflow.move', 'tasks.handover', 'work.oversee']],
   // Approval is deliberately off: account managers approve only when explicitly authorised.
-  ['key' => 'account_manager', 'label' => 'Account Manager', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'workflow.move', 'delivery.record']],
-  ['key' => 'producer', 'label' => 'Editor / Designer', 'permissions' => ['assets.submit', 'comments.write', 'workflow.move']],
+  ['key' => 'account_manager', 'label' => 'Account Manager', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'workflow.move', 'tasks.handover', 'delivery.record']],
+  ['key' => 'producer', 'label' => 'Editor / Designer', 'permissions' => ['assets.submit', 'comments.write', 'workflow.move', 'tasks.handover']],
   ['key' => 'recipient', 'label' => 'Recipient', 'permissions' => []],
 ];
 function role_keys(): array { return array_column(ROLES, 'key'); }
