@@ -515,3 +515,10 @@ body.rcl-welcome-open { overflow: hidden; }
 
 /* the product tour waits until the look is chosen */
 body.rcl-welcome-open .tour { display: none !important; }
+
+.rcl-welcome-mode { margin: 0 0 14px; }
+.rcl-welcome-mode h3 { margin: 0 0 8px; font-size: 14px; }
+.rcl-welcome-seg { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 6px; }
+.rcl-welcome-seg button { height: 44px; border-radius: 12px; border: 1px solid var(--border, rgba(127,127,127,.35)); background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.rcl-welcome-seg button[aria-pressed=true] { background: var(--t-accent, var(--accent, #111)); color: var(--t-on, var(--on-accent, #fff)); border-color: transparent; }
+.rcl-welcome-note { margin: 14px 0 0 !important; font-size: 13px !important; }

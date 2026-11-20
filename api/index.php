@@ -502,7 +502,10 @@ route('POST', '/me/look', function () {
   $u = auth(); $b = body();
   $shape = (string) ($b['shape'] ?? ''); $palette = (string) ($b['palette'] ?? '');
   if (!preg_match('/^[a-z]{3,20}$/', $shape) || !preg_match('/^[a-z]{3,20}$/', $palette)) bad('Pick a shape and a colour.');
-  run('UPDATE users SET look = ? WHERE id = ?', json_encode(['shape' => $shape, 'palette' => $palette]), $u['id']);
+  $look = ['shape' => $shape, 'palette' => $palette];
+  $theme = (string) ($b['theme'] ?? '');
+  if (in_array($theme, ['light', 'dark', 'system'], true)) $look['theme'] = $theme;
+  run('UPDATE users SET look = ? WHERE id = ?', json_encode($look), $u['id']);
   json_out(['ok' => true]);
 });
 // Change your own password (needs the current one).
