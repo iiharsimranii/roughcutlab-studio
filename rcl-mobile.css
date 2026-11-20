@@ -1,0 +1,120 @@
+/* Rough Cut Labs · phone layout. Loaded last on every page. Uses the app's own colour tokens so
+   every Shape and Colour look (and light / dark) carries over. */
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { overscroll-behavior-y: none; }
+
+.rcl-tabbar, .rcl-scrim, .rcl-sheet { display: none; }
+
+@media (max-width: 760px) {
+  /* the sidebar becomes the bottom bar below */
+  html body .sidebar { display: none !important; }
+  html body .app { display: block !important; padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+  html body .main, html body .ov-main, html body main { height: auto !important; min-height: 100vh; overflow: visible !important; }
+  body { padding-top: env(safe-area-inset-top); }
+
+  .rcl-tabbar {
+    display: grid; grid-template-columns: 1fr 1fr 74px 1fr 1fr; align-items: end;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: var(--surface-solid, var(--surface, #fff)); color: var(--text, #111);
+    border-top: 1px solid var(--border, rgba(0, 0, 0, .1)); box-shadow: 0 -8px 24px rgba(0, 0, 0, .12);
+  }
+  :root[data-theme=dark] .rcl-tabbar { background: var(--surface-solid, #1b1c1f); }
+  .rcl-tab {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 52px; border: 0; background: transparent; color: var(--muted, #6b6f78); font: inherit; font-size: 11px; font-weight: 600;
+    text-decoration: none; border-radius: 14px; cursor: pointer; padding: 4px 2px;
+  }
+  .rcl-tab svg { width: 22px; height: 22px; }
+  .rcl-tab.on { color: var(--text, #111); }
+  .rcl-tab.on svg { stroke-width: 2; }
+  .rcl-tab:active { background: var(--fill, rgba(0, 0, 0, .06)); }
+  .rcl-tab-plus {
+    align-self: center; justify-self: center; width: 56px; height: 56px; min-height: 0; border-radius: 50%; margin-top: -22px; padding: 0;
+    background: var(--accent, var(--text, #111)); color: var(--on-accent, var(--surface-solid, #fff));
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .28);
+  }
+  .rcl-tab-plus svg { width: 26px; height: 26px; }
+  .rcl-tab-plus:active { transform: scale(.94); background: var(--accent, var(--text, #111)); }
+  .rcl-badge { position: absolute; top: 2px; left: 50%; margin-left: 6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #e0392b; color: #fff; font-style: normal; font-size: 10px; font-weight: 700; display: grid; place-items: center; box-sizing: border-box; }
+  .rcl-badge.inline { position: static; margin: 0 0 0 auto; }
+
+  .rcl-scrim { display: block; position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, .45); opacity: 0; transition: opacity .2s; }
+  .rcl-scrim.on { opacity: 1; }
+  .rcl-sheet {
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; max-height: 82vh; overflow-y: auto;
+    background: var(--surface-solid, var(--surface, #fff)); color: var(--text, #111);
+    border-radius: 24px 24px 0 0; padding: 10px 14px calc(16px + env(safe-area-inset-bottom));
+    transform: translateY(100%); transition: transform .22s cubic-bezier(.2, .8, .2, 1); box-shadow: 0 -12px 40px rgba(0, 0, 0, .3);
+  }
+  :root[data-theme=dark] .rcl-sheet { background: var(--surface-solid, #1b1c1f); }
+  .rcl-sheet.on { transform: none; }
+  .rcl-sheet::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 4px; background: var(--border, rgba(0, 0, 0, .2)); margin: 0 auto 10px; }
+  .rcl-sheet-me { display: flex; flex-direction: column; padding: 4px 8px 10px; }
+  .rcl-sheet-me b { font-size: 16px; } .rcl-sheet-me span { color: var(--muted, #6b6f78); font-size: 13px; }
+  .rcl-sheet-list { display: flex; flex-direction: column; }
+  .rcl-sheet-row {
+    display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 10px; border: 0; background: transparent;
+    color: var(--text, #111); font: inherit; font-size: 16px; font-weight: 550; text-align: left; text-decoration: none; border-radius: 14px; cursor: pointer;
+  }
+  .rcl-sheet-row svg, .rcl-sheet-row .rcl-px { width: 22px; height: 22px; flex: none; }
+  .rcl-sheet-row:active, .rcl-sheet-row.on { background: var(--fill, rgba(0, 0, 0, .06)); }
+  .rcl-sheet-close { display: block; width: 100%; margin-top: 8px; height: 48px; border: 0; border-radius: 14px; background: var(--fill, rgba(0, 0, 0, .06)); color: var(--text, #111); font: inherit; font-weight: 600; cursor: pointer; }
+  body.rcl-sheet-open { overflow: hidden; }
+
+  /* the chat bubble sits above the bar */
+  .rcl-chat-launcher, #rcl-chat-launcher, .rcl-chat-fab { bottom: calc(90px + env(safe-area-inset-bottom)) !important; right: 14px !important; }
+
+  /* comfortable taps; 16px inputs so iPhones don't zoom in on focus */
+  input, select, textarea, .input, .select { font-size: 16px !important; }
+  button, .btn, select, .select { min-height: 40px; }
+  .btn.icon, .icon-btn { min-width: 40px; }
+
+  /* the studio's own pages */
+  .main { padding: 14px 14px 24px !important; }
+  .ov-main { padding: 14px 14px 24px !important; }
+  .topbar, .page-head, .ov-top { flex-wrap: wrap; gap: 10px; }
+  .ov-top h1, .main h1 { font-size: 26px !important; }
+  .ov-tools, .ov-seg { max-width: 100%; }
+  .ov-table-wrap, .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .modal, .dialog { max-width: 100vw !important; }
+  .modal-wrap, .modal-backdrop { align-items: flex-end !important; }
+  .modal, .dialog, [role=dialog].modal { width: 100vw !important; max-height: 92vh; border-radius: 22px 22px 0 0 !important; margin: 0 !important; overflow-y: auto; }
+  .toast-wrap { bottom: calc(90px + env(safe-area-inset-bottom)) !important; left: 10px !important; right: 10px !important; }
+  table { max-width: 100%; }
+
+  /* studio pages: nothing may be wider than the screen; wide tables scroll inside their card */
+  html body .content { overflow-x: hidden !important; }
+  html body .page, html body .view-enter { min-width: 0 !important; max-width: 100% !important; }
+  html body .list { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+  .page .row, .page .filters, .toolbar, .filters { flex-wrap: wrap; }
+  .page .row > .input, .page .row > .select, .filters > .input, .filters > .select { flex: 1 1 140px; min-width: 0; width: auto !important; }
+  .tabs, .seg { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+
+  /* team performance */
+  .tm-list-card { position: static; }
+
+  /* notes and messages: a list, then the note / chat, one at a time (their own CSS does the switching);
+     the column must be allowed to shrink or long lines push the page wider than the phone */
+  html body .notes-main, html body .msg-main { grid-template-columns: minmax(0, 1fr) !important; padding: 0 !important; height: calc(100dvh - 76px - env(safe-area-inset-bottom)) !important; overflow: hidden !important; }
+  .notes-list-pane, .notes-editor-pane, .msg-list-pane, .msg-chat-pane { min-width: 0; max-width: 100vw; }
+  .notes-list-pane, .msg-list-pane { overflow-y: auto; }
+  /* full-screen sheets (task panel, dialogs, an open note) get the whole screen */
+  body:has(.panel) .rcl-tabbar, body:has(.panel) .rcl-chat-launcher, body:has(.modal-wrap:not([hidden])) .rcl-tabbar, body:has(.modal-wrap:not([hidden])) .rcl-chat-launcher { display: none !important; }
+  body.notes-open .rcl-tabbar { display: none; }
+  body.notes-open .rcl-chat-launcher { display: none !important; }
+}
+
+@media (max-width: 420px) {
+  .rcl-tab span { font-size: 10.5px; }
+  .tm-kpis, .tm-summary { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+/* running from the home screen */
+.rcl-standalone .rcl-install-section { display: none; }
+.rcl-install-section { margin-top: 18px; }
+
+.rcl-mtoast { position: fixed; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 90; padding: 14px 16px; border-radius: 16px; background: #111; color: #fff; font-size: 14px; line-height: 1.4; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; }
+.rcl-mtoast.on { opacity: 1; transform: none; }
+@media (min-width: 761px) { .rcl-mtoast { left: auto; right: 24px; bottom: 24px; max-width: 360px; } }

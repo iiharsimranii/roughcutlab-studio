@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <script>(function(){function g(k){try{return localStorage.getItem(k)}catch(e){return null}}var M={"classic":["classic","mono"],"soft":["soft","mono"],"editorial":["editorial","mono"],"cinema":["cinema","amber"],"paper":["paper","ink"],"blueprint":["blueprint","blue"],"pastel":["clay","lilac"],"terminal":["terminal","green"],"contrast":["brutalist","contrast"],"darkroom":["classic","red"],"slate":["classic","teal"],"neon":["glass","magenta"],"sunset":["glass","coral"],"newsprint":["newsprint","mono"],"forest":["classic","forest"]},SH=["classic","soft","editorial","glass","brutalist","clay","cinema","paper","blueprint","terminal","newsprint"],PA=["mono","amber","ink","blue","lilac","green","teal","red","magenta","coral","forest","contrast"];var s=g("rcl-shape"),p=g("rcl-palette"),o=g("rcl-style");if((!s||!p)&&o&&M[o]){s=M[o][0];p=M[o][1]}if(SH.indexOf(s)<0)s="soft";if(PA.indexOf(p)<0)p="mono";var h=document.documentElement;h.dataset.shape=s;h.dataset.palette=p;if(p==="mono"&&(s==="classic"||s==="soft"||s==="editorial")){h.dataset.style=s;h.removeAttribute("data-engine")}else{h.dataset.style="engine";h.dataset.engine="1"}})();</script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Import content calendar · Rough Cut Labs</title>
     <script>
@@ -33,6 +33,15 @@
     <link rel="stylesheet" href="/rcl-polish.css?v=8">
     <link rel="stylesheet" href="/rcl-engine.css?v=1">
     <meta name="theme-color" content="#0b0b0c">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="RCL Studio">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="stylesheet" href="/rcl-mobile.css?v=4">
+    <script defer src="/rcl-mobile.js?v=1"></script>
     <script defer src="/rcl-extras.js?v=19"></script>
     <script defer src="/rcl-icons.js?v=4"></script>
     <script defer src="/rcl-style.js?v=8"></script>
