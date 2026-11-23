@@ -21,7 +21,7 @@
   }
   var STATUS = { in_review: ['In review', 'review'], approved: ['Approved', 'ok'], changes_requested: ['Changes requested', 'warn'], superseded: ['Replaced', 'mute'], rejected: ['Rejected', 'warn'], delivered: ['Delivered', 'ok'] };
   function status(a) { return STATUS[a.status] || [a.status.replace(/_/g, ' '), 'mute']; }
-  var KIND = { folder: 'Folder', video: 'Video', image: 'Image', doc: 'Document', file: 'File' };
+  var KIND = { folder: 'Folder', video: 'Video', image: 'Image', doc: 'Document', file: 'File', link: 'Link' };
   function kindLabel(k) { return KIND[k] || (k ? k.charAt(0).toUpperCase() + k.slice(1) : 'File'); }
   function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : '#'; }
 

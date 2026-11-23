@@ -835,7 +835,7 @@ route('POST', '/tasks/:id/submissions', function ($p) {
   if (!$steps) bad('Add at least one approval step before submitting for review.');
   $b = body();
   $drive = parse_drive_link($b['link'] ?? '');
-  if (!$drive) bad('Paste a Google Drive file, folder, Docs, Sheets or Slides link (https://drive.google.com/... or https://docs.google.com/...).');
+  if (!$drive) bad('Paste a link to the file or folder (Google Drive, OneDrive, Dropbox or any web link starting with https://).');
   $version = str($b['version'] ?? '', 40);
   if (!$version) bad('Add a version label, for example v2.');
   $deadline = is_date($b['review_deadline'] ?? null) ? $b['review_deadline'] : null;
@@ -858,7 +858,7 @@ route('POST', '/tasks/:id/submissions', function ($p) {
   });
   flush_changes();
   // Optional Drive check runs after the response and never changes sharing.
-  if (drive_integration()) {
+  if (drive_integration() && $drive['drive_id']) {
     after_response(function () use ($drive, $subId) {
       [$status, $detail] = check_link_sharing($drive['drive_id']);
       run('UPDATE submissions SET access_check = ?, access_check_detail = ? WHERE id = ?', $status, $detail, $subId);

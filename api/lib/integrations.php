@@ -13,6 +13,8 @@ function parse_drive_link($raw): ?array {
     ['doc', '#^https://docs\.google\.com/(?:document|spreadsheets|presentation)/d/([\w-]{10,})#'],
   ];
   foreach ($patterns as [$kind, $re]) if (preg_match($re, $link, $m)) return ['link' => $link, 'kind' => $kind, 'drive_id' => $m[1]];
+  // Any other web link is fine too (OneDrive, Dropbox, WeTransfer, Frame.io, a page…): it is opened as it is.
+  if (strlen($link) <= 2000 && preg_match('#^https?://[^\s]+$#i', $link) && filter_var($link, FILTER_VALIDATE_URL)) return ['link' => $link, 'kind' => 'link', 'drive_id' => null];
   return null;
 }
 
