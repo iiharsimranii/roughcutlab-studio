@@ -266,7 +266,7 @@ CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, read);
 SQL;
 
 // Bumped whenever SCHEMA or the column checks below change.
-const SCHEMA_VERSION = 14;
+const SCHEMA_VERSION = 15;
 
 // Every table that holds workspace data, children first.
 const DATA_TABLES = ['reminder_log', 'review_notes', 'reviews', 'deliveries', 'submissions', 'approval_steps', 'comments', 'activity', 'notifications', 'notes', 'messages', 'conversation_members', 'conversations',
@@ -359,6 +359,19 @@ function migrate($pdo): void {
       $perms[] = 'tasks.bulk';
       $st = $pdo->prepare('UPDATE users SET permissions = ? WHERE id = ?');
       $st->bindValue(1, json_encode(array_values($perms))); $st->bindValue(2, (int) $u['id']);
+      $st->execute();
+    }
+  }
+  // Pravesh approves video work and Anurag Datta approves (and works on) design work, so they need to be able to.
+  foreach ($pdo->query('SELECT id, name, permissions FROM users')->fetchAll() as $u) {
+    $n = mb_strtolower(trim((string) $u['name']));
+    $need = str_starts_with($n, 'pravesh') ? ['review.approve'] : (str_starts_with($n, 'anurag datta') ? ['review.approve', 'assets.submit'] : []);
+    $perms = json_decode((string) $u['permissions'], true);
+    if (!$need || !is_array($perms)) continue;
+    $new = array_values(array_unique(array_merge($perms, $need)));
+    if ($new !== $perms) {
+      $st = $pdo->prepare('UPDATE users SET permissions = ? WHERE id = ?');
+      $st->bindValue(1, json_encode($new)); $st->bindValue(2, (int) $u['id']);
       $st->execute();
     }
   }

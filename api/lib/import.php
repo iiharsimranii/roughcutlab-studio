@@ -311,6 +311,7 @@ route('POST', '/import/tasks', function () {
         $p['co_assignees'] ? json_encode(array_column($p['co_assignees'], 'id')) : null, $p['format'] ?: null, $p['platform'] ?: null,
         $delivery['id'] ?? null, $recipient['id'] ?? null, $p['due'] ?: null, now_ms() + count($created), $t, $t)['id'];
       write_steps($taskId, $steps);
+      routing_apply((int) $taskId, (string) ($p['format'] ?? ''), $me);
       log_activity($taskId, $me['id'], 'created', 'Created from a content calendar import' . ($assignee ? ($p['assignee']['auto'] ? " and allotted to {$assignee['name']}" : " and assigned {$assignee['name']}") : ''));
       if ($steps) log_activity($taskId, $me['id'], 'steps', 'Set approval steps: ' . describe_steps($steps));
       if ($assignee) $perPerson[$assignee['id']][] = ['id' => $taskId, 'title' => $p['title']];

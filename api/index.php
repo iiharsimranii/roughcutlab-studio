@@ -453,6 +453,7 @@ route('POST', '/auth/login', function () {
   }
   attempts_clear($key);
   set_session($row['id']);
+  try { routing_backfill_once(get_user($row['id'])); } catch (Throwable $e) { /* never block a sign-in */ }
   json_out(['user' => get_user($row['id'])]);
 });
 route('POST', '/auth/logout', function () {
@@ -667,6 +668,7 @@ route('POST', '/tasks', function () {
       $coAssignees ? json_encode(array_values($coAssignees)) : null, str($b['format'] ?? '', 80) ?: null, str($b['platform'] ?? '', 80) ?: null,
       $delivery['id'] ?? null, $recipient['id'] ?? null, is_date($b['due_date'] ?? null) ? $b['due_date'] : null, now_ms(), $t, $t)['id'];
     write_steps($taskId, $steps);
+    routing_apply((int) $taskId, str($b['format'] ?? '', 80), $me);
     log_activity($taskId, $me['id'], 'created', 'Created the task' . ($assigneeNames ? ' and assigned ' . implode(', ', $assigneeNames) : ''));
     if ($steps) log_activity($taskId, $me['id'], 'steps', 'Set approval steps: ' . describe_steps($steps));
     foreach ($assigneeUsers as $au) notify($au['id'], $taskId, "{$me['name']} assigned you \"$title\"", $me['id']);
@@ -718,6 +720,7 @@ route('PATCH', '/tasks/:id', function ($p) {
     $cols = implode(', ', array_map(fn ($k) => "$k = ?", array_keys($sets)));
     run("UPDATE tasks SET $cols, updated_at = ? WHERE id = ?", ...array_values($sets), ...[now(), $task['id']]);
     log_activity($task['id'], $me['id'], 'edited', 'Changed ' . implode(', ', $changes));
+    if (array_key_exists('format', $sets)) routing_apply((int) $task['id'], (string) $sets['format'], $me);
     foreach ($newAssignees as $na) notify($na['id'], $task['id'], "{$me['name']} assigned you \"{$task['title']}\"", $me['id']);
   });
   flush_changes();
@@ -1475,6 +1478,7 @@ require __DIR__ . '/lib/overview.php';
 require __DIR__ . '/lib/assets.php';
 require __DIR__ . '/lib/allot.php';
 require __DIR__ . '/lib/bulk.php';
+require __DIR__ . '/lib/routing.php';
 
 // ---------- dispatch ----------
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
