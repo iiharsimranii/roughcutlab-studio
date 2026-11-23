@@ -1,0 +1,25 @@
+/* Rough Cut Labs · Bulk actions page. Builds on rcl-assign.css and rcl-overview.css. */
+.bk-check { display: inline-flex; align-items: center; gap: 8px; font-size: .92em; cursor: pointer; }
+.bk-check input { width: 18px; height: 18px; accent-color: var(--text); }
+.bk-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0 10px; }
+.bk-quick button { height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: .85em; cursor: pointer; }
+.bk-quick button:hover { background: var(--hover); }
+.bk-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto auto; align-items: center; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--border); }
+.bk-row.on { background: var(--hover); }
+.bk-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--text); }
+.bk-stage { font-size: .75em; font-weight: 650; padding: 2px 9px; border-radius: 999px; background: var(--fill); color: var(--text-2); white-space: nowrap; }
+.bk-wait { background: rgba(255, 149, 0, .16); color: #b86200; }
+:root[data-theme=dark] .bk-wait { color: #ffb454; }
+.bk-who { color: var(--muted); font-size: .85em; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-danger { color: #d1281d !important; border-color: rgba(209, 40, 29, .4) !important; }
+:root[data-theme=dark] .bk-danger { color: #ff6b61 !important; }
+.bk-danger:disabled { color: inherit !important; }
+.bk-modal-wrap { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: rgba(0, 0, 0, .5); padding: 16px; }
+.bk-modal { width: min(460px, 100%); border-radius: 20px; padding: 20px; background: var(--surface-solid, var(--surface, #fff)); color: var(--text); border: 1px solid var(--border); box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
+.bk-modal h3 { margin: 0 0 6px; font-size: 1.15em; }
+.bk-modal p { margin: 0 0 12px; color: var(--muted); line-height: 1.45; }
+.bk-modal textarea, .bk-modal input[type=text] { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; }
+.bk-modal textarea { min-height: 90px; resize: vertical; }
+.bk-modal .bk-err { color: #d1281d; font-size: .9em; margin-top: 8px; }
+.bk-modal .bk-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+@media (max-width: 760px) { .bk-row { grid-template-columns: 22px minmax(0, 1fr); } .bk-row > .bk-stage, .bk-row > .as-due, .bk-row > .bk-who { grid-column: 2; justify-self: start; max-width: none; } }

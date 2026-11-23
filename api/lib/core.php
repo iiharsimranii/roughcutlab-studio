@@ -266,7 +266,7 @@ CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, read);
 SQL;
 
 // Bumped whenever SCHEMA or the column checks below change.
-const SCHEMA_VERSION = 13;
+const SCHEMA_VERSION = 14;
 
 // Every table that holds workspace data, children first.
 const DATA_TABLES = ['reminder_log', 'review_notes', 'reviews', 'deliveries', 'submissions', 'approval_steps', 'comments', 'activity', 'notifications', 'notes', 'messages', 'conversation_members', 'conversations',
@@ -349,6 +349,18 @@ function migrate($pdo): void {
   if (!in_array('look', $cols('users'), true)) {
     $pdo->exec('ALTER TABLE users ADD COLUMN look TEXT');
     $pdo->exec("UPDATE users SET look = ''");
+  }
+  // "Bulk delete and decide tasks": administrators, Pravesh and Anurag Datta (others can be given it in Settings → People).
+  foreach ($pdo->query('SELECT id, name, role, permissions FROM users')->fetchAll() as $u) {
+    $n = mb_strtolower(trim((string) $u['name']));
+    if ($u['role'] !== 'admin' && !str_starts_with($n, 'pravesh') && !str_starts_with($n, 'anurag datta')) continue;
+    $perms = json_decode((string) $u['permissions'], true);
+    if (is_array($perms) && !in_array('tasks.bulk', $perms, true)) {
+      $perms[] = 'tasks.bulk';
+      $st = $pdo->prepare('UPDATE users SET permissions = ? WHERE id = ?');
+      $st->bindValue(1, json_encode(array_values($perms))); $st->bindValue(2, (int) $u['id']);
+      $st->execute();
+    }
   }
   if (!in_array('task_id', $cols('conversations'), true)) $pdo->exec('ALTER TABLE conversations ADD COLUMN task_id INTEGER REFERENCES tasks(id) ON DELETE CASCADE');
   if ($turso) {

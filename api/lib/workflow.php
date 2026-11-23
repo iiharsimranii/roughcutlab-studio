@@ -11,6 +11,7 @@ const PERMISSIONS = [
   ['key' => 'review.approve', 'label' => 'Approve a review stage', 'help' => 'Can be named as an approver. They only approve the steps they are assigned to on each task.'],
   ['key' => 'workflow.move', 'label' => 'Move tasks through permitted stages', 'help' => 'Move tasks between Backlog, Planned and In Progress. Review and delivery stages are reached only through submissions, approvals and delivery records.'],
   ['key' => 'delivery.record', 'label' => 'Record final delivery', 'help' => 'Record delivery on tasks where they are the delivery owner.'],
+  ['key' => 'tasks.bulk', 'label' => 'Bulk delete and decide tasks', 'help' => 'Use the Bulk actions page: pick tasks by deadline dates, stage or client and delete them, approve them or mark them not approved in one go. Sees every task in the projects they can access.'],
   ['key' => 'tasks.handover', 'label' => 'Hand over their tasks', 'help' => 'Hand a task assigned to them over to another person who can take it. Only tasks they are assigned to; nothing else changes.'],
   ['key' => 'work.oversee', 'label' => 'See all team work', 'help' => 'See every task in the projects they can access, not only work they are involved in, and export the status report.'],
   ['key' => 'users.manage', 'label' => 'Manage users and permissions', 'help' => 'Invite, update and deactivate people, set their passwords, change roles, permissions and project access, and manage projects.'],
@@ -19,7 +20,7 @@ function permission_keys(): array { return array_column(PERMISSIONS, 'key'); }
 function permission_label(string $k): string { foreach (PERMISSIONS as $p) if ($p['key'] === $k) return $p['label']; return $k; }
 
 const ROLES = [
-  ['key' => 'admin', 'label' => 'Administrator', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'workflow.move', 'tasks.handover', 'work.oversee', 'users.manage']],
+  ['key' => 'admin', 'label' => 'Administrator', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'workflow.move', 'tasks.handover', 'tasks.bulk', 'work.oversee', 'users.manage']],
   // Hands the work out: sees every task, creates and assigns tasks. Any number of people can hold this role.
   ['key' => 'head_assigner', 'label' => 'Head Assigner', 'permissions' => ['tasks.create', 'tasks.assign', 'tasks.edit', 'comments.write', 'workflow.move', 'tasks.handover', 'work.oversee']],
   ['key' => 'creative_head', 'label' => 'Creative Head', 'permissions' => ['tasks.create', 'tasks.edit', 'comments.write', 'review.approve', 'workflow.move', 'tasks.handover', 'work.oversee']],
@@ -95,7 +96,7 @@ function view_level(array $user, array $task, array $steps): ?string {
   if (!has_project_access($user, $task['project_id'])) return null;
   if (can($user, 'work.oversee')) return 'full';
   // Whoever assigns work has to see the work: every task in the projects they can access.
-  if (can($user, 'tasks.assign')) return 'full';
+  if (can($user, 'tasks.assign') || can($user, 'tasks.bulk')) return 'full';
   $inv = involvement($user, $task, $steps);
   foreach (['creator', 'assignee', 'delivery_owner', 'approver', 'resolver'] as $k) if (!empty($inv[$k])) return 'full';
   // Recipients see only what has been delivered to them.

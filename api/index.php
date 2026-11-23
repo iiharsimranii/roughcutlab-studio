@@ -1474,6 +1474,7 @@ require __DIR__ . '/lib/import.php';
 require __DIR__ . '/lib/overview.php';
 require __DIR__ . '/lib/assets.php';
 require __DIR__ . '/lib/allot.php';
+require __DIR__ . '/lib/bulk.php';
 
 // ---------- dispatch ----------
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
