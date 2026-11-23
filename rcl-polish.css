@@ -221,3 +221,7 @@ body::after {
 
 /* ---------- platform / format chip on cards ---------- */
 .rcl-fmt { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 650; letter-spacing: .02em; padding: 2px 8px; border-radius: 999px; background: var(--fill); color: var(--text-2); margin: 2px 0 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rcl-dword { color: var(--muted, #6b6f78); font-size: .88em; }
+.rcl-dates { flex-wrap: wrap; align-items: center; }
+.rcl-dates input[type=date] { cursor: pointer; }
+input[type=date], input[type=datetime-local], input[type=month], input[type=time] { cursor: pointer; }

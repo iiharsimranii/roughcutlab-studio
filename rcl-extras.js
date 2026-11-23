@@ -500,3 +500,12 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+// Rough Cut Labs extras: clicking anywhere on a date (or time) field opens its calendar, not just the little icon.
+(function () {
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'INPUT' || !/^(date|datetime-local|month|week|time)$/.test(t.type) || t.readOnly || t.disabled || typeof t.showPicker !== 'function') return;
+    try { t.showPicker(); } catch (err) { /* already open, or not allowed here */ }
+  }, true);
+})();

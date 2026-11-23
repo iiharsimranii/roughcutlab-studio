@@ -118,18 +118,22 @@
     MODES.forEach(function (m) { var o = document.createElement('option'); o.value = m[0]; o.textContent = m[0] === 'all' ? 'All deadlines' : (m[0] === 'custom' || m[0] === 'none' || m[0] === 'overdue' || m[0] === 'today' ? m[1] : m[1]); sel.appendChild(o); });
     var prev = btn('‹', 'Earlier'), next = btn('›', 'Later');
     var lab = document.createElement('span'); lab.className = 'rcl-dlabel';
-    var f = document.createElement('input'); f.type = 'date'; f.className = 'rcl-dfrom'; f.setAttribute('aria-label', 'From date');
-    var t = document.createElement('input'); t.type = 'date'; t.className = 'rcl-dto'; t.setAttribute('aria-label', 'To date');
+    var f = document.createElement('input'); f.type = 'date'; f.className = 'rcl-dfrom'; f.setAttribute('aria-label', 'From date'); f.title = 'Show tasks due from this date';
+    var t = document.createElement('input'); t.type = 'date'; t.className = 'rcl-dto'; t.setAttribute('aria-label', 'To date'); t.title = 'Show tasks due up to this date';
+    var fl = document.createElement('span'); fl.className = 'rcl-dword'; fl.textContent = 'From';
+    var tl = document.createElement('span'); tl.className = 'rcl-dword'; tl.textContent = 'to';
     var cnt = document.createElement('span'); cnt.className = 'hint rcl-dcount';
-    [prev, lab, next, f, t, cnt].forEach(function (e) { box.appendChild(e); });
+    [prev, lab, next, fl, f, tl, t, cnt].forEach(function (e) { box.appendChild(e); });
     box.insertBefore(sel, box.firstChild);
     var more = bar.querySelector('.more-btn');
     if (more) bar.insertBefore(box, more); else bar.appendChild(box);
     sel.addEventListener('change', function () { S.mode = sel.value; S.off = 0; if (S.mode === 'custom' && !S.from && !S.to) { S.from = iso(today()); S.to = iso(addDays(today(), 6)); } save(); sync(); apply(); });
     prev.addEventListener('click', function () { S.off -= STEP[S.mode] || 0; save(); sync(); apply(); });
     next.addEventListener('click', function () { S.off += STEP[S.mode] || 0; save(); sync(); apply(); });
-    f.addEventListener('change', function () { S.from = f.value; save(); sync(); apply(); });
-    t.addEventListener('change', function () { S.to = t.value; save(); sync(); apply(); });
+    // picking a date switches to a custom range of your own: from the start date to the end date
+    function toCustom() { if (S.mode !== 'custom') { var r = range() || ['', '']; S.from = r[0]; S.to = r[1]; S.mode = 'custom'; S.off = 0; } }
+    f.addEventListener('change', function () { toCustom(); S.from = f.value; save(); sync(); apply(); });
+    t.addEventListener('change', function () { toCustom(); S.to = t.value; save(); sync(); apply(); });
     sync();
   }
   function btn(txt, title) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost sm rcl-dstep'; b.textContent = txt; b.title = title; b.setAttribute('aria-label', title); return b; }
@@ -138,9 +142,10 @@
     box.querySelector('select').value = S.mode;
     var stepable = !!STEP[S.mode];
     box.querySelectorAll('.rcl-dstep').forEach(function (b) { b.hidden = !stepable; });
-    var custom = S.mode === 'custom';
-    box.querySelector('.rcl-dfrom').hidden = !custom; box.querySelector('.rcl-dto').hidden = !custom;
-    box.querySelector('.rcl-dfrom').value = S.from; box.querySelector('.rcl-dto').value = S.to;
+    var custom = S.mode === 'custom', rg = range();
+    box.querySelector('.rcl-dfrom').hidden = false; box.querySelector('.rcl-dto').hidden = false;
+    box.querySelectorAll('.rcl-dword').forEach(function (w) { w.hidden = false; });
+    box.querySelector('.rcl-dfrom').value = custom ? S.from : (rg && rg[0]) || ''; box.querySelector('.rcl-dto').value = custom ? S.to : (rg && rg[1]) || '';
     var lab = box.querySelector('.rcl-dlabel'); lab.textContent = S.mode === 'custom' ? '' : label(); lab.hidden = S.mode === 'all' || custom;
     box.classList.toggle('on', S.mode !== 'all');
   }
