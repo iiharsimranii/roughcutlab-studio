@@ -21,7 +21,7 @@ function format_group(?string $format): ?string {
 // 'video' | 'design' | 'owner' (Harsimran) | null
 function routing_kind(array $task): ?string {
   $g = format_group($task['format'] ?? '');
-  if ($g === null) return null;
+  if ($g === null) return 'owner';   // no format: Harsimran
   if ($g === 'Video') return 'video';
   $first = explode("\n", (string) ($task['brief'] ?? ''))[0];
   if (preg_match('/insight/i', ($task['title'] ?? '') . ' ' . ($task['format'] ?? '') . ' ' . $first)) return 'owner';
@@ -131,6 +131,16 @@ function routing_cleanup_v3_once(array $actor): void {
     }
     foreach (all("SELECT id, format FROM tasks WHERE stage != 'delivered' AND format IS NOT NULL AND format != ''") as $t) routing_apply((int) $t['id'], $t['format'], $actor);
     run("INSERT OR REPLACE INTO settings (key, value) VALUES ('routing_cleanup_v3', ?)", now());
+  });
+  flush_changes();
+}
+
+// Once: tasks with no format are Harsimran's to approve as well (Pravesh and Anurag can still allot them).
+function routing_cleanup_v4_once(array $actor): void {
+  if (one("SELECT value FROM settings WHERE key = 'routing_cleanup_v4'")) return;
+  tx(function () use ($actor) {
+    foreach (all("SELECT id, format FROM tasks WHERE stage != 'delivered' AND (format IS NULL OR format = '')") as $t) routing_apply((int) $t['id'], '', $actor);
+    run("INSERT OR REPLACE INTO settings (key, value) VALUES ('routing_cleanup_v4', ?)", now());
   });
   flush_changes();
 }

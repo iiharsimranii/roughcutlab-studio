@@ -114,9 +114,21 @@ function require_view(array $user, $taskId, string $level = 'full'): array {
   return [$task, $steps, $v];
 }
 
+// A task nobody is assigned to waits for the person who hands the work out: Pravesh for video, Anurag Datta
+// for other work with a format, Harsimran for tasks with no format (found by name; Pravesh and Anurag can
+// still allot those). If that person is not on the team, it falls back to whoever created it.
+function unassigned_owner(array $task): ?int {
+  if (function_exists('routing_people') && function_exists('format_group')) {
+    $g = format_group($task['format'] ?? '');
+    $p = routing_people()[$g === null ? 'owner' : ($g === 'Video' ? 'video' : 'design')] ?? null;
+    if ($p) return (int) $p['id'];
+  }
+  return $task['creator_id'] ?: null;
+}
+
 // Who must act next, and why. Shown on every card.
 function next_action(array $task, array $steps, ?array $sub): array {
-  $owner = $task['assignee_id'] ?: $task['creator_id'];
+  $owner = $task['assignee_id'] ?: unassigned_owner($task);
   if ($task['stage'] === 'delivered') return ['user_id' => null, 'kind' => 'done'];
   if ($task['blocked']) return ['user_id' => $task['blocked_resolver_id'], 'kind' => 'blocked'];
   if ($task['stage'] === 'in_review' && $sub && $sub['status'] === 'in_review') {
