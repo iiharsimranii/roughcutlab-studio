@@ -80,7 +80,21 @@ final class TursoDB {
   }
 
   // ---------- transport ----------
+  // The free database plan allows only a few connections at once. When it says so, wait a moment and try again
+  // (a few times, with a growing pause) instead of failing the page.
   private function pipeline(array $requests, bool $retry = true): array {
+    $attempt = 0;
+    while (true) {
+      try { return $this->pipelineOnce($requests, $retry); }
+      catch (TursoError $e) {
+        $busy = preg_match('/connections? limit|concurrency|too many (requests|connections)|rate limit|temporarily|HTTP (429|502|503|504)/i', $e->getMessage());
+        if (!$busy || $attempt >= 6 || ($this->inTx && $this->baton !== null)) throw $e;
+        $attempt++;
+        usleep((int) (150000 * $attempt * (1 + mt_rand(0, 60) / 100)));
+      }
+    }
+  }
+  private function pipelineOnce(array $requests, bool $retry = true): array {
     $this->queries++;
     $body = json_encode(['baton' => $this->baton, 'requests' => $requests], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     if (!$this->curl) $this->curl = curl_init();

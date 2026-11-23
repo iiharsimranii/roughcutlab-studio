@@ -6,9 +6,12 @@
   var S = { days: 90, data: null, people: {}, sort: { key: 'due_date', dir: 1 } };
   try { var saved = parseInt(localStorage.getItem('rcl-ov-days'), 10); if ([30, 90, 365].indexOf(saved) !== -1) S.days = saved; } catch (e) {}
 
-  function api(path) {
+  function api(path, tries) {
+    tries = tries || 0;
     return fetch('/api' + path, { credentials: 'same-origin', headers: { 'X-Requested-With': 'rcl-studio' } }).then(function (r) {
       if (r.status === 401) { location.href = '/'; throw new Error('signed out'); }
+      // a busy moment on the server: wait a little and ask again before showing an error
+      if (r.status >= 500 && tries < 3) return new Promise(function (res) { setTimeout(res, 700 * (tries + 1)); }).then(function () { return api(path, tries + 1); });
       return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; });
     });
   }

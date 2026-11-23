@@ -6,9 +6,12 @@
   var $ = function (id) { return document.getElementById(id); };
   var S = { data: null, sel: {} };
 
-  function api(path, method, body) {
+  function api(path, method, body, tries) {
+    tries = tries || 0;
     return fetch('/api' + path, { method: method || 'GET', credentials: 'same-origin', headers: { 'X-Requested-With': 'rcl-studio', 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
       if (r.status === 401) { location.href = '/'; throw new Error('signed out'); }
+      // reading is safe to repeat: on a busy moment wait a little and ask again
+      if (r.status >= 500 && (!method || method === 'GET') && tries < 3) return new Promise(function (res) { setTimeout(res, 700 * (tries + 1)); }).then(function () { return api(path, method, body, tries + 1); });
       return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; });
     });
   }
