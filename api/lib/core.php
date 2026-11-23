@@ -266,7 +266,7 @@ CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, read);
 SQL;
 
 // Bumped whenever SCHEMA or the column checks below change.
-const SCHEMA_VERSION = 15;
+const SCHEMA_VERSION = 16;
 
 // Every table that holds workspace data, children first.
 const DATA_TABLES = ['reminder_log', 'review_notes', 'reviews', 'deliveries', 'submissions', 'approval_steps', 'comments', 'activity', 'notifications', 'notes', 'messages', 'conversation_members', 'conversations',
@@ -372,6 +372,17 @@ function migrate($pdo): void {
     if ($new !== $perms) {
       $st = $pdo->prepare('UPDATE users SET permissions = ? WHERE id = ?');
       $st->bindValue(1, json_encode($new)); $st->bindValue(2, (int) $u['id']);
+      $st->execute();
+    }
+  }
+  // Harsimran approves insight pieces and anything that is not a creative or a video, so he needs to be able to.
+  foreach ($pdo->query('SELECT id, name, permissions FROM users')->fetchAll() as $u) {
+    if (!str_starts_with(mb_strtolower(trim((string) $u['name'])), 'harsimran')) continue;
+    $perms = json_decode((string) $u['permissions'], true);
+    if (is_array($perms) && !in_array('review.approve', $perms, true)) {
+      $perms[] = 'review.approve';
+      $st = $pdo->prepare('UPDATE users SET permissions = ? WHERE id = ?');
+      $st->bindValue(1, json_encode(array_values($perms))); $st->bindValue(2, (int) $u['id']);
       $st->execute();
     }
   }

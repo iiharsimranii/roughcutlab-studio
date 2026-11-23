@@ -1,12 +1,13 @@
 <?php
-// Automatic routing by kind of work.
-//   Video work (Reel, Short, Long video, anything with "video"/"reel"/"short" in its format):
-//     every approval step is Pravesh's.
-//   Every other kind of work with a format (Static, Other): every approval step is Anurag Datta's.
-//   Nobody is assigned automatically: Pravesh and Anurag hand the work out from the Assign work page.
-// Applied when a task is created or imported, when its format changes, and once to the open tasks
-// already on the board. People are found by name (first name Pravesh / "Anurag Datta"), so a
-// teammate who is not there simply means nothing is routed. Tasks with no format are left alone.
+// Automatic approval routing by kind of work.
+//   Video work (Reel, Short, Long video, "video"/"reel"/"short" in its format): Pravesh approves.
+//   Insight pieces (the word "insight" in the title, format or the first line of the brief) and
+//   anything else that is not a creative (format Other): Harsimran approves.
+//   Creatives (Static: static posts, carousels, graphics): Anurag Datta approves.
+// Every approval step becomes that person's. Nobody is assigned automatically; Pravesh and Anurag
+// hand the work out from the Assign work page. Applied when a task is created or imported, when its
+// format changes, and once to the open tasks already on the board. People are found by name, so a
+// teammate who is not there means nothing is routed. Tasks with no format are left alone.
 
 // Only three kinds of format: Video (reels, shorts, long videos), Static (static posts, carousels,
 // insights, graphics…) and Other (everything else with a format). Blank stays blank.
@@ -17,33 +18,39 @@ function format_group(?string $format): ?string {
   if (preg_match('/static|carousel|insight|graphic|poster|banner|card|infographic|image|thumbnail|design/', $f)) return 'Static';
   return 'Other';
 }
-function routing_kind(?string $format): ?string {
-  $g = format_group($format);
-  return $g === null ? null : ($g === 'Video' ? 'video' : 'design');
+// 'video' | 'design' | 'owner' (Harsimran) | null
+function routing_kind(array $task): ?string {
+  $g = format_group($task['format'] ?? '');
+  if ($g === null) return null;
+  if ($g === 'Video') return 'video';
+  $first = explode("\n", (string) ($task['brief'] ?? ''))[0];
+  if (preg_match('/insight/i', ($task['title'] ?? '') . ' ' . ($task['format'] ?? '') . ' ' . $first)) return 'owner';
+  return $g === 'Static' ? 'design' : 'owner';
 }
 
 function routing_people(): array {
   static $cache = null;
   if ($cache !== null) return $cache;
-  $cache = ['video' => null, 'design' => null];
+  $cache = ['video' => null, 'design' => null, 'owner' => null];
   foreach (all("SELECT * FROM users WHERE status = 'active' ORDER BY id") as $row) {
     $u = row_to_user($row);
     if ($u['is_demo'] && !demo_mode()) continue;
     $n = mb_strtolower(trim((string) $u['name']));
     if ($cache['video'] === null && str_starts_with($n, 'pravesh')) $cache['video'] = $u;
     if ($cache['design'] === null && str_starts_with($n, 'anurag datta')) $cache['design'] = $u;
+    if ($cache['owner'] === null && str_starts_with($n, 'harsimran')) $cache['owner'] = $u;
   }
   return $cache;
 }
 
 // Returns true when something on the task changed.
 function routing_apply(int $taskId, ?string $format, array $actor): bool {
-  $kind = routing_kind($format);
+  $task = one('SELECT * FROM tasks WHERE id = ?', $taskId);
+  if (!$task || $task['stage'] === 'delivered') return false;
+  $kind = routing_kind($task);
   if (!$kind) return false;
   $person = routing_people()[$kind];
   if (!$person) return false;
-  $task = one('SELECT * FROM tasks WHERE id = ?', $taskId);
-  if (!$task || $task['stage'] === 'delivered') return false;
   if (!has_project_access($person, $task['project_id']) || !in_array('review.approve', $person['permissions'], true)) return false;
   $changed = [];
   // approvers: every step is theirs (a task with no steps gets one)
@@ -63,7 +70,7 @@ function routing_apply(int $taskId, ?string $format, array $actor): bool {
   }
   if (!$changed) return false;
   touch_task($taskId);
-  log_activity($taskId, $actor['id'], 'steps', 'Automatic routing for ' . ($kind === 'video' ? 'video' : 'design') . ' work: ' . implode(', ', $changed));
+  log_activity($taskId, $actor['id'], 'steps', 'Automatic routing for ' . ['video' => 'video', 'design' => 'creative', 'owner' => 'insight / other'][$kind] . ' work: ' . implode(', ', $changed));
   return true;
 }
 
@@ -102,6 +109,28 @@ function routing_cleanup_once(array $actor): void {
     }
     foreach (all("SELECT id, format FROM tasks WHERE stage != 'delivered' AND format IS NOT NULL AND format != ''") as $t) routing_apply((int) $t['id'], $t['format'], $actor);
     run("INSERT OR REPLACE INTO settings (key, value) VALUES ('routing_cleanup_v2', ?)", now());
+  });
+  flush_changes();
+}
+
+// Once: Harsimran comes off every open task as an assignee (tasks he was alone on become unassigned, ready for
+// the Assign work page), and the approvers are routed again with the rules above.
+function routing_cleanup_v3_once(array $actor): void {
+  if (one("SELECT value FROM settings WHERE key = 'routing_cleanup_v3'")) return;
+  tx(function () use ($actor) {
+    $h = routing_people()['owner'];
+    if ($h) {
+      foreach (all("SELECT * FROM tasks WHERE stage != 'delivered'") as $task) {
+        $ids = assignee_ids($task);
+        if (!in_array((int) $h['id'], $ids, true)) continue;
+        $rest = array_values(array_diff($ids, [(int) $h['id']]));
+        $lead = $rest ? array_shift($rest) : null;
+        run('UPDATE tasks SET assignee_id = ?, co_assignees = ?, updated_at = ? WHERE id = ?', $lead, $rest ? json_encode($rest) : null, now(), $task['id']);
+        log_activity((int) $task['id'], $actor['id'], 'edited', 'Harsimran taken off the assignees (assigning is done from the Assign work page)');
+      }
+    }
+    foreach (all("SELECT id, format FROM tasks WHERE stage != 'delivered' AND format IS NOT NULL AND format != ''") as $t) routing_apply((int) $t['id'], $t['format'], $actor);
+    run("INSERT OR REPLACE INTO settings (key, value) VALUES ('routing_cleanup_v3', ?)", now());
   });
   flush_changes();
 }

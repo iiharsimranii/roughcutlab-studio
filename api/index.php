@@ -453,7 +453,7 @@ route('POST', '/auth/login', function () {
   }
   attempts_clear($key);
   set_session($row['id']);
-  try { routing_backfill_once(get_user($row['id'])); routing_cleanup_once(get_user($row['id'])); } catch (Throwable $e) { /* never block a sign-in */ }
+  try { routing_backfill_once(get_user($row['id'])); routing_cleanup_once(get_user($row['id'])); routing_cleanup_v3_once(get_user($row['id'])); } catch (Throwable $e) { /* never block a sign-in */ }
   json_out(['user' => get_user($row['id'])]);
 });
 route('POST', '/auth/logout', function () {
