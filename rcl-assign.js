@@ -23,12 +23,14 @@
     setTimeout(function () { t.classList.remove('on'); setTimeout(function () { t.remove(); }, 250); }, 5000);
   }
 
+  // The format is one of Video / Static / Other; searching the old names still finds them.
+  var ALIAS = { Video: 'reel reels short shorts long video videos youtube', Static: 'carousel carousels insight insights graphic static post card', Other: 'text poll story article' };
   function canTake(p, t) { return p.project_access === 'all' || (Array.isArray(p.project_access) && p.project_access.indexOf(t.project_id) !== -1); }
 
   function visible() {
     var d = S.data, q = $('q').value.trim().toLowerCase(), c = $('f-client').value, pr = $('f-project').value, pl = $('f-platform').value, fm = $('f-format').value, from = $('f-from').value, to = $('f-to').value;
     return d.tasks.filter(function (t) {
-      if (q && (t.title + ' ' + (t.client || '') + ' ' + (t.project || '') + ' ' + (t.platform || '') + ' ' + (t.format || '')).toLowerCase().indexOf(q) === -1) return false;
+      if (q && (t.title + ' ' + (t.client || '') + ' ' + (t.project || '') + ' ' + (t.platform || '') + ' ' + (t.format || '') + ' ' + ALIAS[t.format || '']).toLowerCase().indexOf(q) === -1) return false;
       if (pl && (t.platform || '') !== pl) return false;
       if (fm && (t.format || '') !== fm) return false;
       if (c && (t.client || '') !== c) return false;

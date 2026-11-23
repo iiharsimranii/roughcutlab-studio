@@ -308,10 +308,10 @@ route('POST', '/import/tasks', function () {
       $t = now();
       $taskId = run('INSERT INTO tasks (title, project_id, brief, priority, stage, creator_id, assignee_id, co_assignees, format, platform, delivery_owner_id, recipient_id, due_date, sort_order, created_at, updated_at)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', $p['title'], $pid, $p['brief'], $p['priority'], $stage, $me['id'], $assignee['id'] ?? null,
-        $p['co_assignees'] ? json_encode(array_column($p['co_assignees'], 'id')) : null, $p['format'] ?: null, $p['platform'] ?: null,
+        $p['co_assignees'] ? json_encode(array_column($p['co_assignees'], 'id')) : null, format_group((string) ($p['format'] ?? '')), $p['platform'] ?: null,
         $delivery['id'] ?? null, $recipient['id'] ?? null, $p['due'] ?: null, now_ms() + count($created), $t, $t)['id'];
       write_steps($taskId, $steps);
-      routing_apply((int) $taskId, (string) ($p['format'] ?? ''), $me);
+      routing_apply((int) $taskId, format_group((string) ($p['format'] ?? '')), $me);
       log_activity($taskId, $me['id'], 'created', 'Created from a content calendar import' . ($assignee ? ($p['assignee']['auto'] ? " and allotted to {$assignee['name']}" : " and assigned {$assignee['name']}") : ''));
       if ($steps) log_activity($taskId, $me['id'], 'steps', 'Set approval steps: ' . describe_steps($steps));
       if ($assignee) $perPerson[$assignee['id']][] = ['id' => $taskId, 'title' => $p['title']];

@@ -2,17 +2,24 @@
 // Automatic routing by kind of work.
 //   Video work (Reel, Short, Long video, anything with "video"/"reel"/"short" in its format):
 //     every approval step is Pravesh's.
-//   Every other kind of work with a format (Static post, Carousel, Graphic, Poll, Text post…):
-//     every approval step is Anurag Datta's, and Anurag is also put on the task as an assignee.
+//   Every other kind of work with a format (Static, Other): every approval step is Anurag Datta's.
+//   Nobody is assigned automatically: Pravesh and Anurag hand the work out from the Assign work page.
 // Applied when a task is created or imported, when its format changes, and once to the open tasks
 // already on the board. People are found by name (first name Pravesh / "Anurag Datta"), so a
 // teammate who is not there simply means nothing is routed. Tasks with no format are left alone.
 
-function routing_kind(?string $format): ?string {
+// Only three kinds of format: Video (reels, shorts, long videos), Static (static posts, carousels,
+// insights, graphics…) and Other (everything else with a format). Blank stays blank.
+function format_group(?string $format): ?string {
   $f = mb_strtolower(trim((string) $format));
   if ($f === '') return null;
-  if (preg_match('/reel|video|short|film|clip|youtube/', $f)) return 'video';
-  return 'design';
+  if (preg_match('/reel|video|short|film|clip|youtube|long.?form/', $f)) return 'Video';
+  if (preg_match('/static|carousel|insight|graphic|poster|banner|card|infographic|image|thumbnail|design/', $f)) return 'Static';
+  return 'Other';
+}
+function routing_kind(?string $format): ?string {
+  $g = format_group($format);
+  return $g === null ? null : ($g === 'Video' ? 'video' : 'design');
 }
 
 function routing_people(): array {
@@ -54,16 +61,6 @@ function routing_apply(int $taskId, ?string $format, array $actor): bool {
       $changed[] = "approver to {$person['name']}" . (count($steps) > 1 ? ' (one approval step)' : '');
     }
   }
-  // design work: the person is also an assignee
-  if ($kind === 'design' && in_array('assets.submit', $person['permissions'], true)) {
-    $ids = assignee_ids($task);
-    if (!in_array((int) $person['id'], $ids, true)) {
-      if (!$ids) run('UPDATE tasks SET assignee_id = ? WHERE id = ?', $person['id'], $taskId);
-      else { $co = id_list($task['co_assignees'] ?? null); $co[] = (int) $person['id']; run('UPDATE tasks SET co_assignees = ? WHERE id = ?', json_encode(array_values($co)), $taskId); }
-      $changed[] = "{$person['name']} added as assignee";
-      notify($person['id'], $taskId, "You were added to \"{$task['title']}\" ({$format})", $actor['id'] ?? null);
-    }
-  }
   if (!$changed) return false;
   touch_task($taskId);
   log_activity($taskId, $actor['id'], 'steps', 'Automatic routing for ' . ($kind === 'video' ? 'video' : 'design') . ' work: ' . implode(', ', $changed));
@@ -77,6 +74,34 @@ function routing_backfill_once(array $actor): void {
   tx(function () use ($actor) {
     foreach (all("SELECT id, format FROM tasks WHERE stage != 'delivered' AND format IS NOT NULL AND format != ''") as $t) routing_apply((int) $t['id'], $t['format'], $actor);
     run("INSERT OR REPLACE INTO settings (key, value) VALUES ('routing_backfill_v1', ?)", now());
+  });
+  flush_changes();
+}
+
+// Once: the three format groups for every existing task, take Anurag back off the tasks the first routing
+// put him on as an assignee (leaving them unassigned for the Assign work page), and re-route approvers.
+function routing_cleanup_once(array $actor): void {
+  if (one("SELECT value FROM settings WHERE key = 'routing_cleanup_v2'")) return;
+  tx(function () use ($actor) {
+    foreach (all("SELECT id, format FROM tasks WHERE format IS NOT NULL AND format != ''") as $t) {
+      $g = format_group($t['format']);
+      if ($g !== $t['format']) run('UPDATE tasks SET format = ? WHERE id = ?', $g, $t['id']);
+    }
+    $anurag = routing_people()['design'];
+    if ($anurag) {
+      $marked = all("SELECT DISTINCT task_id FROM activity WHERE kind = 'steps' AND message LIKE '%Anurag Datta added as assignee%'");
+      foreach ($marked as $m) {
+        $task = one('SELECT * FROM tasks WHERE id = ?', (int) $m['task_id']);
+        if (!$task) continue;
+        $co = array_values(array_diff(id_list($task['co_assignees'] ?? null), [(int) $anurag['id']]));
+        $lead = (int) $task['assignee_id'] === (int) $anurag['id'] ? ($co ? array_shift($co) : null) : $task['assignee_id'];
+        if ($lead === $task['assignee_id'] && count($co) === count(id_list($task['co_assignees'] ?? null))) continue;
+        run('UPDATE tasks SET assignee_id = ?, co_assignees = ?, updated_at = ? WHERE id = ?', $lead, $co ? json_encode($co) : null, now(), $task['id']);
+        log_activity((int) $task['id'], $actor['id'], 'edited', 'Anurag Datta taken off the assignees (assigning is done from the Assign work page)');
+      }
+    }
+    foreach (all("SELECT id, format FROM tasks WHERE stage != 'delivered' AND format IS NOT NULL AND format != ''") as $t) routing_apply((int) $t['id'], $t['format'], $actor);
+    run("INSERT OR REPLACE INTO settings (key, value) VALUES ('routing_cleanup_v2', ?)", now());
   });
   flush_changes();
 }

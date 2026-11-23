@@ -453,7 +453,7 @@ route('POST', '/auth/login', function () {
   }
   attempts_clear($key);
   set_session($row['id']);
-  try { routing_backfill_once(get_user($row['id'])); } catch (Throwable $e) { /* never block a sign-in */ }
+  try { routing_backfill_once(get_user($row['id'])); routing_cleanup_once(get_user($row['id'])); } catch (Throwable $e) { /* never block a sign-in */ }
   json_out(['user' => get_user($row['id'])]);
 });
 route('POST', '/auth/logout', function () {
@@ -665,10 +665,10 @@ route('POST', '/tasks', function () {
     $t = now();
     $taskId = run('INSERT INTO tasks (title, project_id, brief, priority, stage, creator_id, assignee_id, co_assignees, format, platform, delivery_owner_id, recipient_id, due_date, sort_order, created_at, updated_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', $title, $projectId, str($b['brief'] ?? '', 20000), $priority, $stage, $me['id'], $assignee['id'] ?? null,
-      $coAssignees ? json_encode(array_values($coAssignees)) : null, str($b['format'] ?? '', 80) ?: null, str($b['platform'] ?? '', 80) ?: null,
+      $coAssignees ? json_encode(array_values($coAssignees)) : null, format_group(str($b['format'] ?? '', 80)), str($b['platform'] ?? '', 80) ?: null,
       $delivery['id'] ?? null, $recipient['id'] ?? null, is_date($b['due_date'] ?? null) ? $b['due_date'] : null, now_ms(), $t, $t)['id'];
     write_steps($taskId, $steps);
-    routing_apply((int) $taskId, str($b['format'] ?? '', 80), $me);
+    routing_apply((int) $taskId, format_group(str($b['format'] ?? '', 80)), $me);
     log_activity($taskId, $me['id'], 'created', 'Created the task' . ($assigneeNames ? ' and assigned ' . implode(', ', $assigneeNames) : ''));
     if ($steps) log_activity($taskId, $me['id'], 'steps', 'Set approval steps: ' . describe_steps($steps));
     foreach ($assigneeUsers as $au) notify($au['id'], $taskId, "{$me['name']} assigned you \"$title\"", $me['id']);
@@ -690,7 +690,7 @@ route('PATCH', '/tasks/:id', function ($p) {
   foreach (['delivery_owner_id', 'recipient_id', 'project_id'] as $f) if (has($b, $f) && !can($me, 'tasks.create')) forbid('You need the "Create tasks" permission to change the delivery owner, recipient or project.');
   if (has($b, 'title')) { $v = str($b['title'], 200); if (!$v) bad('Title cannot be empty.'); $sets['title'] = $v; $changes[] = 'title'; }
   if (has($b, 'brief')) { $sets['brief'] = str($b['brief'], 20000); $changes[] = 'brief'; }
-  if (has($b, 'format')) { $sets['format'] = str($b['format'], 80) ?: null; $changes[] = 'format to ' . (str($b['format'], 80) ?: 'none'); }
+  if (has($b, 'format')) { $sets['format'] = format_group(str($b['format'], 80)); $changes[] = 'format to ' . ($sets['format'] ?: 'none'); }
   if (has($b, 'platform')) { $sets['platform'] = str($b['platform'], 80) ?: null; $changes[] = 'platform to ' . (str($b['platform'], 80) ?: 'none'); }
   if (has($b, 'priority')) { if (!in_array($b['priority'], ['urgent', 'high', 'medium', 'low'], true)) bad('Unknown priority.'); $sets['priority'] = $b['priority']; $changes[] = "priority to {$b['priority']}"; }
   if (has($b, 'due_date')) { $sets['due_date'] = is_date($b['due_date']) ? $b['due_date'] : null; $changes[] = 'deadline to ' . ($sets['due_date'] ?: 'none'); }
